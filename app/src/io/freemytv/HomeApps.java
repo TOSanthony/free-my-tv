@@ -1767,6 +1767,55 @@ final class HomeApps {
         OWN_TILES.put("tv.twitch.android.app", "twitch");
         OWN_TILES.put("tv.twitch.android.viewer", "twitch");
         OWN_TILES.put("org.videolan.vlc", "vlc");
+        String[][] more = {
+            {"adguard", "com.adguard.android", "com.adguard.android.contentblocker"},
+            {"chrome", "com.android.chrome", "com.chrome.beta", "com.google.android.apps.chrome"},
+            {"crunchyroll", "com.crunchyroll.crunchyroid", "com.crunchyroll.crunchyrollmobile"},
+            {"emby", "tv.emby.embyatv", "com.mb.android"},
+            {"fcast", "org.fcast.android.receiver", "org.fcast.android.sender"},
+            {"hbo-max", "com.wbd.stream", "com.hbo.hbonow", "com.hbo.hbomax"},
+            {"kodi", "org.xbmc.kodi"},
+            {"nord-vpn", "com.nordvpn.android"},
+            {"nvidia", "com.nvidia.tegrazone3", "com.nvidia.geforcenow"},
+            {"paramount", "com.cbs.ott", "com.cbs.app"},
+            {"playstation", "com.playstation.remoteplay", "com.scee.psxandroid"},
+            {"sky-showtime", "com.skyshowtime.skyshowtime.androidtv", "com.skyshowtime.skyshowtime"},
+            {"sling", "com.sling"},
+            {"steam", "com.valvesoftware.steamlink", "com.valvesoftware.android.steam.community"},
+            {"stremio", "com.stremio.one", "com.stremio.tv"},
+            {"tf1-plus", "fr.tf1.mytf1", "com.tf1.tf1plus"},
+            {"youtube-kids", "com.google.android.youtube.tvkids", "com.google.android.apps.youtube.kids"},
+            {"youtube-music", "com.google.android.youtube.tvmusic", "com.google.android.apps.youtube.music"},
+        };
+        for (String[] row : more) for (int i = 1; i < row.length; i++) OWN_TILES.put(row[i], row[0]);
+        // Apps whose package isn't known here: matched by the name the TV shows for them.
+        OWN_TILE_LABELS.put("nuvio", "nuvio");
+        OWN_TILE_LABELS.put("fcast", "fcast");
+        OWN_TILE_LABELS.put("fcast receiver", "fcast");
+        OWN_TILE_LABELS.put("tf1+", "tf1-plus");
+        OWN_TILE_LABELS.put("tf1 +", "tf1-plus");
+        OWN_TILE_LABELS.put("skyshowtime", "sky-showtime");
+        OWN_TILE_LABELS.put("sky showtime", "sky-showtime");
+        OWN_TILE_LABELS.put("max", "hbo-max");
+        OWN_TILE_LABELS.put("hbo max", "hbo-max");
+        OWN_TILE_LABELS.put("emby", "emby");
+        OWN_TILE_LABELS.put("kodi", "kodi");
+        OWN_TILE_LABELS.put("stremio", "stremio");
+    }
+    private static final Map<String, String> OWN_TILE_LABELS = new HashMap<>();
+
+    /** The picture for this package: by package, else by the app's name. */
+    private static String ownTileName(Context c, String pkg) {
+        if (pkg == null) return null;
+        String name = OWN_TILES.get(pkg);
+        if (name != null) return name;
+        try {
+            PackageManager pm = c.getPackageManager();
+            CharSequence label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+            return label == null ? null : OWN_TILE_LABELS.get(label.toString().trim().toLowerCase(Locale.ROOT));
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** A card picture of your own: app/assets/tiles/<name>.png, 16:9, scaled to the card. Null when it isn't there. */
@@ -1786,7 +1835,7 @@ final class HomeApps {
     private static synchronized Bitmap appTile(Context c, String key, String pkg, int brand) {
         String cacheKey = key != null ? key : pkg;
         if (TILES.containsKey(cacheKey)) return TILES.get(cacheKey);
-        String ownName = OWN_TILES.get(pkg);   // your own picture for this app, when app/assets/tiles/<name>.png is there
+        String ownName = ownTileName(c, pkg);   // your own picture for this app, when app/assets/tiles/<name>.png is there
         if (ownName != null) {
             Bitmap own = assetTile(c, ownName);
             if (own != null) {
