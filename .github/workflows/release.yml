@@ -1,0 +1,77 @@
+# Publishes FreeMyTV.apk as a GitHub release on every push to main that changes the app (or by hand), so the TVs that
+# run the release APK find it (Updates reads releases/latest of this repository).
+# Needs two repository secrets (Settings > Secrets and variables > Actions), made once by tools/make-release-key.sh:
+#   RELEASE_KEYSTORE_B64   the release keystore, base64
+#   RELEASE_KEYSTORE_PASS  its password
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "build.sh"
+      - "tools/make_zones.py"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Build and publish FreeMyTV.apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK (build-tools 34, android-34)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$RUNNER_TEMP/sdk" \
+            "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Secrets RELEASE_KEYSTORE_B64 and RELEASE_KEYSTORE_PASS are missing: run tools/make-release-key.sh and add them."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "::add-mask::$KS_PASS"
+          echo "FREEMYTV_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "FREEMYTV_KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+      - name: Version and release certificate
+        run: |
+          VERSION="2.0.${GITHUB_RUN_NUMBER}"
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$VERSION\"/" app/AndroidManifest.xml
+          # Updates accepts only APKs signed with this key: put its SHA-256 where the app compares it.
+          CERT="$(keytool -exportcert -keystore "$FREEMYTV_KEYSTORE" -storepass "$FREEMYTV_KEYSTORE_PASS" -alias "$(keytool -list -keystore "$FREEMYTV_KEYSTORE" -storepass "$FREEMYTV_KEYSTORE_PASS" 2>/dev/null | awk -F, '/PrivateKeyEntry/{print $1; exit}')" | sha256sum | cut -d' ' -f1)"
+          [ ${#CERT} -eq 64 ] || { echo "::error::Couldn't read the key's certificate"; exit 1; }
+          sed -i "s/RELEASE_CERT = \"[0-9a-f]*\"/RELEASE_CERT = \"$CERT\"/" app/src/io/freemytv/Updates.java
+          grep -q "RELEASE_CERT = \"$CERT\"" app/src/io/freemytv/Updates.java
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CERT=$CERT" >> "$GITHUB_ENV"
+      - name: Build
+        run: ./build.sh --generic
+      - name: Check the signature
+        run: |
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
+          "$APKSIGNER" verify --print-certs FreeMyTV.apk | tee "$RUNNER_TEMP/certs.txt"
+          grep -qi "$CERT" "$RUNNER_TEMP/certs.txt"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" FreeMyTV.apk --target "$GITHUB_SHA" --title "Free My TV $VERSION" \
+            --notes "Build $VERSION from $GITHUB_SHA. Install it with adb, or let the app update itself (Home Settings > Updates)."
