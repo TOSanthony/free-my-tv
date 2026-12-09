@@ -107,7 +107,7 @@ final class HomeApps {
     }
 
     /**
-     * Apps on the home shelf, in this order, when installed (the first FEW_APPS): key, name, package, brand color (for
+     * Apps on the home shelf, in this order, when installed (the first MAX_FAVORITES minus the Weather and TV Settings tiles): key, name, package, brand color (for
      * its logo on glass) and how to lift the logo from the app's TV art: "tint" = a white logo takes the art's
      * background color (Prime Video, Globoplay); "play" = the white triangle inside the red button stays white
      * (YouTube); "white" = only the white of the art, for a white logo over a busy gradient (Kinopoisk); empty = the
@@ -162,6 +162,8 @@ final class HomeApps {
      * most, without scrolling: every app on the shelf keeps its logo in memory, at two sizes.
      */
     private static final int SHELF_VISIBLE = 8, FEW_APPS = 8;
+    /** Most favorites the shelf holds (apps, inputs and the Weather and TV Settings tiles together). */
+    static final int MAX_FAVORITES = 6;
 
     /** Low memory (TCL's 1 GB models): every MB counts. */
     static boolean lowRam(Context c) {
@@ -173,7 +175,7 @@ final class HomeApps {
     }
 
     static int maxShelf(Context c) {
-        return lowRam(c) ? FEW_APPS : Integer.MAX_VALUE;
+        return MAX_FAVORITES;
     }
 
     /** An app All Apps leaves out (the TV's own helpers: Safety Guard, T-Solo…): Recent Apps leaves it out too. */
@@ -322,7 +324,7 @@ final class HomeApps {
         Set<String> keys = new HashSet<>();
         PackageManager pm = c.getPackageManager();
         for (String[] d : SHELF) {
-            if (out.size() < FEW_APPS && !keys.contains(d[0]) && launchIntent(pm, d[2]) != null) {
+            if (out.size() < MAX_FAVORITES - 1 - (Prefs.weather() ? 1 : 0) && !keys.contains(d[0]) && launchIntent(pm, d[2]) != null) {
                 keys.add(d[0]);
                 out.add(d[2]);
             }
