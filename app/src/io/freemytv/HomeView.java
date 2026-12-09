@@ -2732,7 +2732,33 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private boolean inputsOnResume;
 
+    /** The TV's inputs (Live TV and the HDMI ports, as Settings > Inputs lists them) in a centered glass menu. */
     private void openInputs() {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (final HomeApps.Item it : drawerItems) {
+            if (it.kind != HomeApps.INPUT && it.kind != HomeApps.LIVE_TV) continue;
+            labels.add(it.label);
+            actions.add(() -> {
+                if (!HomeApps.open(activity, it, this, getWidth() / 2, getHeight() / 2, 1, 1)) {
+                    showToast(Ui.trf("Couldn't open {app}.", "app", it.label));
+                }
+            });
+        }
+        if (labels.isEmpty() || menuTitlePaint == null) {   // nothing to list (or not drawn yet): the drawer, as before
+            openDrawerInputs();
+            return;
+        }
+        if (labels.size() > 8) {   // the column stays on screen
+            labels = new ArrayList<>(labels.subList(0, 8));
+            actions = new ArrayList<>(actions.subList(0, 8));
+        }
+        labels.add(Ui.tr("Cancel"));
+        actions.add(null);
+        openGlassMenu(labels, actions, -1);
+    }
+
+    private void openDrawerInputs() {
         openDrawer();
         for (int i = 0; i < drawerItems.size(); i++) {
             if (drawerItems.get(i).kind == HomeApps.INPUT) {
