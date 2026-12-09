@@ -475,6 +475,29 @@ public class SettingsActivity extends Activity {
             invalidate();
         }
 
+        private android.graphics.Bitmap backgroundImage;
+
+        /**
+         * The settings' background: app/assets/settings-background.png, if it's there (replace it as you like), scaled
+         * to cover the screen and cut to its size; otherwise the home screen's own gradient.
+         */
+        private void loadBackground() {
+            backgroundImage = null;
+            try (java.io.InputStream in = getContext().getAssets().open("settings-background.png")) {
+                android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
+                if (src == null || w <= 0 || h <= 0) return;
+                float scale = Math.max(w / (float) src.getWidth(), h / (float) src.getHeight());
+                int sw = Math.max(w, Math.round(src.getWidth() * scale)), sh = Math.max(h, Math.round(src.getHeight() * scale));
+                android.graphics.Bitmap big = android.graphics.Bitmap.createScaledBitmap(src, sw, sh, true);
+                if (big != src) src.recycle();
+                android.graphics.Bitmap cut = android.graphics.Bitmap.createBitmap(big, (sw - w) / 2, (sh - h) / 2, w, h);
+                if (cut != big) big.recycle();
+                backgroundImage = cut;
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
+                backgroundImage = null;   // the gradient stays
+            }
+        }
+
         private android.graphics.BitmapShader pictureShader;
         private Paint picturePaint;
 
@@ -509,6 +532,7 @@ public class SettingsActivity extends Activity {
             bgPaint = new Paint();
             bgPaint.setShader(Ui.gradient(h, tone(0xFFF5F5F7, 0xFF1C1C1E), tone(0xFFE2E2E7, 0xFF0B0B0D)));   // the home screen's own
             loadPicture();
+            loadBackground();
             iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             iconPaint.setShader(new android.graphics.LinearGradient(0, 270 * k, 0, 810 * k, tone(0xFFA3A3A8, 0xFF5E5E60), tone(0xFF8E8E93, 0xFF565658), android.graphics.Shader.TileMode.CLAMP));
             card = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -792,7 +816,8 @@ public class SettingsActivity extends Activity {
                 themeAt = up0;
                 if (nightNow() != night) onSizeChanged(w, h, w, h);
             }
-            c.drawRect(0, 0, w, h, bgPaint);   // the home screen's light or dark background
+            if (backgroundImage != null) c.drawBitmap(backgroundImage, 0, 0, null);
+            else c.drawRect(0, 0, w, h, bgPaint);   // the home screen's light or dark background
 
             // Burn-in: the title, rows and pictures step a few pixels off their resting place (the background stays).
             int burn = BurnIn.step();
