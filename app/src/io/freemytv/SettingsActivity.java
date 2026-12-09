@@ -164,10 +164,10 @@ public class SettingsActivity extends Activity {
                 POWER = 6, TMDB_KEY = 7, PICKS = 8, PICK_FROM = 9, WATCH_APPS = 10;
         private static final float LIST_ROW_H = 66, LIST_ROW_GAP = 14;
         private static final int PICK_VISIBLE = 9;
-        private static final float LIST_X = 1060, LIST_R = 1820, LIST_TOP = 186, ROW_GAP = 8, CHOICE_H = 104;
+        private static final float LIST_X = 1060, LIST_R = 1820, LIST_TOP = 160, ROW_GAP = 8, CHOICE_H = 104;
         // The main menu: nine rows, then the comparison, the picks (with the Watchmode credit) and two notices, all on
         // one 1080 px screen: the rows share the 462 px that seven took.
-        private static final float MAIN_TOP = 150, ROW_H = 46, MAIN_GAP = 8;
+        private static final float MAIN_TOP = 160, ROW_H = 48, MAIN_GAP = 8;
         private static final int AMBER = 0xFFFFC266, INK = 0xFF1C1C1E;
 
         private final SettingsActivity activity;
@@ -480,6 +480,29 @@ public class SettingsActivity extends Activity {
             invalidate();
         }
 
+        private android.graphics.BitmapShader pictureShader;
+        private Paint picturePaint;
+
+        /**
+         * The big picture on the left: app/assets/settings-icon.png, square, if it's there (replace it as you like);
+         * otherwise the drawn gray icon. Scaled to the 540 px square of a 1920 px screen, so it follows the screen's size.
+         */
+        private void loadPicture() {
+            pictureShader = null;
+            try (java.io.InputStream in = getContext().getAssets().open("settings-icon.png")) {
+                android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
+                if (src == null) return;
+                int side = Math.max(1, Math.round(540 * k));
+                android.graphics.Bitmap b = android.graphics.Bitmap.createScaledBitmap(src, side, side, true);
+                if (b != src) src.recycle();
+                pictureShader = new android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+                picturePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                picturePaint.setShader(pictureShader);
+            } catch (java.io.IOException | RuntimeException e) {
+                pictureShader = null;   // no picture there: the drawn icon stays
+            }
+        }
+
         @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
             w = width;
             h = height;
@@ -490,6 +513,7 @@ public class SettingsActivity extends Activity {
             Symbols.warm(getContext(), "sparkles", 230 * k);
             bgPaint = new Paint();
             bgPaint.setShader(Ui.gradient(h, tone(0xFFF5F5F7, 0xFF1C1C1E), tone(0xFFE2E2E7, 0xFF0B0B0D)));   // the home screen's own
+            loadPicture();
             iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             iconPaint.setShader(new android.graphics.LinearGradient(0, 270 * k, 0, 810 * k, tone(0xFFA3A3A8, 0xFF5E5E60), tone(0xFF8E8E93, 0xFF565658), android.graphics.Shader.TileMode.CLAMP));
             card = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -502,8 +526,8 @@ public class SettingsActivity extends Activity {
             subtitle.setTextAlign(Paint.Align.CENTER);
             version = Ui.text(Ui.regular, 22 * k, tone(0xFF8C8C8F, 0xFF8A8A8E));
             version.setTextAlign(Paint.Align.CENTER);
-            rowLabel = Ui.text(Ui.medium, 30 * k, ink(0xF2000000));
-            rowValue = Ui.text(Ui.regular, 28 * k, ink(0x8C000000));
+            rowLabel = Ui.text(Ui.medium, 34 * k, ink(0xF2000000));
+            rowValue = Ui.text(Ui.regular, 31 * k, ink(0x8C000000));
             rowValue.setTextAlign(Paint.Align.RIGHT);
             rowValueFit = new TextPaint(rowValue);
             rowSub = Ui.text(Ui.regular, 23 * k, ink(0x8C000000));
@@ -786,8 +810,15 @@ public class SettingsActivity extends Activity {
             pageTitle = "Free My TV";
             float cx = 530 * k;
             tmp.set(260 * k, 270 * k, 800 * k, 810 * k);
-            c.drawRoundRect(tmp, 120 * k, 120 * k, iconPaint);
-            Symbols.draw(getContext(), c, "sparkles", cx, 540 * k, 230 * k, tone(0xFFD6D6DA, 0xFF2A2A2C));
+            if (pictureShader != null) {
+                c.save();
+                c.translate(tmp.left, tmp.top);
+                c.drawRoundRect(0, 0, tmp.width(), tmp.height(), 120 * k, 120 * k, picturePaint);
+                c.restore();
+            } else {
+                c.drawRoundRect(tmp, 120 * k, 120 * k, iconPaint);
+                Symbols.draw(getContext(), c, "sparkles", cx, 540 * k, 230 * k, tone(0xFFD6D6DA, 0xFF2A2A2C));
+            }
             c.drawText(Ui.tr("Your TV's home screen and screensaver"), cx, 872 * k, subtitle);
             c.drawText(versionName(getContext()), cx, 916 * k, version);
 
@@ -817,7 +848,7 @@ public class SettingsActivity extends Activity {
                 int ink = off ? blend(ink(0x73000000), 0x731C1C1E, f) : blend(ink(0xF2000000), INK, f);
                 rowLabel.setColor(ink);
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
-                c.drawText(labels[i], rowRect.left + 30 * k, base, rowLabel);
+                c.drawText(labels[i], rowRect.left + 22 * k, base, rowLabel);
                 float right = rowRect.right - 30 * k;
                 if (off) {
                     rowValue.setColor(blend(ink(0x59000000), 0x591C1C1E, f));
@@ -889,16 +920,16 @@ public class SettingsActivity extends Activity {
         /** List row: no background; focused, white with a shadow (the Apple TV focus). Returns how focused it is. */
         private float drawRowBackground(Canvas c, int i) {
             float f = Ui.clamp(pop[i].value);
-            float r = Math.min(rowRect.height() / 2, 36 * k);   // pills, as in the newer tvOS Settings
+            float r = 10 * k;   // the small corners of the tvOS list
             if (f < 0.99f) {   // the resting row: a translucent pill on the background
                 card.setAlpha(Math.round((night ? 0x26 : 0x73) * (1 - f)));
                 c.drawRoundRect(rowRect, r, r, card);
             }
             if (f > 0.01f) {
-                float s = 1 + 0.02f * f;
-                float cx = rowRect.centerX(), cy = rowRect.centerY();
-                tmp.set(cx - rowRect.width() * s / 2, cy - rowRect.height() * s / 2, cx + rowRect.width() * s / 2, cy + rowRect.height() * s / 2);
-                float rr = r * s;
+                // The focused row grows 15 px each side and 2 px up and down (as a 1080p tvOS row does).
+                float gx = 15 * k * f, gy = 2 * k * f;
+                tmp.set(rowRect.left - gx, rowRect.top - gy, rowRect.right + gx, rowRect.bottom + gy);
+                float rr = r;
                 tmp.offset(0, 8 * k * f);
                 shadow.setColor(Ui.alpha(0xFF000000, 0.28f * f));
                 c.drawRoundRect(tmp, rr, rr, shadow);
@@ -2249,7 +2280,7 @@ public class SettingsActivity extends Activity {
                 rowRect.set(LIST_X * k, y, LIST_R * k, y + LIST_ROW_H * k);
                 float f = drawRowBackground(c, i);
                 rowLabel.setColor(blend(ink(0xF2000000), INK, f));
-                c.drawText(keyLabel(keyRowIds[i]), rowRect.left + 30 * k, rowRect.centerY() + Ui.halfCap(rowLabel), rowLabel);
+                c.drawText(keyLabel(keyRowIds[i]), rowRect.left + 22 * k, rowRect.centerY() + Ui.halfCap(rowLabel), rowLabel);
             }
             float top = (LIST_TOP + 20 + rows * pitch + 16) * k;
             if (keyPurpose != null) {   // what the key is for, then how to get one
@@ -2573,7 +2604,7 @@ public class SettingsActivity extends Activity {
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
                 boolean plex = !hiddenRow && isPlex(watchApps.get(at)[0]);
                 String label = hiddenRow ? hiddenLabel() : watchApps.get(at)[1];
-                c.drawText(TextUtils.ellipsize(label, new TextPaint(rowLabel), plex ? 260 * k : 560 * k, TextUtils.TruncateAt.END).toString(), rowRect.left + 30 * k, base, rowLabel);
+                c.drawText(TextUtils.ellipsize(label, new TextPaint(rowLabel), plex ? 260 * k : 560 * k, TextUtils.TruncateAt.END).toString(), rowRect.left + 22 * k, base, rowLabel);
                 if (!hiddenRow) {
                     String value = watchValue(watchApps.get(at)[0]);
                     c.drawText(TextUtils.ellipsize(value, new TextPaint(rowValue), plex ? 500 * k : 260 * k, TextUtils.TruncateAt.END).toString(),
@@ -2721,7 +2752,7 @@ public class SettingsActivity extends Activity {
                     rowLabel.setColor(blend(ink(0xF2000000), INK, f));
                     rowValue.setColor(blend(ink(0xB3000000), 0xB31C1C1E, f));
                     float base = rowRect.centerY() + Ui.halfCap(rowLabel);
-                    c.drawText(app[1], rowRect.left + 30 * k, base, rowLabel);
+                    c.drawText(app[1], rowRect.left + 22 * k, base, rowLabel);
                     c.drawText(shelfOrderValue(), rowRect.right - 30 * k, base, rowValue);
                     continue;
                 }
@@ -2732,7 +2763,7 @@ public class SettingsActivity extends Activity {
                 rowValue.setColor(off ? blend(ink(0x59000000), 0x591C1C1E, f)
                         : locked && place >= 0 ? blend(ink(0x4D000000), 0x4D1C1C1E, f) : blend(ink(0xB3000000), 0xB31C1C1E, f));
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
-                c.drawText(TextUtils.ellipsize(app[1], new TextPaint(rowLabel), 520 * k, TextUtils.TruncateAt.END).toString(), rowRect.left + 30 * k, base, rowLabel);
+                c.drawText(TextUtils.ellipsize(app[1], new TextPaint(rowLabel), 520 * k, TextUtils.TruncateAt.END).toString(), rowRect.left + 22 * k, base, rowLabel);
                 float right = rowRect.right - 30 * k;
                 if (place >= 0 && !off) {
                     // On the shelf: a check, as in the pickers, after its place.
@@ -2806,7 +2837,7 @@ public class SettingsActivity extends Activity {
                 rowLabel.setColor(off ? blend(ink(0x73000000), 0x731C1C1E, f) : blend(ink(0xF2000000), INK, f));
                 // A long name (an Immich album) stops short of the check mark.
                 c.drawText(TextUtils.ellipsize(pickLabels.get(at), new TextPaint(rowLabel), rowRect.width() - 130 * k,
-                        TextUtils.TruncateAt.END).toString(), rowRect.left + 30 * k, rowRect.centerY() + Ui.halfCap(rowLabel), rowLabel);
+                        TextUtils.TruncateAt.END).toString(), rowRect.left + 22 * k, rowRect.centerY() + Ui.halfCap(rowLabel), rowLabel);
                 if (off) {
                     rowValue.setColor(blend(ink(0x59000000), 0x591C1C1E, f));
                     c.drawText(Ui.tr("Unavailable"), rowRect.right - 30 * k, rowRect.centerY() + Ui.halfCap(rowLabel), rowValue);
@@ -2847,7 +2878,7 @@ public class SettingsActivity extends Activity {
                 rowValue.setColor(blend(ink(0xB3000000), 0xB31C1C1E, f));
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
                 String[] service = services.get(pickScroll + i);   // the list scrolls past 9 services, like the pickers
-                c.drawText(service[1], rowRect.left + 30 * k, base, rowLabel);
+                c.drawText(service[1], rowRect.left + 22 * k, base, rowLabel);
                 c.drawText(onOff(!Prefs.serviceOff(service[0])), rowRect.right - 30 * k, base, rowValue);
             }
             Paint hint = Ui.text(Ui.regular, 23 * k, ink(0x8C000000));
@@ -2879,7 +2910,7 @@ public class SettingsActivity extends Activity {
                 if (watchOff) rowValue.setColor(blend(ink(0x59000000), 0x591C1C1E, f));
                 if (locked || watchOff) rowLabel.setColor(blend(ink(0x73000000), 0x731C1C1E, f));
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
-                c.drawText(labels[from + i], rowRect.left + 30 * k, base, rowLabel);
+                c.drawText(labels[from + i], rowRect.left + 22 * k, base, rowLabel);
                 float right = rowRect.right - 30 * k;
                 if (!keys && !locked && full(hs(from + i)) == WATCH_ROW) {
                     float cw = Symbols.width(getContext(), "chevron_right", 22 * k);
