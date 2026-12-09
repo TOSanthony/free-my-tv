@@ -468,12 +468,36 @@ final class HomeApps {
 
     /** The Live TV button: Live TV, or the HDMI input Home Settings > Live TV button picked, under its own name. */
     static Item liveButton(Context c) {
+        String app = liveButtonApp(c);
+        if (app != null) {   // any app, picked in Home Settings > Live TV button
+            String label = appLabel(c, app);
+            Item item = action(APP, TOP_LIVE, isTizenTube(label) ? "YouTube" : label, "live_tv");
+            item.pkg = app;
+            return item;
+        }
         Item box = liveButtonInput(c);
         if (box == null) return topButton(TOP_LIVE);
         Item item = action(INPUT, TOP_LIVE, box.label, "live_tv");
         item.inputId = box.inputId;
         item.number = box.number;
         return item;
+    }
+
+    /** The app Live TV button was set to open ("app:<package>"), while it is installed; else null. */
+    static String liveButtonApp(Context c) {
+        String v = Prefs.liveButton();
+        if (!v.startsWith("app:")) return null;
+        String pkg = v.substring(4);
+        return launchIntent(c.getPackageManager(), pkg) != null ? pkg : null;
+    }
+
+    private static String appLabel(Context c, String pkg) {
+        try {
+            PackageManager pm = c.getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return pkg;
+        }
     }
 
     /** Home Settings > Live TV button: the input it opens instead of Live TV, while the TV still lists it; else null. */

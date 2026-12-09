@@ -190,7 +190,7 @@ public class SettingsActivity extends Activity {
         private int pickFor, pickCurrent, pickScroll;   // pickFor: the remote button (index + 1)
         private float touchX, touchY;
         private static final int PICK_CITY = 0, PICK_LANGUAGE = -1, PICK_SLEEP = -2, PICK_PLACE = -3, PICK_PHOTOS = -4,
-                PICK_ALBUM = -5, PICK_YOUTUBE = -6;
+                PICK_ALBUM = -5, PICK_YOUTUBE = -6, PICK_LIVE = -7;
         /**
          * The pickers from PICK_SLEEP down (Sleep Timer's, then My Photos' with Immich): their choices as {value, name},
          * and the value now.
@@ -648,6 +648,20 @@ public class SettingsActivity extends Activity {
             list.add(new String[] {"", Ui.tr("Automatic")});
             list.addAll(youtubeApps);
             openChoices(PICK_YOUTUBE, list, Prefs.youtubeApp());
+        }
+
+        /** OK on Live TV button: Live TV, an HDMI input, or any app. */
+        private void openLiveButton() {
+            List<String[]> list = new ArrayList<>();
+            list.add(new String[] {"", Ui.tr("Live TV")});
+            for (HomeApps.Item it : HomeApps.allInputs(getContext())) if (it.inputId != null) list.add(new String[] {it.inputId, it.label});
+            for (String[] app : HomeApps.shelfCandidates(getContext())) list.add(new String[] {"app:" + app[0], app[1]});
+            openChoices(PICK_LIVE, list, Prefs.liveButton());
+        }
+
+        private void pickLive() {
+            Prefs.setLiveButton(choices.get(pickScroll + focus)[0]);
+            showSettingsRow(shownRow(LIVE_BUTTON_ROW));
         }
 
         private void pickYoutube() {
@@ -1153,6 +1167,8 @@ public class SettingsActivity extends Activity {
                                 openPhotoSources();
                             } else if (screen == PICKER && pickFor == PICK_YOUTUBE) {
                                 showSettingsRow(YOUTUBE_ROW);
+                            } else if (screen == PICKER && pickFor == PICK_LIVE) {
+                                showSettingsRow(shownRow(LIVE_BUTTON_ROW));
                             } else if (screen == PICKER && pickFor == PICK_PHOTOS) {
                                 showSettingsRow(shownRow(PHOTOS_ROW));
                             } else if (screen == PICKER && pickFor <= PICK_SLEEP) {
@@ -1438,8 +1454,7 @@ public class SettingsActivity extends Activity {
          */
         private String liveButtonValue() {
             if (liveButtonText == null || liveButtonAt != Prefs.version) {
-                HomeApps.Item box = HomeApps.liveButtonInput(getContext());
-                liveButtonText = box != null ? box.label : Ui.tr("Live TV");
+                liveButtonText = HomeApps.liveButton(getContext()).label;
                 liveButtonAt = Prefs.version;
             }
             return liveButtonText;
@@ -1470,7 +1485,6 @@ public class SettingsActivity extends Activity {
                             : full(hs(pickScroll + i)) == HOME_ROW ? Capabilities.NEED_HOME_ASSISTANT
                             : full(hs(pickScroll + i)) == BLUETOOTH_ROW ? Capabilities.NEED_BLUETOOTH
                             : full(hs(pickScroll + i)) == POWER_ON_ROW ? Capabilities.NEED_LIVE_BUTTON
-                            : full(hs(pickScroll + i)) == LIVE_BUTTON_ROW ? Capabilities.NEED_HDMI
                             : full(hs(pickScroll + i)) == SAVER_ROW ? Capabilities.NEED_SCREENSAVER : null;
                 case POWER: {
                     int id = powerRows()[i];
@@ -2779,7 +2793,7 @@ public class SettingsActivity extends Activity {
                     : pickFor == PICK_LANGUAGE ? Ui.tr("Language")
                     : pickFor == PICK_SLEEP ? Ui.tr("Sleep Timer") : pickFor == PICK_PLACE ? Ui.tr("Position")
                     : pickFor == PICK_PHOTOS ? Ui.tr("My Photos") : pickFor == PICK_ALBUM ? Ui.tr("Immich albums")
-                    : pickFor == PICK_YOUTUBE ? Ui.tr("YouTube App")
+                    : pickFor == PICK_YOUTUBE ? Ui.tr("YouTube App") : pickFor == PICK_LIVE ? Ui.tr("Live TV button")
                     : keyLabels()[pickFor - 1];
             pageTitle = title;
             int rows = rowCount();
@@ -3042,6 +3056,8 @@ public class SettingsActivity extends Activity {
                 showSettingsRow(shownRow(CITY_ROW));
             } else if (screen == PICKER && pickFor == PICK_YOUTUBE) {
                 pickYoutube();
+            } else if (screen == PICKER && pickFor == PICK_LIVE) {
+                pickLive();
             } else if (screen == PICKER && (pickFor == PICK_PHOTOS || pickFor == PICK_ALBUM)) {
                 pickPhotoSource();
             } else if (screen == PICKER && pickFor <= PICK_SLEEP) {
@@ -3076,6 +3092,8 @@ public class SettingsActivity extends Activity {
                 openPicker(PICK_LANGUAGE);
             } else if (screen == HOME_SETTINGS && hs(pickScroll + focus) == YOUTUBE_ROW) {
                 openYoutubeApps();
+            } else if (screen == HOME_SETTINGS && full(hs(pickScroll + focus)) == LIVE_BUTTON_ROW) {
+                openLiveButton();
             } else if (screen == HOME_SETTINGS && full(hs(pickScroll + focus)) == CITY_ROW) {
                 askCity();
                 return;

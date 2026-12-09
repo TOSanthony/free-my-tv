@@ -51,7 +51,7 @@ final class Capabilities {
             case NEED_LIVE_TV:
                 return HomeApps.liveTv(c) != null ? null : Ui.tr("This TV has no live TV (antenna or cable) to open.");
             case NEED_LIVE_BUTTON:   // the Live TV top button and At power-on's "Live TV": Live TV, or the button's HDMI input
-                return HomeApps.liveTv(c) != null || HomeApps.liveButtonInput(c) != null ? null
+                return HomeApps.liveTv(c) != null || HomeApps.liveButtonInput(c) != null || HomeApps.liveButtonApp(c) != null ? null
                         : Ui.tr("This TV has no live TV (antenna or cable) to open.");
             case NEED_INPUTS:   // a streaming stick or box: no Live TV and no HDMI port, so Settings > Inputs has no rows
                 return HomeApps.allInputs(c).isEmpty() ? Ui.tr("No inputs") : null;
