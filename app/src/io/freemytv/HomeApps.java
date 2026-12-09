@@ -245,7 +245,7 @@ final class HomeApps {
             if (input != null) {
                 // The input as the drawer has it: its icon in white and its name, on a dark card.
                 input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile(c)
-                        : WEATHER_KEY.equals(input.key) ? weatherTile() : inputTile(c, input));
+                        : WEATHER_KEY.equals(input.key) ? weatherTile(c) : inputTile(c, input));
                 items.add(input);
                 continue;
             }
@@ -1144,7 +1144,7 @@ final class HomeApps {
         }
         if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
             Item w = builtinItem(WEATHER_KEY);
-            w.setTile(weatherTile());
+            w.setTile(weatherTile(c));
             items.add(w);
         }
         Collections.sort(items, (a, b) -> a.label.toLowerCase(Locale.ROOT).compareTo(b.label.toLowerCase(Locale.ROOT)));
@@ -1804,15 +1804,47 @@ final class HomeApps {
     }
     private static final Map<String, String> OWN_TILE_LABELS = new HashMap<>();
 
-    /** The picture for this package: by package, else by the app's name. */
+    private static Set<String> tileFiles;
+
+    /** The names of the pictures in app/assets/tiles (without ".png"), read once. */
+    private static synchronized Set<String> tileFiles(Context c) {
+        if (tileFiles == null) {
+            Set<String> names = new HashSet<>();
+            try {
+                String[] list = c.getAssets().list("tiles");
+                if (list != null) for (String f : list) if (f.endsWith(".png")) names.add(f.substring(0, f.length() - 4));
+            } catch (java.io.IOException | RuntimeException e) {
+                // no folder: no pictures
+            }
+            tileFiles = names;
+        }
+        return tileFiles;
+    }
+
+    /** "Disney+" → "disney-plus", "Sky Showtime" → "sky-showtime": the file name an app's name stands for. */
+    static String tileSlug(String label) {
+        String s = label.trim().toLowerCase(Locale.ROOT).replace("+", " plus ").replaceAll("[^a-z0-9]+", "-");
+        return s.replaceAll("^-+|-+$", "");
+    }
+
+    /**
+     * The picture for this package: the lists above, else a file named after the package (tiles/com.foo.bar.png), else
+     * one named after the app's name (tiles/disney-plus.png): dropping a new picture in the folder is all it takes.
+     */
     private static String ownTileName(Context c, String pkg) {
         if (pkg == null) return null;
         String name = OWN_TILES.get(pkg);
         if (name != null) return name;
+        Set<String> files = tileFiles(c);
+        if (files.contains(pkg)) return pkg;
         try {
             PackageManager pm = c.getPackageManager();
             CharSequence label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
-            return label == null ? null : OWN_TILE_LABELS.get(label.toString().trim().toLowerCase(Locale.ROOT));
+            if (label == null) return null;
+            String byLabel = OWN_TILE_LABELS.get(label.toString().trim().toLowerCase(Locale.ROOT));
+            if (byLabel != null) return byLabel;
+            String slug = tileSlug(label.toString());
+            return !slug.isEmpty() && files.contains(slug) ? slug : null;
         } catch (PackageManager.NameNotFoundException | RuntimeException e) {
             return null;
         }
@@ -2000,8 +2032,10 @@ final class HomeApps {
     private static Bitmap weatherTile;
 
     /** Weather: a sky-blue card with a sun behind a white cloud. Drawn once, in the card's 16:9. */
-    private static synchronized Bitmap weatherTile() {
+    private static synchronized Bitmap weatherTile(Context c) {
         if (weatherTile != null) return weatherTile;
+        Bitmap own = assetTile(c, "weather");   // app/assets/tiles/weather.png, when it's there: change it as you like
+        if (own != null) return weatherTile = own;
         Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
