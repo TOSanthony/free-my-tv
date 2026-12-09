@@ -244,7 +244,7 @@ final class HomeApps {
             Item input = inputs.get(pkg);
             if (input != null) {
                 // The input as the drawer has it: its icon in white and its name, on a dark card.
-                input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile()
+                input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile(c)
                         : WEATHER_KEY.equals(input.key) ? weatherTile() : inputTile(c, input));
                 items.add(input);
                 continue;
@@ -261,7 +261,7 @@ final class HomeApps {
                 it.label = ri != null ? String.valueOf(ri.loadLabel(pm)) : pkg;
                 if (isSettingsApp(c, pkg)) {
                     it.label = Ui.tr("TV Settings");
-                    it.setTile(tvSettingsTile());
+                    it.setTile(tvSettingsTile(c));
                 } else if (isTizenTube(it.label)) {
                     it.label = "YouTube";
                     it.setTile(appTile(c, null, youtubePackage(c, pkg), 0));
@@ -1126,7 +1126,7 @@ final class HomeApps {
             if (isSettingsApp(c, pkg)) {   // the TV's own Settings app: our card instead of its icon
                 if (skip.contains(TV_SETTINGS_KEY)) continue;   // our card is on the shelf: not listed twice
                 it.label = Ui.tr("TV Settings");
-                it.setTile(tvSettingsTile());
+                it.setTile(tvSettingsTile(c));
                 hasSettings = true;
             } else if (isTizenTube(app[1])) {
                 it.label = "YouTube";
@@ -1139,7 +1139,7 @@ final class HomeApps {
         // No Settings app in the list (and the tile isn't on the shelf): ours, so it is never lost.
         if (!hasSettings && !skip.contains(TV_SETTINGS_KEY)) {
             Item st = builtinItem(TV_SETTINGS_KEY);
-            st.setTile(tvSettingsTile());
+            st.setTile(tvSettingsTile(c));
             items.add(st);
         }
         if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
@@ -1754,9 +1754,30 @@ final class HomeApps {
 
     // MARK: - Cards
 
+    /** A card picture of your own: app/assets/tiles/<name>.png, 16:9, scaled to the card. Null when it isn't there. */
+    private static Bitmap assetTile(Context c, String name) {
+        try (java.io.InputStream in = c.getAssets().open("tiles/" + name + ".png")) {
+            Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
+            if (src == null) return null;
+            Bitmap b = Bitmap.createScaledBitmap(src, TILE_W, TILE_H, true);
+            if (b != src) src.recycle();
+            b.setHasMipMap(true);
+            return b;
+        } catch (java.io.IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     private static synchronized Bitmap appTile(Context c, String key, String pkg, int brand) {
         String cacheKey = key != null ? key : pkg;
         if (TILES.containsKey(cacheKey)) return TILES.get(cacheKey);
+        if ("com.android.vending".equals(pkg)) {   // the Play Store's card: your picture when app/assets/tiles/play-store.png is there
+            Bitmap own = assetTile(c, "play-store");
+            if (own != null) {
+                TILES.put(cacheKey, own);
+                return own;
+            }
+        }
         Bitmap logo = key == null ? null : ownLogo(c, key);
         Bitmap tile = logo != null ? logoTile(logo, brand) : bannerTile(c, pkg);
         if (tile == null) tile = iconTile(c, pkg);
@@ -1946,8 +1967,10 @@ final class HomeApps {
      * TV Settings: a gear card like Apple TV's Preferences (after marcreichel/apple-tv, MIT): a light gray gradient, a
      * dark disc, a ring with three spokes and a smaller ring inside. Drawn once; sizes follow the card's height.
      */
-    private static synchronized Bitmap tvSettingsTile() {
+    private static synchronized Bitmap tvSettingsTile(Context c) {
         if (tvSettingsTile != null) return tvSettingsTile;
+        Bitmap own = assetTile(c, "settings");   // your own picture, app/assets/tiles/settings.png
+        if (own != null) return tvSettingsTile = own;
         Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
