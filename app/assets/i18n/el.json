@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "Βγήκε η {version}: φτιάξτε το ξανά",
  "← → to move · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↑ αφαίρεση"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↑ αφαίρεση",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↓ αφαίρεση",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση"
 }

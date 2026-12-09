@@ -854,6 +854,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         Plex.setListener(null);
         handler.removeCallbacks(bgFollow);
         cancelReorder(true);
+        cancelGridMove();
+        resetSession();   // a move cut short here keeps what it saved; the next one starts clean
         if (recents != null) recents.closeNow();
         handler.removeCallbacks(holdStart);
         okHeld = holdArmed = false;
@@ -892,6 +894,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     void reset(boolean animated) {
         wake();
         cancelReorder(!animated);
+        cancelGridMove();
+        resetSession();
         closeMenu(!animated);
         closeAppMenu();
         if (recents != null) recents.close();   // Home closes Recent Apps too (twice opens it: HomeActivity)
@@ -2629,7 +2633,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void retarget(boolean snap) {
         revealShelf(snap);
         // Only the group whose focus changed is redrawn (moving along the shelf doesn't redraw the hero or capsule).
-        boolean tilesChanged = aim(tileFocus, !sheetOpen && zone == Z_SHELF ? shelfIndex : -1, snap);
+        boolean tilesChanged = aim(tileFocus, (!sheetOpen || shelfMoving()) && zone == Z_SHELF ? shelfIndex : -1, snap);
         boolean statusChanged = aim(statusFocus, !sheetOpen && zone == Z_STATUS ? statusIndex : -1, snap);
         boolean drawerChanged = aim(drawerFocus, !sheetOpen && zone == Z_DRAWER ? drawerIndex : -1, snap);
         boolean heroChanged = heroFocus.target != (!sheetOpen && zone == Z_HERO ? 1 : 0);
@@ -2702,6 +2706,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             allAppsOnResume = true;
             return;
         }
+        if (reordering || gridMoving || crossBusy) return;   // the view stays while an app is lifted
         long now = SystemClock.uptimeMillis();
         if (now - allAppsAt < 400) return;   // one press can arrive twice (the Apps key and ACTION_ALL_APPS)
         allAppsAt = now;
@@ -2767,6 +2772,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // MARK: - Moving tiles in All Apps (hold OK, ← → ↑ ↓ move it, OK drops it, Back cancels; ↑ on the first row: shelf)
 
     private boolean gridMoving;
+    // One move across the shelf and All Apps: the grid shows (and stays) while an app is lifted, and ↑ from the first
+    // row or ↓ from the shelf carries it over. crossed: it left its row, so Back puts both lists back as they were.
+    private boolean crossBusy, crossed, sheetByMove;
+    private List<String> crossShelf0, crossOrder0;
     private List<HomeApps.Item> gridOrigin;
 
     private boolean canMoveGrid() {
@@ -2782,8 +2791,169 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         gridMoving = true;
         gridOrigin = new ArrayList<>(others);
         click.open();
-        showToast(Ui.tr("← → to move · OK to drop · Back to cancel"));
+        showToast(Ui.tr("← → ↑ ↓ to move · OK to drop · Back to cancel"));
         gridDirty = true;
+    }
+
+    private boolean shelfMoving() {
+        return reordering && !reorderTop;
+    }
+
+    /** All Apps docks under the shelf at once and stays while the shelf's apps are moved. */
+    private void dockForMove() {
+        if (sheetOpen) return;
+        sheetByMove = true;
+        sheetOpen = true;
+        gridIndex = 0;
+        scroll.snap(0);
+        retargetGrid(true);
+        sheet.target = 1;
+        gridDirty = true;
+    }
+
+    private void resetSession() {
+        crossed = sheetByMove = false;
+        crossShelf0 = crossOrder0 = null;
+    }
+
+    /** The saved lists change (on the loader's thread), then both rows are read again and `done` runs. */
+    private void swapLists(Runnable prefsWork, Runnable done) {
+        final Context c = getContext().getApplicationContext();
+        crossBusy = true;
+        LOADER.execute(() -> {
+            try {
+                prefsWork.run();
+            } catch (RuntimeException e) {
+                AppLog.w("Move: " + e);
+            }
+            final List<HomeApps.Item> sh = HomeApps.shelf(c, true);
+            final List<HomeApps.Item> ot = HomeApps.groupFolders(HomeApps.others(c));
+            handler.post(() -> {
+                setShelf(sh);
+                setOthers(ot);
+                crossBusy = false;
+                done.run();
+            });
+        });
+    }
+
+    private static int indexOfStored(List<HomeApps.Item> list, String key) {
+        for (int i = 0; i < list.size(); i++) if (key.equals(ShelfKeys.stored(list.get(i).pkg, list.get(i).key))) return i;
+        return -1;
+    }
+
+    /** ↓ on the shelf: the app leaves the favorites and lands in the grid, under its column, still lifted. */
+    private void crossToGrid() {
+        if (crossBusy || !shelfMoving() || shelfIndex >= shelf.size()) return;
+        HomeApps.Item it = shelf.get(shelfIndex);
+        final String key = ShelfKeys.stored(it.pkg, it.key);
+        final int at = shelfIndex;
+        int base = 0;
+        while (base < rootOthers.size() && rootOthers.get(base).kind == HomeApps.FOLDER) base++;
+        final List<String> order = new ArrayList<>();
+        for (HomeApps.Item o : rootOthers) order.add(o.key);
+        order.remove(key);
+        order.add(Math.min(order.size(), base + Math.min(at, Math.max(0, rootOthers.size() - base))), key);
+        reordering = false;
+        orderRevision++;
+        moveLift.target = 0;
+        reorderOrigin = null;
+        crossed = true;
+        click.move();
+        final Context c = getContext().getApplicationContext();
+        swapLists(() -> {
+            if (crossShelf0 == null) {
+                crossShelf0 = new ArrayList<>(HomeApps.shelfPackages(c));
+                crossOrder0 = new ArrayList<>(Prefs.allAppsOrder());
+            }
+            List<String> list = new ArrayList<>(HomeApps.shelfPackages(c));
+            list.remove(key);
+            Prefs.setShelf(list);
+            Prefs.setAllAppsOrder(order);
+        }, () -> {
+            gridIndex = Math.max(0, indexOfStored(rootOthers, key));
+            gridMoving = true;
+            gridOrigin = new ArrayList<>(others);
+            gridLabels = null;
+            retargetGrid(false);
+            retarget(false);
+            gridDirty = true;
+            showToast(Ui.tr("← → ↑ ↓ to move · OK to drop · Back to cancel"));
+        });
+    }
+
+    /** ↑ above the first row: the app joins the favorites (if there is room), under its column, still lifted. */
+    private void crossToShelf() {
+        if (crossBusy || !gridMoving || gridIndex >= others.size() || !canToggleShelf(gridIndex)) return;
+        final Context c = getContext().getApplicationContext();
+        if (shelf.size() >= HomeApps.maxShelf(c)) {
+            showToast(Ui.tr("The shelf is full. Make room in Free My TV › Shelf."));
+            return;
+        }
+        HomeApps.Item it = others.get(gridIndex);
+        final String key = ShelfKeys.stored(it.pkg, it.key);
+        final int at = Math.min(gridIndex, shelf.size());
+        gridMoving = false;
+        gridOrigin = null;
+        crossed = true;
+        click.move();
+        swapLists(() -> {
+            if (crossShelf0 == null) {
+                crossShelf0 = new ArrayList<>(HomeApps.shelfPackages(c));
+                crossOrder0 = new ArrayList<>(Prefs.allAppsOrder());
+            }
+            List<String> list = new ArrayList<>(HomeApps.shelfPackages(c));
+            PackageManager pm = c.getPackageManager();
+            Set<String> launchable = new HashSet<>();
+            for (String q : list) if (HomeApps.launchIntent(pm, q) != null) launchable.add(q);
+            List<String> shown = ShelfKeys.resolve(list, launchable, HomeApps.inputKeys(c), HomeApps.maxShelf(c));
+            list.remove(key);
+            shown.remove(key);
+            if (at < shown.size()) list.add(Math.max(0, list.indexOf(shown.get(at))), key);
+            else list.add(key);
+            Prefs.setShelf(list);
+        }, () -> {
+            shelfIndex = Math.max(0, indexOfStored(shelf, key));
+            zone = Z_SHELF;
+            reorderTop = false;
+            orderRevision++;
+            reordering = reorderAnim = true;
+            reorderOrigin = new ArrayList<>(shelf);
+            liftIndex = shelfIndex;
+            reorderAt = SystemClock.uptimeMillis();
+            moveLift.target = 1;
+            retarget(false);
+            retargetGrid(false);
+            showToast(Ui.tr("← → to move · ↓ to take off · OK to drop · Back to cancel"));
+        });
+    }
+
+    /** The move ended where it was dropped: a shelf that was lifted from its row goes back up. */
+    private void afterShelfMove() {
+        boolean close = sheetByMove;
+        resetSession();
+        if (close) closeSheet();
+        else retargetGrid(false);
+    }
+
+    /** Back: where the app crossed, both lists come back as they were before the move. */
+    private void cancelSession() {
+        final boolean close = sheetByMove;
+        if (!crossed || crossShelf0 == null) {
+            resetSession();
+            if (close) closeSheet();
+            else retargetGrid(false);
+            return;
+        }
+        final List<String> shelf0 = crossShelf0, order0 = crossOrder0;
+        swapLists(() -> {
+            Prefs.setShelf(shelf0);
+            Prefs.setAllAppsOrder(order0);
+        }, () -> {
+            resetSession();
+            if (close) closeSheet();
+            else retargetGrid(false);
+        });
     }
 
     private void cancelGridMove() {
@@ -2840,9 +3010,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (down && e.getRepeatCount() == 0) {
                     if (gridIndex >= COLUMNS) {
                         shiftGrid(-COLUMNS);
-                    } else {   // above the first row: the app goes on the shelf, the order stays as it was
-                        cancelGridMove();
-                        toggleShelf();
+                    } else {   // above the first row: the app goes on the shelf, still lifted
+                        crossToShelf();
                     }
                 }
                 return true;
@@ -2856,6 +3025,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (down && e.getRepeatCount() == 0) {
                     okDown = okHeld = false;
                     dropGridMove();
+                    resetSession();
                 } else if (!down) {
                     okDown = okHeld = false;
                 }
@@ -2866,6 +3036,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 } else {
                     if (backDown && !e.isCanceled()) {
                         cancelGridMove();
+                        cancelSession();
                         click.move();
                     }
                     backDown = false;
@@ -2893,7 +3064,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void retargetGrid(boolean snap) {
         for (int i = 0; i < gridFocus.length; i++) {
-            gridFocus[i].target = sheetOpen && i == gridIndex ? 1 : 0;
+            gridFocus[i].target = sheetOpen && !shelfMoving() && i == gridIndex ? 1 : 0;
             if (snap) gridFocus[i].snap(gridFocus[i].target);
         }
         int rows = Math.max(1, (others.size() + COLUMNS - 1) / COLUMNS);
@@ -3457,6 +3628,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             openRecents();
             return true;
         }
+        if (crossBusy) return true;   // an app is changing rows: no key until both rows are read again
         if (reordering) return reorderKey(e, down);
         if (gridMoving) return gridMoveKey(e, down);
         int code = e.getKeyCode();
@@ -4127,7 +4299,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         reorderAt = SystemClock.uptimeMillis();
         moveLift.target = 1;
         click.open();
-        showToast(Ui.tr("← → to move · ↑ to take off · OK to drop · Back to cancel"));
+        if (reorderTop) {
+            showToast(Ui.tr("← → to move · ↑ to take off · OK to drop · Back to cancel"));
+        } else {
+            dockForMove();   // the grid shows at once and stays until the app is dropped
+            showToast(Ui.tr("← → to move · ↓ to take off · OK to drop · Back to cancel"));
+        }
         retarget(false);    // TalkBack reads "Moving <app>, position i of n"
     }
 
@@ -4139,9 +4316,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (down) shiftReorder(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP:
-                if (down && e.getRepeatCount() == 0 && !reorderTop) removeLifted();
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (down && e.getRepeatCount() == 0 && !reorderTop) crossToGrid();
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
@@ -4149,7 +4326,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 // The press that lifted the app is still held: its repeats and release do nothing; a new press drops it.
                 if (down && e.getRepeatCount() == 0) {
                     okDown = okHeld = false;
+                    boolean shelfRow = !reorderTop;
                     dropReorder();
+                    if (shelfRow) afterShelfMove();
                 } else if (!down) {
                     okDown = okHeld = false;
                 }
@@ -4159,7 +4338,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     if (e.getRepeatCount() == 0) backDown = true;
                 } else {
                     if (backDown && !e.isCanceled()) {
+                        boolean shelfRow = !reorderTop;
                         cancelReorder(false);
+                        if (shelfRow) cancelSession();
                         click.move();
                     }
                     backDown = false;

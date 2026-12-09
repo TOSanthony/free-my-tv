@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "A apărut {version}: compilează din nou",
  "← → to move · OK to drop · Back to cancel": "← → mută · OK plasează · Înapoi anulează",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mută · ↑ elimină · OK plasează · Înapoi anulează"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mută · ↑ elimină · OK plasează · Înapoi anulează",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mută · ↓ elimină · OK plasează · Înapoi anulează",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mută · OK plasează · Înapoi anulează"
 }

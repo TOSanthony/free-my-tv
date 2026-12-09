@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "صدر الإصدار {version}: أعد بناء التطبيق",
  "← → to move · OK to drop · Back to cancel": "← → للنقل · OK للإفلات · الرجوع للإلغاء",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → للنقل · ↑ للإزالة · OK للإفلات · الرجوع للإلغاء"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → للنقل · ↑ للإزالة · OK للإفلات · الرجوع للإلغاء",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → للنقل · ↓ للإزالة · OK للإفلات · الرجوع للإلغاء",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ للنقل · OK للإفلات · الرجوع للإلغاء"
 }

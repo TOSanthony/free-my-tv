@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "Megjelent a(z) {version}: építsd újra",
  "← → to move · OK to drop · Back to cancel": "← → mozgatás · OK a lerakáshoz · Vissza a megszakításhoz",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mozgatás · ↑ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mozgatás · ↑ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mozgatás · ↓ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mozgatás · OK a lerakáshoz · Vissza a megszakításhoz"
 }

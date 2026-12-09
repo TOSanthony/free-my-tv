@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "{version} is out: build it again",
  "← → to move · OK to drop · Back to cancel": "← → to move · OK to drop · Back to cancel",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → to move · ↑ to take off · OK to drop · Back to cancel"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → to move · ↑ to take off · OK to drop · Back to cancel",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → to move · ↓ to take off · OK to drop · Back to cancel",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ to move · OK to drop · Back to cancel"
 }

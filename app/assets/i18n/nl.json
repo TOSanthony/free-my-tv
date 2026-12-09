@@ -563,5 +563,7 @@
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "{version} is uit: bouw hem opnieuw",
  "← → to move · OK to drop · Back to cancel": "← → verplaatsen · OK neerzetten · Terug annuleren",
- "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → verplaatsen · ↑ verwijderen · OK neerzetten · Terug annuleren"
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → verplaatsen · ↑ verwijderen · OK neerzetten · Terug annuleren",
+ "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → verplaatsen · ↓ verwijderen · OK neerzetten · Terug annuleren",
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ verplaatsen · OK neerzetten · Terug annuleren"
 }
