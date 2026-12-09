@@ -1032,7 +1032,23 @@ final class HomeApps {
             TILES.keySet().removeIf(k -> k.contains(".") && !seen.contains(k));
         }
         items.add(special(c, SETTINGS, "freemytv-settings", "Free My TV", "sparkles"));
-        return items;
+        return inSavedOrder(items, Prefs.allAppsOrder());
+    }
+
+    /** The order the person gave by moving tiles in All Apps first; whatever is new (or never moved) follows, as it was. */
+    static List<Item> inSavedOrder(List<Item> items, List<String> saved) {
+        if (saved == null || saved.isEmpty()) return items;
+        List<Item> out = new ArrayList<>(), rest = new ArrayList<>(items);
+        for (String key : saved) {
+            for (int i = 0; i < rest.size(); i++) {
+                if (rest.get(i).key.equals(key)) {
+                    out.add(rest.remove(i));
+                    break;
+                }
+            }
+        }
+        out.addAll(rest);
+        return out;
     }
 
     private static Item special(Context c, int kind, String key, String label, String symbol) {

@@ -516,6 +516,21 @@ final class Prefs {
         put("shelf", sb.toString());
     }
 
+    /** The order of the apps in All Apps that the person set by moving tiles (keys); null until they move one. */
+    static List<String> allAppsOrder() {
+        String v = sp().getString("allOrder", null);
+        if (v == null) return null;
+        List<String> out = new ArrayList<>();
+        for (String p : v.split(",")) if (!p.isEmpty()) out.add(p);
+        return out;
+    }
+
+    static void setAllAppsOrder(List<String> keys) {
+        StringBuilder sb = new StringBuilder();
+        for (String p : keys) sb.append(sb.length() == 0 ? "" : ",").append(p);
+        put("allOrder", sb.toString());
+    }
+
     /** The Weather tile was offered to the shelf (once, so a person who takes it off doesn't get it back). */
     static boolean weatherTile() { return sp().getBoolean("weatherTile", false); }
     static void setWeatherTile(boolean on) { sp().edit().putBoolean("weatherTile", on).apply(); }

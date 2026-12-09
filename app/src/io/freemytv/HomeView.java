@@ -111,7 +111,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private static final float SHIFT = 560, ROW_TITLE = 518, ROW_TOP = 540, ROW_H = 126, CARDS_TOP = 708, CARDS_H = 300;
     // "All Apps" sheet.
     private static final int COLUMNS = 5, VISIBLE_ROWS = 3;
-    private static final float GRID_W = 300, GRID_H = 169, GRID_GAP = 40, GRID_ROW = 239, GRID_TOP = 196, GRID_RADIUS = 22;
+    private static final float GRID_W = 300, GRID_H = 169, GRID_GAP = 40, GRID_ROW = 239, GRID_TOP = 300, GRID_RADIUS = 22;
+    /** All Apps docked like tvOS: the shelf rises this much (in the 1920 space) to the top of the screen, the grid under it. */
+    private static final float SHEET_DOCK = 754;
     private static final int SMOKE = 0xFF111113, INK = 0xFF1C1C1E, WHITE = 0xFFF5F5F7;
     private static final int UP_COLOR = 0xFF30D158, DOWN_COLOR = 0xFFFF453A;
     private static final long TOAST_MS = 6000, FADE_MS = 800;
@@ -1250,8 +1252,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float lift = -d * shift;
         show(heroLayer, top, lift);
         show(status, top, lift);
-        show(platter, home, lift);
-        show(tiles, home, lift);
+        float dock = s * SHEET_DOCK * k;   // the shelf stays, docked at the top, while All Apps shows under it
+        show(platter, 1, lift - dock);
+        show(tiles, 1, lift - dock);
         float da = home * smoothstep(0.1f, 0.6f, dc);
         drawerLayer.setTranslationY((1 - d) * shift);
         drawerLayer.setAlpha(da);
@@ -2740,7 +2743,130 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         gridDirty = true;
     }
 
+    /** Down on the shelf: the grid opens under it, at the column below the focused tile. */
+    private void openSheetFromShelf() {
+        int shown = Math.max(1, Math.min(shelf.size(), shelfVisible));
+        int pos = Math.max(0, shelfIndex - shelfFirst);
+        int col = shown <= 1 ? 0 : Math.round(pos * (COLUMNS - 1f) / (shown - 1));
+        openSheet();
+        gridIndex = Math.min(others.size() - 1, Math.max(0, col));
+        retargetGrid(true);
+        click.open();
+    }
+
+    // MARK: - Moving tiles in All Apps (hold OK, ← → ↑ ↓ move it, OK drops it, Back cancels; ↑ on the first row: shelf)
+
+    private boolean gridMoving;
+    private List<HomeApps.Item> gridOrigin;
+
+    private boolean canMoveGrid() {
+        return sheetOpen && openFolder == null && !Prefs.appFolders() && others == rootOthers && others.size() > 1;
+    }
+
+    private void startGridMove() {
+        handler.removeCallbacks(holdStart);
+        holdArmed = false;
+        if (!canMoveGrid()) return;
+        okHeld = true;     // this press's release opens nothing
+        gridMoving = true;
+        gridOrigin = new ArrayList<>(others);
+        click.open();
+        showToast(Ui.tr("← → to move · OK to drop · Back to cancel"));
+        gridDirty = true;
+    }
+
+    private void cancelGridMove() {
+        if (!gridMoving) return;
+        gridMoving = false;
+        if (gridOrigin != null && others == rootOthers && gridOrigin.size() == others.size()) {
+            HomeApps.Item lifted = gridIndex < others.size() ? others.get(gridIndex) : null;
+            others.clear();
+            others.addAll(gridOrigin);
+            if (lifted != null) gridIndex = Math.max(0, others.indexOf(lifted));
+            gridLabels = null;
+            retargetGrid(false);
+        }
+        gridOrigin = null;
+        gridDirty = true;
+    }
+
+    private void dropGridMove() {
+        if (!gridMoving) return;
+        gridMoving = false;
+        boolean changed = gridOrigin == null || gridOrigin.size() != others.size();
+        for (int i = 0; !changed && i < others.size(); i++) changed = others.get(i) != gridOrigin.get(i);
+        gridOrigin = null;
+        click.open();
+        gridDirty = true;
+        if (!changed) return;
+        List<String> order = new ArrayList<>();
+        for (HomeApps.Item it : others) order.add(it.key);
+        Prefs.setAllAppsOrder(order);
+    }
+
+    private void shiftGrid(int delta) {
+        int n = others.size(), j = gridIndex + delta;
+        if (j < 0 || j >= n || others != rootOthers) return;
+        HomeApps.Item it = others.get(gridIndex);
+        others.set(gridIndex, others.get(j));
+        others.set(j, it);
+        gridIndex = j;
+        gridLabels = null;
+        retargetGrid(false);
+        click.move();
+        gridDirty = true;
+    }
+
+    private boolean gridMoveKey(KeyEvent e, boolean down) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (down) shiftGrid(-1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (down) shiftGrid(1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+                if (down && e.getRepeatCount() == 0) {
+                    if (gridIndex >= COLUMNS) {
+                        shiftGrid(-COLUMNS);
+                    } else {   // above the first row: the app goes on the shelf, the order stays as it was
+                        cancelGridMove();
+                        toggleShelf();
+                    }
+                }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (down && gridIndex + COLUMNS < others.size()) shiftGrid(COLUMNS);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                // The press that lifted the tile is still held: its repeats and release do nothing; a new press drops it.
+                if (down && e.getRepeatCount() == 0) {
+                    okDown = okHeld = false;
+                    dropGridMove();
+                } else if (!down) {
+                    okDown = okHeld = false;
+                }
+                return true;
+            case KeyEvent.KEYCODE_BACK:
+                if (down) {
+                    if (e.getRepeatCount() == 0) backDown = true;
+                } else {
+                    if (backDown && !e.isCanceled()) {
+                        cancelGridMove();
+                        click.move();
+                    }
+                    backDown = false;
+                }
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private void closeSheet() {
+        cancelGridMove();
         if (openFolder != null) {
             openFolder = null;
             showOthers(rootOthers);
@@ -2771,9 +2897,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private void drawSheet(Canvas c) {
-        c.drawColor(0xA8000000);
         float shift = scroll.value * GRID_ROW * k;
-        c.drawText(openFolder != null ? openFolder.label : Ui.tr("All Apps"), w / 2f, 124 * k - shift, sheetTitle);
+        float below = (L_PLATTER_TOP - SHEET_DOCK + L_TILE_H + 52) * k;   // under the docked shelf
+        fill.setShader(null);
+        fill.setColor(0xB0000000);
+        c.drawRect(0, below, w, h, fill);
+        if (openFolder != null) c.drawText(openFolder.label, w / 2f, (GRID_TOP - 40) * k - shift, sheetTitle);
         int n = others.size();
         if (gridLabels == null || gridLabels.length != n) {
             gridLabels = new String[n];
@@ -2791,7 +2920,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             float x = left + col * (GRID_W + GRID_GAP) * k;
             gridCell.set(x, y, x + GRID_W * k, y + GRID_H * k);
             float f = gridFocus[i].value;
-            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, 0.08f);
+            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.16f : 0.08f);
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
             gridLabel.setColor(blend(0x99FFFFFF, 0xFFFFFFFF, Ui.clamp(f)));
             c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
@@ -3313,6 +3442,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             return true;
         }
         if (reordering) return reorderKey(e, down);
+        if (gridMoving) return gridMoveKey(e, down);
         int code = e.getKeyCode();
         if (down && code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER
                 && code != KeyEvent.KEYCODE_NUMPAD_ENTER) {
@@ -3425,7 +3555,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                         return;
                     }
                 } else {
-                    return;   // nothing under the shelf: the inputs open from the top button (openInputs)
+                    if (others.isEmpty()) return;
+                    openSheetFromShelf();
                 }
                 break;
             case Z_HERO:
@@ -3511,6 +3642,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (candidate >= 0 && candidate < n && candidate / COLUMNS == r) next = candidate;
         } else {
             int targetRow = r + dy;
+            if (targetRow < 0 && openFolder == null) {   // above the first row: back to the shelf, as on tvOS
+                closeSheet();
+                click.move();
+                return;
+            }
             if (targetRow >= 0 && targetRow < rows) next = Math.min(n - 1, targetRow * COLUMNS + col);
         }
         if (next == gridIndex) return;
@@ -3640,6 +3776,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void hold() {
         if (sheetOpen) {
             if (Prefs.appFolders()) showAppMenu();
+            else if (canMoveGrid()) startGridMove();
             else toggleShelf();
         } else if (canReorder()) {
             startReorder();
@@ -3683,7 +3820,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** What holding OK acts on in All Apps: an app, or a folder (there are none while Folders in All Apps is off). */
     private boolean canHold(int i) {
         if (!sheetOpen || i >= others.size()) return false;
-        return others.get(i).kind == HomeApps.FOLDER || canToggleShelf(i);
+        return others.get(i).kind == HomeApps.FOLDER || canToggleShelf(i) || canMoveGrid();
     }
 
     /** The folder tile: glass, with its first six apps as small cards. */
