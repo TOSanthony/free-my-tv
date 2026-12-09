@@ -1233,7 +1233,7 @@ final class HomeApps {
                 intent = new Intent(a, WeatherActivity.class);
                 break;
             case CONTROL:
-                intent = new Intent(a, QuickPanelActivity.class);
+                intent = new Intent(a, ControlCenterActivity.class);
                 break;
             case DEVICE:
                 // A fresh task: else Back walks through whatever the maker's settings app had open before

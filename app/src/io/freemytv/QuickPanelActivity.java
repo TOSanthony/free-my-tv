@@ -43,30 +43,19 @@ public class QuickPanelActivity extends Activity {
         final String label, symbol;
         final int color;
         final Intent[] intents;
-        /** 0: opens the TV's screens; SLEEP_TIMER and TURN_OFF act right here. */
-        final int special;
 
         Tile(String label, String symbol, int color, Intent... intents) {
             this.label = label;
             this.symbol = symbol;
             this.color = color;
             this.intents = intents;
-            this.special = 0;
-        }
-
-        Tile(int special, String label, String symbol, int color) {
-            this.label = label;
-            this.symbol = symbol;
-            this.color = color;
-            this.intents = new Intent[0];
-            this.special = special;
         }
     }
 
     private static final String TV_SETTINGS = "com.android.tv.settings";
-    private static final int INPUTS = 0, SLEEP_TIMER = 1, TURN_OFF = 2;
+    private static final int INPUTS = 0;
     /** The panel in a 1920×1080 space: its size and the margin to the screen's corner. */
-    private static final float W = 600, H = 950, MARGIN = 40;
+    private static final float W = 600, H = 800, MARGIN = 40;
 
     private PanelView view;
     private Click click;
@@ -91,18 +80,6 @@ public class QuickPanelActivity extends Activity {
     }
 
     private Tile[] tiles() {
-        // The sleep timer and Turn off go through the TV's own ADB, as the settings' timer does: only in Free My TV mode.
-        boolean adb = Capabilities.adb(this);
-        Tile[] standard = standardTiles();
-        if (!adb) return standard;
-        Tile[] all = new Tile[standard.length + 2];
-        System.arraycopy(standard, 0, all, 0, standard.length);
-        all[standard.length] = new Tile(SLEEP_TIMER, Ui.tr("Sleep Timer"), "bedtime", 0xFF5E5CE6);
-        all[standard.length + 1] = new Tile(TURN_OFF, Ui.tr("Turn off"), "bolt", 0xFFFF453A);
-        return all;
-    }
-
-    private Tile[] standardTiles() {
         return new Tile[] {
             new Tile(Ui.tr("Inputs"), "hdmi", 0xFF30B0C7),
             new Tile(Ui.tr("Display"), "tv_settings", 0xFFFF9F0A,
@@ -217,7 +194,7 @@ public class QuickPanelActivity extends Activity {
         private final int[] chipColor = new int[16];
         private final LinearGradient[] chipShader = new LinearGradient[16];
         private int chips;
-        private final float[] tileX = new float[12], tileY = new float[12], labelSize = new float[12];   // labelSize: shrunk to fit long words
+        private final float[] tileX = new float[8], tileY = new float[8], labelSize = new float[8];   // labelSize: shrunk to fit long words
         private float tileW;
 
         private final Runnable frame = new Runnable() {
@@ -671,15 +648,6 @@ public class QuickPanelActivity extends Activity {
                 aimLens(false);
                 invalidate();
                 spoken.focusMoved();
-                return;
-            }
-            if (tiles[focus].special == SLEEP_TIMER) {
-                SleepTimer.next(QuickPanelActivity.this);   // each press: the next time, then off (a pill or a toast says which)
-                return;
-            }
-            if (tiles[focus].special == TURN_OFF) {
-                SleepTimer.turnOffNow(QuickPanelActivity.this);
-                finish();
                 return;
             }
             if (open(tiles[focus].intents)) finish();
