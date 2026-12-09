@@ -4083,7 +4083,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** What a person can move on the shelf: an app or an input (both save their place by key, see ShelfKeys). */
     private static boolean movable(HomeApps.Item it) {
-        return it.pkg != null || it.kind == HomeApps.INPUT || it.kind == HomeApps.LIVE_TV || it.kind == HomeApps.WEATHER;
+        return it.pkg != null || it.kind == HomeApps.INPUT || it.kind == HomeApps.LIVE_TV || it.kind == HomeApps.WEATHER
+                || HomeApps.TV_SETTINGS_KEY.equals(it.key);
     }
 
     private boolean canReorder() {
@@ -5348,20 +5349,25 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         menuSub = "";
         layoutMenu();
         okDown = false;
-        ScreenBlur.capture(activity, handler, blurred -> {
-            if (menuOpen || !menuGlass) return;
-            menuBackdrop = blurred;
-            layoutMenu();
-            menuOpen = true;
-            menuIndex = 0;
-            menuPick.snap(0);
-            menu.target = 1;
-            menuLayer.setVisibility(VISIBLE);
-            menuLayer.invalidate();
-            wake();
-            click.open();
-            spoken.focusMoved();
-        });
+        menuBackdrop = null;
+        menuOpen = true;
+        menuIndex = 0;
+        menuPick.snap(0);
+        menu.target = 1;
+        menuLayer.setVisibility(VISIBLE);
+        menuLayer.invalidate();
+        wake();
+        click.open();
+        spoken.focusMoved();
+        try {   // the blurred screen comes a moment later; without it the veil alone shows
+            ScreenBlur.capture(activity, handler, blurred -> {
+                if (!menuOpen || !menuGlass || blurred == null) return;
+                menuBackdrop = blurred;
+                menuLayer.invalidate();
+            });
+        } catch (RuntimeException e) {
+            AppLog.w("Menu blur: " + e);
+        }
     }
 
     private void selectTab(int index) {
