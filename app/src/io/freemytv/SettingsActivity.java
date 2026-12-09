@@ -190,7 +190,7 @@ public class SettingsActivity extends Activity {
         private int pickFor, pickCurrent, pickScroll;   // pickFor: the remote button (index + 1)
         private float touchX, touchY;
         private static final int PICK_CITY = 0, PICK_LANGUAGE = -1, PICK_SLEEP = -2, PICK_PLACE = -3, PICK_PHOTOS = -4,
-                PICK_ALBUM = -5;
+                PICK_ALBUM = -5, PICK_YOUTUBE = -6;
         /**
          * The pickers from PICK_SLEEP down (Sleep Timer's, then My Photos' with Immich): their choices as {value, name},
          * and the value now.
@@ -552,6 +552,9 @@ public class SettingsActivity extends Activity {
         // then the editors and TV Settings. A group opens HOME_SETTINGS showing only its own rows (catRows).
         private static final int M_HOME = 0, M_SAVER = 1, M_DISPLAY = 2, M_WEATHER = 3, M_CONTENT = 4, M_GENERAL = 5,
                 M_MAINT = 6, M_SHELF = 7, M_TOP = 8, M_INPUTS = 9, M_REMOTE = 10, M_SLEEP = 11, M_TV = 12, MAIN_ROWS = 13;
+        /** A row with no place in the full list (it exists only where the TV has two YouTube apps): its own number. */
+        private static final int YOUTUBE_ROW = 1000;
+        private List<String[]> youtubeApps = new ArrayList<>();   // read when a group opens, not while drawing
         private int homeCat;   // the group on screen: 0 Display, 1 Weather, 2 Content, 3 General, 4 Maintenance
 
         private String catName() {
@@ -594,6 +597,7 @@ public class SettingsActivity extends Activity {
                     r.add(shownRow(SAVER_ROW));
                     r.add(shownRow(PLAYING_ROW));
                     if (HOME_ROW >= 0) r.add(shownRow(HOME_ROW));
+                    if (youtubeApps.size() > 1) r.add(YOUTUBE_ROW);
                     break;
                 case 3:
                     r.add(shownRow(0));
@@ -632,11 +636,30 @@ public class SettingsActivity extends Activity {
             return 0;
         }
 
+        private String youtubeValue() {
+            String pick = Prefs.youtubeApp();
+            for (String[] a : youtubeApps) if (a[0].equals(pick)) return a[1];
+            return Ui.tr("Automatic");
+        }
+
+        /** OK on YouTube App: every YouTube app this TV has; the others are left out of the shelf and All Apps. */
+        private void openYoutubeApps() {
+            List<String[]> list = new ArrayList<>();
+            list.add(new String[] {"", Ui.tr("Automatic")});
+            list.addAll(youtubeApps);
+            openChoices(PICK_YOUTUBE, list, Prefs.youtubeApp());
+        }
+
+        private void pickYoutube() {
+            Prefs.setYoutubeApp(choices.get(pickScroll + focus)[0]);
+            showSettingsRow(YOUTUBE_ROW);
+        }
+
         private String[] homeLabels() {
             String[] all = settingLabels();
             int[] m = catRows();
             String[] out = new String[m.length];
-            for (int i = 0; i < m.length; i++) out[i] = all[m[i]];
+            for (int i = 0; i < m.length; i++) out[i] = m[i] == YOUTUBE_ROW ? Ui.tr("YouTube App") : all[m[i]];
             return out;
         }
 
@@ -644,7 +667,7 @@ public class SettingsActivity extends Activity {
             String[] all = settingValues();
             int[] m = catRows();
             String[] out = new String[m.length];
-            for (int i = 0; i < m.length; i++) out[i] = m[i] < all.length ? all[m[i]] : "";
+            for (int i = 0; i < m.length; i++) out[i] = m[i] == YOUTUBE_ROW ? youtubeValue() : m[i] < all.length ? all[m[i]] : "";
             return out;
         }
 
@@ -1128,6 +1151,8 @@ public class SettingsActivity extends Activity {
                             if (screen == HOME_SETTINGS) commitWatch();
                             if (screen == PICKER && pickFor == PICK_ALBUM) {
                                 openPhotoSources();
+                            } else if (screen == PICKER && pickFor == PICK_YOUTUBE) {
+                                showSettingsRow(YOUTUBE_ROW);
                             } else if (screen == PICKER && pickFor == PICK_PHOTOS) {
                                 showSettingsRow(shownRow(PHOTOS_ROW));
                             } else if (screen == PICKER && pickFor <= PICK_SLEEP) {
@@ -1211,7 +1236,7 @@ public class SettingsActivity extends Activity {
 
         /** Dark from and Dark until are on the list only with the Schedule theme: the number of a shown row, in the full list. */
         private static int full(int shown) {
-            return schedule() || shown < DARK_FROM_ROW ? shown : shown + 2;
+            return shown >= YOUTUBE_ROW || schedule() || shown < DARK_FROM_ROW ? shown : shown + 2;
         }
 
         private static int shownRow(int full) {
@@ -2754,6 +2779,7 @@ public class SettingsActivity extends Activity {
                     : pickFor == PICK_LANGUAGE ? Ui.tr("Language")
                     : pickFor == PICK_SLEEP ? Ui.tr("Sleep Timer") : pickFor == PICK_PLACE ? Ui.tr("Position")
                     : pickFor == PICK_PHOTOS ? Ui.tr("My Photos") : pickFor == PICK_ALBUM ? Ui.tr("Immich albums")
+                    : pickFor == PICK_YOUTUBE ? Ui.tr("YouTube App")
                     : keyLabels()[pickFor - 1];
             pageTitle = title;
             int rows = rowCount();
@@ -3014,6 +3040,8 @@ public class SettingsActivity extends Activity {
                 Prefs.setCity(city[1], city[2], city[3]);
                 HomeData.get(c).settingsChanged();
                 showSettingsRow(shownRow(CITY_ROW));
+            } else if (screen == PICKER && pickFor == PICK_YOUTUBE) {
+                pickYoutube();
             } else if (screen == PICKER && (pickFor == PICK_PHOTOS || pickFor == PICK_ALBUM)) {
                 pickPhotoSource();
             } else if (screen == PICKER && pickFor <= PICK_SLEEP) {
@@ -3046,6 +3074,8 @@ public class SettingsActivity extends Activity {
                 openPicker(focus + 1);
             } else if (screen == HOME_SETTINGS && hs(pickScroll + focus) == 0) {
                 openPicker(PICK_LANGUAGE);
+            } else if (screen == HOME_SETTINGS && hs(pickScroll + focus) == YOUTUBE_ROW) {
+                openYoutubeApps();
             } else if (screen == HOME_SETTINGS && full(hs(pickScroll + focus)) == CITY_ROW) {
                 askCity();
                 return;
@@ -3110,6 +3140,7 @@ public class SettingsActivity extends Activity {
                 activity.showPreview();
             } else if (focus >= M_DISPLAY && focus <= M_MAINT) {
                 homeCat = focus - M_DISPLAY;
+                youtubeApps = homeCat == 2 ? HomeApps.youtubeApps(getContext()) : new ArrayList<String[]>();
                 screen = HOME_SETTINGS;
                 focus = 0;
                 pickScroll = 0;

@@ -305,8 +305,58 @@ final class HomeApps {
         return null;
     }
 
-    /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */
+    /** The YouTube apps this TV has, as {package, name}: YouTube's own, and TizenTube (shown as YouTube). */
+    static List<String[]> youtubeApps(Context c) {
+        List<String[]> out = new ArrayList<>();
+        PackageManager pm = c.getPackageManager();
+        Set<String> seen = new HashSet<>();
+        for (String[] d : SHELF) {
+            if (d[0].equals("youtube") && seen.add(d[2]) && launchIntent(pm, d[2]) != null) out.add(new String[] {d[2], d[1]});
+        }
+        for (String[] a : launchable(c)) if (isTizenTube(a[1]) && seen.add(a[0])) out.add(new String[] {a[0], a[1]});
+        return out;
+    }
+
+    /** The YouTube apps left out of the shelf and All Apps: every one but the one picked in Settings (if installed). */
+    private static Set<String> youtubeHidden(Context c) {
+        Set<String> out = new HashSet<>();
+        String pick = Prefs.youtubeApp();
+        if (pick.isEmpty()) return out;
+        List<String[]> apps = youtubeApps(c);
+        boolean installed = false;
+        for (String[] a : apps) installed |= a[0].equals(pick);
+        if (!installed) return out;
+        for (String[] a : apps) if (!a[0].equals(pick)) out.add(a[0]);
+        return out;
+    }
+
+    /** A hidden YouTube app on the shelf gives its place to the one picked. */
+    private static List<String> youtubeSwap(Context c, List<String> list) {
+        if (Prefs.youtubeApp().isEmpty()) return list;
+        Set<String> hidden = youtubeHidden(c);
+        if (hidden.isEmpty()) return list;
+        String pick = Prefs.youtubeApp();
+        List<String> out = new ArrayList<>();
+        boolean placed = list.contains(pick);
+        for (String k : list) {
+            if (hidden.contains(k)) {
+                if (!placed) {
+                    out.add(pick);
+                    placed = true;
+                }
+            } else {
+                out.add(k);
+            }
+        }
+        return out;
+    }
+
     static List<String> shelfPackages(Context c) {
+        return youtubeSwap(c, shelfPackagesRaw(c));
+    }
+
+    /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */
+    private static List<String> shelfPackagesRaw(Context c) {
         List<String> custom = Prefs.shelf();
         // Each of these tiles is offered once to a shelf the person already edited; after that the shelf is theirs.
         boolean offerWeather = !Prefs.weatherTile(), offerSettings = !Prefs.settingsTiles();
@@ -351,10 +401,13 @@ final class HomeApps {
         PackageManager pm = c.getPackageManager();
         List<String[]> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (String[] d : SHELF) if (launchIntent(pm, d[2]) != null && seen.add(d[2])) out.add(new String[] {d[2], d[1]});
+        final Set<String> hiddenYoutube = youtubeHidden(c);
+        for (String[] d : SHELF) {
+            if (!hiddenYoutube.contains(d[2]) && launchIntent(pm, d[2]) != null && seen.add(d[2])) out.add(new String[] {d[2], d[1]});
+        }
         List<String[]> more = new ArrayList<>();
         for (String[] app : launchable(c)) {
-            if (app[0].equals(c.getPackageName()) || HIDDEN.contains(app[0]) || !seen.add(app[0])) continue;
+            if (app[0].equals(c.getPackageName()) || HIDDEN.contains(app[0]) || hiddenYoutube.contains(app[0]) || !seen.add(app[0])) continue;
             more.add(app);
         }
         // A system app put on the shelf while "Android apps" was on keeps its row after it's turned off, so it can come
@@ -1033,6 +1086,7 @@ final class HomeApps {
         skip.addAll(java.util.Arrays.asList(LIVE_TV_APPS));
         skip.add(c.getPackageName());
         skip.addAll(HIDDEN);
+        skip.addAll(youtubeHidden(c));
         List<Item> items = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         boolean hasSettings = false;

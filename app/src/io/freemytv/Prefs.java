@@ -545,6 +545,9 @@ final class Prefs {
     /** *Folders in All Apps* (Home Settings, off by default): there, holding OK opens a menu instead of going straight to the shelf. */
     static boolean appFolders() { return sp().getBoolean("appFolders", true); }
     static void setAppFolders(boolean on) { put("appFolders", on); }
+    /** The package of the YouTube app to show (the others are hidden); empty: every one that is installed. */
+    static String youtubeApp() { return sp().getString("youtubeApp", ""); }
+    static void setYoutubeApp(String pkg) { put("youtubeApp", pkg == null ? "" : pkg); }
 
     /** All Apps' folders, in the order they were made (JSON: [{"name": …, "apps": [package…]}]); none until one is made. */
     static List<Folders.Folder> folders() {
