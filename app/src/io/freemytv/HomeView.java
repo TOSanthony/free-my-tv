@@ -33,6 +33,7 @@ import android.hardware.usb.UsbManager;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputManager;
 import android.net.ConnectivityManager;
+import android.net.Uri;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Build;
@@ -222,7 +223,14 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // Holding OK on a card: a small menu (hide it, open the app, cancel) on its own layer, drawn only while it shows.
     private static final float MENU_W = 720, MENU_PAD = 44, MENU_INSET = 16, MENU_ROW = 76, MENU_STEP = 80, MENU_R = 36;
     private final Spring menu = new Spring(0.26f, 0.86f, 0), menuPick = new Spring(0.22f, 0.9f, 0);
-    private final String[] menuOptions = new String[3];
+    private String[] menuOptions = new String[3];
+    // The tvOS-style menu of a held app or folder in All Apps: no panel, a blurred screen behind and a centered column
+    // of rows (menuActions[i] runs on OK; menuRed marks the destructive one).
+    private boolean menuGlass;
+    private List<Runnable> menuActions;
+    private int menuRed = -1;
+    private Bitmap menuBackdrop;
+    private static final float GLASS_W = 500, GLASS_ROW = 66, GLASS_STEP = 80;
     private final RectF menuPanel = new RectF();
     private final Set<String> hiddenNow = new HashSet<>();   // hidden this session (a reload already under way may not know)
     private boolean menuOpen;
@@ -3876,6 +3884,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 Folders.delete(folders, folder);
                 saveFolders(folders);
             });
+            labels.add(Ui.tr("Cancel"));
+            actions.add(null);
             showAppMenu(folder, labels, actions);
             return;
         }
@@ -3883,11 +3893,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         final String pkg = it.pkg;
         LOADER.execute(() -> {
             final boolean onShelf = HomeApps.onShelf(c, pkg);   // asks the package manager: not on the UI thread
+            final boolean canDelete = deletable(c, pkg);
             final List<Folders.Folder> folders = Prefs.folders();
             handler.post(() -> {
                 if (!focusedIs(it)) return;   // the focus moved on, or All Apps closed, meanwhile
                 List<String> labels = new ArrayList<>();
                 List<Runnable> actions = new ArrayList<>();
+                if (canDelete) {
+                    labels.add(Ui.tr("Delete"));
+                    actions.add(() -> deleteApp(pkg));
+                }
                 labels.add(onShelf ? Ui.tr("Take off the shelf") : Ui.tr("Put on the shelf"));
                 actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
                 final String in = Folders.folderOf(folders, pkg);
@@ -3899,25 +3914,52 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                         saveFolders(now);
                     });
                 }
+                int room = 8 - labels.size() - 2;   // the column stays on screen: the new folder and Cancel keep their rows
                 for (Folders.Folder f : folders) {
-                    if (f.name.equals(in)) continue;
+                    if (f.name.equals(in) || room-- <= 0) continue;
                     final String name = f.name;
                     labels.add(Ui.trf("Move to {folder}", "folder", name));
                     actions.add(() -> moveToFolder(pkg, name));
                 }
                 labels.add(Ui.tr("New folder…"));
                 actions.add(() -> askFolderName("", name -> moveToFolder(pkg, name)));
+                labels.add(Ui.tr("Cancel"));
+                actions.add(null);
                 showAppMenu(it.label, labels, actions);
             });
         });
     }
 
     private void showAppMenu(String title, List<String> labels, List<Runnable> actions) {
-        showDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title)
-                .setItems(labels.toArray(new String[0]), (d, which) -> actions.get(which).run())
-                .setNegativeButton(Ui.tr("Cancel"), null)
-                .create());
+        int red = -1;
+        for (int i = 0; i < labels.size() && red < 0; i++) {
+            if (labels.get(i).equals(Ui.tr("Delete")) || labels.get(i).equals(Ui.tr("Delete folder"))) red = i;
+        }
+        openGlassMenu(labels, actions, red);
+    }
+
+    /** An app the person installed (never a system app, never this one): the only kind the menu offers to delete. */
+    private static boolean deletable(Context c, String pkg) {
+        if (pkg == null || pkg.equals(c.getPackageName())) return false;
+        try {
+            android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(pkg, 0);
+            return (ai.flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM
+                    | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) == 0;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Android's own uninstall screen asks the person to confirm; nothing is removed from here. */
+    private void deleteApp(String pkg) {
+        try {
+            Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+        } catch (RuntimeException e) {
+            AppLog.w("Delete app: " + e);
+            showToast(Ui.tr("Couldn't open the uninstall screen."));
+        }
     }
 
     /** The name typed with the TV's keyboard (its Done key saves, as OK does); an empty one changes nothing. */
@@ -4348,7 +4390,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 return recents.count() == 0 ? Ui.tr("Recent Apps") + ". " + recents.emptyText() : recents.spoken(i);
             case MENU_ITEMS:
                 if (!menuOpen || i >= menuOptions.length) return "";
-                return (i == 0 && menuItem != null ? menuItem.title + ". " : "") + menuOptions[i] + ", "
+                return (i == 0 && !menuGlass && menuItem != null ? menuItem.title + ". " : "") + menuOptions[i] + ", "
                         + Ui.trf("{i} of {n}", "i", i + 1, "n", menuOptions.length);
             case GRID:
                 if (i >= others.size()) return "";
@@ -5049,6 +5091,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** The focused card's menu (held OK, or TalkBack's long click). */
     private void showMenu() {
         if (menuOpen || !canHold() || menuTitlePaint == null) return;
+        menuGlass = false;
+        menuActions = null;
+        menuRed = -1;
+        menuOptions = new String[3];
         menuItem = watching.get(watchIndex);
         float width = (MENU_W - 2 * MENU_PAD) * k;
         String title = menuItem.title + (menuItem.episode != null ? " · " + menuItem.episode : "");
@@ -5072,6 +5118,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The panel, centered on the screen: title, the app's name (if known) and the three options. */
     private void layoutMenu() {
+        if (menuGlass) {
+            float total = ((menuOptions.length - 1) * GLASS_STEP + GLASS_ROW) * k;
+            float left = (w - GLASS_W * k) / 2, top = (h - total) / 2;
+            menuPanel.set(left, top, left + GLASS_W * k, top + total);
+            menuOptionsTop = top;
+            return;
+        }
         float rows = (MENU_PAD + 34 + (menuSub.isEmpty() ? 0 : 38) + 32 + 2 * MENU_STEP + MENU_ROW + MENU_INSET) * k;
         float left = (w - MENU_W * k) / 2, top = (h - rows) / 2;
         menuPanel.set(left, top, left + MENU_W * k, top + rows);
@@ -5079,6 +5132,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private void menuRow(int i, RectF out) {
+        if (menuGlass) {
+            float y = menuOptionsTop + i * GLASS_STEP * k;
+            out.set(menuPanel.left, y, menuPanel.right, y + GLASS_ROW * k);
+            return;
+        }
         float y = menuOptionsTop + i * MENU_STEP * k;
         out.set(menuPanel.left + MENU_INSET * k, y, menuPanel.right - MENU_INSET * k, y + MENU_ROW * k);
     }
@@ -5088,6 +5146,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         boolean was = menuOpen;
         menuOpen = false;
         menu.target = 0;
+        if (snap) menuBackdrop = null;
         if (snap) {
             menu.snap(0);
             menuLayer.setVisibility(INVISIBLE);
@@ -5147,6 +5206,14 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private void pickMenu() {
+        if (menuGlass) {
+            List<Runnable> actions = menuActions;
+            int pick = menuIndex;
+            closeMenu(false);
+            click.open();
+            if (actions != null && pick < actions.size() && actions.get(pick) != null) actions.get(pick).run();
+            return;
+        }
         WatchNext.Item it = menuItem;
         int choice = menuIndex;
         closeMenu(false);
@@ -5185,6 +5252,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void drawMenu(Canvas c) {
         float v = menu.value, a = Ui.clamp(v);
         if (a <= 0.004f) return;
+        if (menuGlass) {
+            drawGlassMenu(c, v, a);
+            return;
+        }
         fill.setShader(null);
         fill.setColor(Ui.alpha(tone(0x38000000, 0x80000000), a));
         c.drawRect(screen, fill);
@@ -5221,6 +5292,76 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             c.drawText(menuOptions[i], tmp.left + 28 * k, tmp.centerY() + Ui.halfCap(menuOptionPaint), menuOptionPaint);
         }
         c.restore();
+    }
+
+    /** The menu of a held app: the screen blurred behind, rows as gray glass, the focused one white and larger. */
+    private void drawGlassMenu(Canvas c, float v, float a) {
+        fill.setShader(null);
+        if (menuBackdrop != null) {
+            tmp.set(0, 0, w, h);
+            imagePaint.setAlpha(Math.round(255 * a));
+            c.drawBitmap(menuBackdrop, null, tmp, imagePaint);
+            imagePaint.setAlpha(255);
+            fill.setColor(Ui.alpha(tone(0x59FFFFFF, 0x66000000), a));
+        } else {
+            fill.setColor(Ui.alpha(tone(0xE6F2F2F7, 0xE61C1C1E), a));
+        }
+        c.drawRect(screen, fill);
+        float pick = menuPick.value, rowR = 8 * k;
+        for (int i = 0; i < menuOptions.length; i++) {
+            float f = Ui.clamp(1 - Math.abs(pick - i));
+            menuRow(i, tmp);
+            float grow = 1 + 0.06f * f;
+            c.save();
+            c.scale(grow, grow, tmp.centerX(), tmp.centerY());
+            if (f > 0.01f) {
+                shadowDeep.setColor(Ui.alpha(0xFF000000, 0.3f * f * a));
+                hitBox.set(tmp);
+                hitBox.offset(0, 10 * k);
+                shadows.draw(c, hitBox, rowR, DEEP_BLUR * k, shadowDeep);
+            }
+            int base = i == menuRed ? tone(0xCCC0392B, 0xCCB3261E) : tone(0x66808086, 0x66FFFFFF);
+            fill.setColor(Ui.alpha(blend(base, 0xFFFFFFFF, f), a));
+            c.drawRoundRect(tmp, rowR, rowR, fill);
+            int ink = i == menuRed && f > 0.5f ? 0xFFD70015 : blend(0xFFFFFFFF, 0xFF000000, f);
+            menuOptionPaint.setTextAlign(Paint.Align.CENTER);
+            menuOptionPaint.setColor(Ui.alpha(ink, a));
+            c.drawText(menuOptions[i], tmp.centerX(), tmp.centerY() + Ui.halfCap(menuOptionPaint), menuOptionPaint);
+            menuOptionPaint.setTextAlign(Paint.Align.LEFT);
+            c.restore();
+        }
+    }
+
+    /** Opens the tvOS-style menu once the screen behind it is captured and blurred (without it: a plain veil). */
+    private void openGlassMenu(List<String> labels, List<Runnable> actions, int red) {
+        if (menuOpen || menuTitlePaint == null || !running) return;
+        menuGlass = true;
+        menuActions = actions;
+        menuRed = red;
+        menuOptions = new String[labels.size()];
+        for (int i = 0; i < menuOptions.length; i++) {   // a long folder name is cut to the row
+            menuOptions[i] = TextUtils.ellipsize(labels.get(i), new TextPaint(menuOptionPaint), (GLASS_W - 60) * k,
+                    TextUtils.TruncateAt.END).toString();
+        }
+        menuItem = null;
+        menuTitle = "";
+        menuSub = "";
+        layoutMenu();
+        okDown = false;
+        ScreenBlur.capture(activity, handler, blurred -> {
+            if (menuOpen || !menuGlass) return;
+            menuBackdrop = blurred;
+            layoutMenu();
+            menuOpen = true;
+            menuIndex = 0;
+            menuPick.snap(0);
+            menu.target = 1;
+            menuLayer.setVisibility(VISIBLE);
+            menuLayer.invalidate();
+            wake();
+            click.open();
+            spoken.focusMoved();
+        });
     }
 
     private void selectTab(int index) {
