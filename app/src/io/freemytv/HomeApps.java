@@ -1071,6 +1071,11 @@ final class HomeApps {
             st.setTile(tvSettingsTile());
             items.add(st);
         }
+        if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
+            Item w = builtinItem(WEATHER_KEY);
+            w.setTile(inputTile(c, w));
+            items.add(w);
+        }
         Collections.sort(items, (a, b) -> a.label.toLowerCase(Locale.ROOT).compareTo(b.label.toLowerCase(Locale.ROOT)));
         synchronized (HomeApps.class) {
             TILES.keySet().removeIf(k -> k.contains(".") && !seen.contains(k));

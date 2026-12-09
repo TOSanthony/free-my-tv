@@ -4046,7 +4046,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private boolean canToggleShelf(int i) {
         if (!sheetOpen || i >= others.size()) return false;
         HomeApps.Item it = others.get(i);
-        return it.kind == HomeApps.APP && it.pkg != null || HomeApps.TV_SETTINGS_KEY.equals(it.key);
+        return it.kind == HomeApps.APP && it.pkg != null || HomeApps.TV_SETTINGS_KEY.equals(it.key) || HomeApps.WEATHER_KEY.equals(it.key);
     }
 
     /** Puts the focused app at the end of the shelf, or takes it off if it's there; a toast says which. */
