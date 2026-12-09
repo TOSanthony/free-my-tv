@@ -110,11 +110,12 @@ final class HomeApps {
      * Apps on the home shelf, in this order, when installed (the first FEW_APPS): key, name, package, brand color (for
      * its logo on glass) and how to lift the logo from the app's TV art: "tint" = a white logo takes the art's
      * background color (Prime Video, Globoplay); "play" = the white triangle inside the red button stays white
-     * (YouTube); "white" = only the white of the art, for a white logo over a busy gradient (Kinopoisk); empty = the
+     * (YouTube); "white" = only the white of the art, for a white logo over a busy gradient (Kinopoisk); "mono" = the lifted logo
+     * redrawn flat white (tvOS style); empty = the
      * art's colors as they are. Last, a visual size tweak for the logo. Edit freely.
      */
     private static final String[][] SHELF = {
-        {"netflix", "Netflix", "com.netflix.ninja", "E50914", "", "1"},
+        {"netflix", "Netflix", "com.netflix.ninja", "E50914", "mono", "1"},
         {"youtube", "YouTube", "com.google.android.youtube.tv", "FF0033", "play", "1"},
         {"youtube", "YouTube", "com.amazon.firetv.youtube", "FF0033", "play", "1"},
         {"youtube", "YouTube", "com.yandex.tv.ytplayer", "FF0033", "play", "1"},     // Yandex TV's own build ("YouTube.com"): no banner, a wide icon
@@ -1299,11 +1300,26 @@ final class HomeApps {
                 saveLogo(logo, file, none);
             }
         }
+        if (logo != null && mode.equals("mono")) logo = whiten(logo);
         if (logo != null) logo.setHasMipMap(true);
         synchronized (LOGOS) {
             LOGOS.put(key, logo);
         }
         return logo;
+    }
+
+    /** Same shape, flat white (tvOS style): the alpha stays, every pixel's color becomes white. */
+    private static Bitmap whiten(Bitmap src) {
+        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+        if (out == null) return src;
+        int w = out.getWidth(), h = out.getHeight();
+        int[] row = new int[w];
+        for (int y = 0; y < h; y++) {
+            out.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x++) row[x] = (row[x] & 0xFF000000) | 0x00FFFFFF;
+            out.setPixels(row, 0, w, 0, y, w, 1);
+        }
+        return out;
     }
 
     /** File for the logo lifted from the TV art: it changes when the app is updated (the art may have changed). */
