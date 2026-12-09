@@ -557,5 +557,6 @@
  "{url}, code {code}": "{url}, codice {code}",
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "È uscita la {version}: ricompilala",
- "← → to move · OK to drop · Back to cancel": "← → sposta · OK rilascia · Indietro annulla"
+ "← → to move · OK to drop · Back to cancel": "← → sposta · OK rilascia · Indietro annulla",
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → sposta · ↑ rimuovi · OK rilascia · Indietro annulla"
 }

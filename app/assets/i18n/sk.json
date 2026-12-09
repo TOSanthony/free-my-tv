@@ -557,5 +557,6 @@
  "{url}, code {code}": "{url}, kód {code}",
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "Vyšla verzia {version}: zostavte ju znova",
- "← → to move · OK to drop · Back to cancel": "← → presunúť · OK umiestniť · Späť zrušiť"
+ "← → to move · OK to drop · Back to cancel": "← → presunúť · OK umiestniť · Späť zrušiť",
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → presunúť · ↑ odobrať · OK umiestniť · Späť zrušiť"
 }

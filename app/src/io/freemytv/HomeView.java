@@ -3924,7 +3924,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         reorderAt = SystemClock.uptimeMillis();
         moveLift.target = 1;
         click.open();
-        showToast(Ui.tr("← → to move · OK to drop · Back to cancel"));
+        showToast(Ui.tr("← → to move · ↑ to take off · OK to drop · Back to cancel"));
         retarget(false);    // TalkBack reads "Moving <app>, position i of n"
     }
 
@@ -3936,6 +3936,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (down) shiftReorder(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP:
+                if (down && e.getRepeatCount() == 0 && !reorderTop) removeLifted();
+                return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
@@ -3963,6 +3965,28 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             default:
                 return false;
         }
+    }
+
+    /** ↑ while moving a shelf tile: takes it off the shelf (the other moves made in this lift are undone). */
+    private void removeLifted() {
+        if (!reordering || reorderTop || shelfIndex >= shelf.size()) return;
+        HomeApps.Item it = shelf.get(shelfIndex);
+        final String key = ShelfKeys.stored(it.pkg, it.key);
+        okDown = okHeld = false;
+        cancelReorder(true);
+        click.open();
+        final Context c = getContext().getApplicationContext();
+        pendingOrderSaves++;
+        LOADER.execute(() -> {
+            List<String> out = new ArrayList<>(HomeApps.shelfPackages(c));
+            out.remove(key);
+            final List<String> save = out;
+            handler.post(() -> {
+                Prefs.setShelf(save);
+                pendingOrderSaves--;
+                reloadSoon();
+            });
+        });
     }
 
     /** Swaps the lifted app with its neighbor; both slide from where they are to their new slots. */

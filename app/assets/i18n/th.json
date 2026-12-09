@@ -557,5 +557,6 @@
  "{url}, code {code}": "{url}, รหัส {code}",
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "{version} ออกแล้ว: บิลด์ใหม่อีกครั้ง",
- "← → to move · OK to drop · Back to cancel": "← → ย้าย · OK วาง · ย้อนกลับ ยกเลิก"
+ "← → to move · OK to drop · Back to cancel": "← → ย้าย · OK วาง · ย้อนกลับ ยกเลิก",
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → ย้าย · ↑ นำออก · OK วาง · ย้อนกลับ ยกเลิก"
 }

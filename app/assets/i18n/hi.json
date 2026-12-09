@@ -557,5 +557,6 @@
  "{url}, code {code}": "{url}, कोड {code}",
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "{version} आ गया है: इसे फिर से बनाएँ",
- "← → to move · OK to drop · Back to cancel": "← → खिसकाएँ · OK छोड़ें · वापस रद्द करें"
+ "← → to move · OK to drop · Back to cancel": "← → खिसकाएँ · OK छोड़ें · वापस रद्द करें",
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → खिसकाएँ · ↑ हटाएँ · OK छोड़ें · वापस रद्द करें"
 }

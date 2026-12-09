@@ -557,5 +557,6 @@
  "{url}, code {code}": "{url}, koodi {code}",
  "{user} · {server}": "{user} · {server}",
  "{version} is out: build it again": "{version} on julkaistu: rakenna se uudelleen",
- "← → to move · OK to drop · Back to cancel": "← → siirrä · OK pudota · Takaisin peruuta"
+ "← → to move · OK to drop · Back to cancel": "← → siirrä · OK pudota · Takaisin peruuta",
+ "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → siirrä · ↑ poista · OK pudota · Takaisin peruuta"
 }
