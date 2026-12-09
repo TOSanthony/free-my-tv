@@ -3425,8 +3425,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                         return;
                     }
                 } else {
-                    if (drawerItems.isEmpty()) return;
-                    openDrawer();
+                    return;   // nothing under the shelf: the inputs open from the top button (openInputs)
                 }
                 break;
             case Z_HERO:
