@@ -2770,7 +2770,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private List<HomeApps.Item> gridOrigin;
 
     private boolean canMoveGrid() {
-        return sheetOpen && openFolder == null && !Prefs.appFolders() && others == rootOthers && others.size() > 1;
+        return sheetOpen && openFolder == null && others == rootOthers && others.size() > 1
+                && gridIndex < others.size() && others.get(gridIndex).kind != HomeApps.FOLDER;
     }
 
     private void startGridMove() {
@@ -3790,9 +3791,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void hold() {
         if (sheetOpen) {
-            if (Prefs.appFolders()) showAppMenu();
-            else if (canMoveGrid()) startGridMove();
-            else toggleShelf();
+            showAppMenu();
         } else if (canReorder()) {
             startReorder();
         } else if (canHold()) {
@@ -3807,8 +3806,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void a11yHold() {
         if (SystemClock.uptimeMillis() - toggledAt < 1000) return;
         if (okDown) okHeld = true;     // the remote's release must not open the app
-        if (Prefs.appFolders()) showAppMenu();
-        else toggleShelf();
+        showAppMenu();
     }
 
     // MARK: - Folders in All Apps
@@ -3895,6 +3893,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             List<Runnable> actions = new ArrayList<>();
             labels.add(Ui.tr("Put on the shelf"));
             actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
+            if (canMoveGrid()) {
+                labels.add(Ui.tr("Move"));
+                actions.add(() -> { if (focusedIs(it)) { startGridMove(); okHeld = false; } });
+            }
             labels.add(Ui.tr("Cancel"));
             actions.add(null);
             showAppMenu(it.label, labels, actions);
@@ -3916,6 +3918,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 }
                 labels.add(onShelf ? Ui.tr("Take off the shelf") : Ui.tr("Put on the shelf"));
                 actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
+                if (canMoveGrid()) {
+                    labels.add(Ui.tr("Move"));
+                    actions.add(() -> { if (focusedIs(it)) { startGridMove(); okHeld = false; } });
+                }
                 final String in = Folders.folderOf(folders, pkg);
                 if (in != null) {
                     labels.add(Ui.tr("Take out of the folder"));

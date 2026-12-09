@@ -543,7 +543,7 @@ final class Prefs {
     static void setShelfRecent(boolean on) { put("shelfRecent", on); }
 
     /** *Folders in All Apps* (Home Settings, off by default): there, holding OK opens a menu instead of going straight to the shelf. */
-    static boolean appFolders() { return sp().getBoolean("appFolders", false); }
+    static boolean appFolders() { return sp().getBoolean("appFolders", true); }
     static void setAppFolders(boolean on) { put("appFolders", on); }
 
     /** All Apps' folders, in the order they were made (JSON: [{"name": …, "apps": [package…]}]); none until one is made. */
