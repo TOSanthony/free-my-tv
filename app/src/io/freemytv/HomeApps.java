@@ -261,6 +261,12 @@ final class HomeApps {
                 if (isSettingsApp(c, pkg)) {
                     it.label = Ui.tr("TV Settings");
                     it.setTile(tvSettingsTile());
+                } else if (isTizenTube(it.label)) {
+                    it.label = "YouTube";
+                    it.key = TIZENTUBE_KEY;
+                    it.logo = shelfLogo(c, TIZENTUBE_KEY, pkg, "", extract);
+                    if (it.logo != null) it.logoInk = ink(it.logo);
+                    else it.setTile(appTile(c, null, pkg, 0));
                 } else {
                     it.setTile(appTile(c, null, pkg, 0));
                 }
@@ -1050,6 +1056,10 @@ final class HomeApps {
                 it.label = Ui.tr("TV Settings");
                 it.setTile(tvSettingsTile());
                 hasSettings = true;
+            } else if (isTizenTube(app[1])) {
+                it.label = "YouTube";
+                Bitmap logo = shelfLogo(c, TIZENTUBE_KEY, pkg, "", true);
+                it.setTile(logo != null ? whiteLogoTile(logo) : appTile(c, null, pkg, 0));
             } else {
                 it.setTile(appTile(c, null, pkg, 0));
             }
@@ -1809,6 +1819,28 @@ final class HomeApps {
         b.setHasMipMap(true);
         INPUT_TILES.put(it.key, b);
         INPUT_DRAWN.put(it.key, drawn);
+        return b;
+    }
+
+    /** TizenTube, the YouTube client: shown as YouTube, on a white card with its own logo, as on Apple TV. */
+    static boolean isTizenTube(String label) {
+        return label != null && label.replaceAll("[^A-Za-z0-9]", "").equalsIgnoreCase("tizentube");
+    }
+
+    static final String TIZENTUBE_KEY = "youtube-white";
+
+    /** A white card (like Netflix's) with the app's logo in the middle, for All Apps. */
+    private static Bitmap whiteLogoTile(Bitmap logo) {
+        Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, TILE_H, 0xFFFFFFFF, 0xFFF2F2F2, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, TILE_W, TILE_H, p);
+        p.setShader(null);
+        float scale = Math.min(TILE_W * 0.62f / logo.getWidth(), TILE_H * 0.5f / logo.getHeight());
+        float lw = logo.getWidth() * scale, lh = logo.getHeight() * scale;
+        canvas.drawBitmap(logo, null, new RectF((TILE_W - lw) / 2, (TILE_H - lh) / 2, (TILE_W + lw) / 2, (TILE_H + lh) / 2), p);
+        b.setHasMipMap(true);
         return b;
     }
 
