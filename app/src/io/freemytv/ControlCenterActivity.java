@@ -2,6 +2,7 @@ package io.freemytv;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -26,7 +27,7 @@ import java.util.List;
 /**
  * The Control Center (the home screen's top button): a few separate glass buttons at the top right, over the home
  * screen, with no panel behind them. A big Turn off tile, pills for Network, Sound, Inputs and the Sleep Timer, and a
- * row of round buttons for Display, Accessibility, Bluetooth and Settings. The focused one grows and turns bright.
+ * row of round buttons for Display, Accessibility, Bluetooth and Free My TV's own Settings. The focused one grows and turns bright.
  * Turn off and the Sleep Timer go through the TV's own ADB (Free My TV mode); the others open the TV's own screens.
  * Back closes it.
  */
@@ -127,8 +128,9 @@ public class ControlCenterActivity extends Activity {
                 return open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             case BLUETOOTH:
                 return open(HomeApps.bluetoothScreens());
-            default:
-                return open(new Intent(Settings.ACTION_SETTINGS));
+            default:   // Free My TV's own settings (on Fire TV they are reached only this way)
+                return open(new Intent().setComponent(new ComponentName(this, SettingsActivity.class))
+                        .putExtra(SettingsActivity.EXTRA_SETTINGS, true));
         }
     }
 
