@@ -3138,7 +3138,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     // An open folder: a glass panel around its apps with its name in a pill above, as on iPhone and tvOS.
     private final RectF folderPanel = new RectF(), folderPill = new RectF();
-    private Paint pillPaint, pillText;
+    private Paint pillPaint;
+    private TextPaint pillText;
     private HomeApps.Item pillFor;
     private String pillLabel = "";
 
@@ -3157,7 +3158,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         scene.glass(c, folderPanel, 64 * k, tone(0xFFFFFFFF, SMOKE), tone(0.42f, 0.5f), 0, 0, 0.03f, 1);
         if (pillPaint == null) {
             pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            pillText = Ui.text(Ui.semibold, 26 * k, 0xFF1D1D1F);
+            pillText = new TextPaint(Ui.text(Ui.semibold, 26 * k, 0xFF1D1D1F));
             pillText.setTextAlign(Paint.Align.CENTER);
         }
         if (pillFor != openFolder) {   // measured once per folder, not while drawing
