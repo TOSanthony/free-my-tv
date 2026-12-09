@@ -1756,6 +1756,7 @@ final class HomeApps {
 
     /** Apps whose card is a picture of your own, app/assets/tiles/<name>.png: package → file name. */
     private static final Map<String, String> OWN_TILES = new HashMap<>();
+    private static final Map<String, String> OWN_TILE_LABELS = new HashMap<>();
     static {
         OWN_TILES.put("com.android.vending", "play-store");
         OWN_TILES.put("org.jellyfin.androidtv", "jellyfin");
@@ -1802,7 +1803,6 @@ final class HomeApps {
         OWN_TILE_LABELS.put("kodi", "kodi");
         OWN_TILE_LABELS.put("stremio", "stremio");
     }
-    private static final Map<String, String> OWN_TILE_LABELS = new HashMap<>();
 
     private static Set<String> tileFiles;
 
