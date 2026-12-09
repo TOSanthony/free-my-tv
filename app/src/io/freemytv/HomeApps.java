@@ -1761,6 +1761,7 @@ final class HomeApps {
         OWN_TILES.put("org.jellyfin.androidtv", "jellyfin");
         OWN_TILES.put("org.jellyfin.mobile", "jellyfin");
         OWN_TILES.put("com.plexapp.android", "plex");
+        OWN_TILES.put("com.plexapp.mediaserver.smb", "plex");   // Plex Media Server for Android (Shield)
         OWN_TILES.put("com.spotify.tv.android", "spotify");
         OWN_TILES.put("com.spotify.music", "spotify");
         OWN_TILES.put("tv.twitch.android.app", "twitch");
