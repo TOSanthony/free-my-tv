@@ -76,7 +76,10 @@ final class HomeApps {
     static final int FOLDER = 12;
     /** The Weather tile on the shelf: opens the forecast in a popup (WeatherActivity), like an app of its own. */
     static final int WEATHER = 13;
-    static final String WEATHER_KEY = "weather";
+    static final String WEATHER_KEY = "weather", HOME_SETTINGS_KEY = "home-settings", TV_SETTINGS_KEY = "tv-settings";
+    /** Tiles the shelf holds by key, like an input: Weather, Home Settings and TV Settings (ShelfKeys). */
+    private static final List<String> BUILTIN_KEYS = java.util.Collections.unmodifiableList(
+            java.util.Arrays.asList(WEATHER_KEY, HOME_SETTINGS_KEY, TV_SETTINGS_KEY));
     /** Image size of each card (16:9; on screen it shows up to ~330 px wide). */
     static final int TILE_W = 384, TILE_H = 216;
 
@@ -231,7 +234,7 @@ final class HomeApps {
         boolean wanted = false;
         for (String key : keys) wanted |= !launches.containsKey(key) && ShelfKeys.mayBeInput(key);
         List<Item> listed = wanted ? allInputs(c) : new ArrayList<>();
-        if (keys.contains(WEATHER_KEY)) listed.add(weatherItem());
+        for (String key : BUILTIN_KEYS) if (keys.contains(key)) listed.add(builtinItem(key));
         shelfInputs = wanted ? inputsRead(listed) : null;
         Map<String, Item> inputs = new HashMap<>();
         for (Item it : listed) inputs.put(it.key, it);
@@ -299,12 +302,21 @@ final class HomeApps {
     /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */
     static List<String> shelfPackages(Context c) {
         List<String> custom = Prefs.shelf();
-        boolean offer = !Prefs.weatherTile();
-        if (offer) Prefs.setWeatherTile(true);   // the Weather tile is offered once; after that the shelf is the person's
+        // Each of these tiles is offered once to a shelf the person already edited; after that the shelf is theirs.
+        boolean offerWeather = !Prefs.weatherTile(), offerSettings = !Prefs.settingsTiles();
+        if (offerWeather) Prefs.setWeatherTile(true);
+        if (offerSettings) Prefs.setSettingsTiles(true);
         if (custom != null) {
-            if (offer && Prefs.weather() && !custom.contains(WEATHER_KEY)) {
+            List<String> add = new ArrayList<>();
+            if (offerWeather && Prefs.weather()) add.add(WEATHER_KEY);
+            if (offerSettings) {
+                add.add(HOME_SETTINGS_KEY);
+                add.add(TV_SETTINGS_KEY);
+            }
+            add.removeAll(custom);
+            if (!add.isEmpty()) {
                 custom = new ArrayList<>(custom);
-                custom.add(WEATHER_KEY);
+                custom.addAll(add);
                 Prefs.setShelf(custom);
             }
             return custom;
@@ -319,12 +331,18 @@ final class HomeApps {
             }
         }
         if (Prefs.weather()) out.add(WEATHER_KEY);
+        out.add(HOME_SETTINGS_KEY);
+        out.add(TV_SETTINGS_KEY);
         return out;
     }
 
-    /** The Weather tile: not an input, but the shelf keeps it by key like one (ShelfKeys). */
-    private static Item weatherItem() {
-        return shortcut(WEATHER, WEATHER_KEY, Ui.tr("Weather"), "partly_cloudy_day");
+    /** Weather, Home Settings and TV Settings as shelf tiles: not inputs, but the shelf keeps them by key like one. */
+    private static Item builtinItem(String key) {
+        switch (key) {
+            case HOME_SETTINGS_KEY: return shortcut(SETTINGS, key, Ui.tr("Home Settings"), "settings");
+            case TV_SETTINGS_KEY: return shortcut(ANDROID_SETTINGS, key, Ui.tr("TV Settings"), "tv_settings");
+            default: return shortcut(WEATHER, key, Ui.tr("Weather"), "partly_cloudy_day");
+        }
     }
 
     /** Every app the shelf could hold, as {package, name}: the ones from SHELF first, then the other TV apps by name. */
@@ -350,7 +368,7 @@ final class HomeApps {
         out.addAll(more);
         // Inputs (an HDMI port, Live TV) last: rows like any app's, off until picked in Settings > Shelf.
         for (Item it : allInputs(c)) if (seen.add(it.key)) out.add(new String[] {it.key, it.label});
-        if (seen.add(WEATHER_KEY)) out.add(new String[] {WEATHER_KEY, Ui.tr("Weather")});
+        for (String key : BUILTIN_KEYS) if (seen.add(key)) out.add(new String[] {key, builtinItem(key).label});
         return out;
     }
 
@@ -527,8 +545,7 @@ final class HomeApps {
     static List<Item> drawerShortcuts(Context c) {
         List<Item> items = new ArrayList<>();
         items.add(shortcut(ALL_APPS, "all", Ui.tr("All Apps"), "apps"));
-        items.add(shortcut(SETTINGS, "settings", Ui.tr("Home Settings"), "settings"));
-        items.add(shortcut(ANDROID_SETTINGS, "tv-settings", Ui.tr("TV Settings"), "tv_settings"));
+        // Home Settings and TV Settings are shelf tiles now (builtinItem), not drawer shortcuts.
         // Android's list of apps (force stop, clear data, uninstall), where TV Settings opens the maker's own menu: a
         // Philips TPM171E (Android 8) has no Apps there, and its stock home screen was the way to an app's page (#452).
         String tvSettings = answers(c, new Intent(Settings.ACTION_SETTINGS));
@@ -618,7 +635,7 @@ final class HomeApps {
     static Set<String> inputKeys(Context c) {
         Set<String> out = new HashSet<>();
         for (Item it : allInputs(c)) out.add(it.key);
-        out.add(WEATHER_KEY);
+        out.addAll(BUILTIN_KEYS);
         return out;
     }
 
