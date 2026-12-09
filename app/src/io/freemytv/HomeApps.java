@@ -1754,6 +1754,20 @@ final class HomeApps {
 
     // MARK: - Cards
 
+    /** Apps whose card is a picture of your own, app/assets/tiles/<name>.png: package → file name. */
+    private static final Map<String, String> OWN_TILES = new HashMap<>();
+    static {
+        OWN_TILES.put("com.android.vending", "play-store");
+        OWN_TILES.put("org.jellyfin.androidtv", "jellyfin");
+        OWN_TILES.put("org.jellyfin.mobile", "jellyfin");
+        OWN_TILES.put("com.plexapp.android", "plex");
+        OWN_TILES.put("com.spotify.tv.android", "spotify");
+        OWN_TILES.put("com.spotify.music", "spotify");
+        OWN_TILES.put("tv.twitch.android.app", "twitch");
+        OWN_TILES.put("tv.twitch.android.viewer", "twitch");
+        OWN_TILES.put("org.videolan.vlc", "vlc");
+    }
+
     /** A card picture of your own: app/assets/tiles/<name>.png, 16:9, scaled to the card. Null when it isn't there. */
     private static Bitmap assetTile(Context c, String name) {
         try (java.io.InputStream in = c.getAssets().open("tiles/" + name + ".png")) {
@@ -1771,8 +1785,9 @@ final class HomeApps {
     private static synchronized Bitmap appTile(Context c, String key, String pkg, int brand) {
         String cacheKey = key != null ? key : pkg;
         if (TILES.containsKey(cacheKey)) return TILES.get(cacheKey);
-        if ("com.android.vending".equals(pkg)) {   // the Play Store's card: your picture when app/assets/tiles/play-store.png is there
-            Bitmap own = assetTile(c, "play-store");
+        String ownName = OWN_TILES.get(pkg);   // your own picture for this app, when app/assets/tiles/<name>.png is there
+        if (ownName != null) {
+            Bitmap own = assetTile(c, ownName);
             if (own != null) {
                 TILES.put(cacheKey, own);
                 return own;
