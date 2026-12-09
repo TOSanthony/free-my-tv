@@ -110,8 +110,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // Bottom drawer (measured with it open; everything moves up by SHIFT).
     private static final float SHIFT = 560, ROW_TITLE = 518, ROW_TOP = 540, ROW_H = 126, CARDS_TOP = 708, CARDS_H = 300;
     // "All Apps" sheet.
-    private static final int COLUMNS = 5, VISIBLE_ROWS = 3;
-    private static final float GRID_W = 300, GRID_H = 169, GRID_GAP = 40, GRID_ROW = 239, GRID_TOP = 300, GRID_RADIUS = 22;
+    private static final int COLUMNS = 6, VISIBLE_ROWS = 3;
+    // The grid's tiles are the shelf's: 224 x 126 with its 48 gap (six across, as wide as a shelf of six).
+    private static final float GRID_W = 224, GRID_H = 126, GRID_GAP = 48, GRID_ROW = 216, GRID_TOP = 320, GRID_RADIUS = TILE_RADIUS;
     /** All Apps docked like tvOS: the shelf rises this much (in the 1920 space) to the top of the screen, the grid under it. */
     private static final float SHEET_DOCK = 754;
     private static final int SMOKE = 0xFF111113, INK = 0xFF1C1C1E, WHITE = 0xFFF5F5F7;
@@ -2898,11 +2899,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void drawSheet(Canvas c) {
         float shift = scroll.value * GRID_ROW * k;
-        float below = (L_PLATTER_TOP - SHEET_DOCK + L_TILE_H + 52) * k;   // under the docked shelf
-        fill.setShader(null);
-        fill.setColor(0xB0000000);
-        c.drawRect(0, below, w, h, fill);
-        if (openFolder != null) c.drawText(openFolder.label, w / 2f, (GRID_TOP - 40) * k - shift, sheetTitle);
+        if (openFolder != null) {
+            sheetTitle.setColor(tone(0xFF1D1D1F, 0xFFFFFFFF));
+            c.drawText(openFolder.label, w / 2f, (GRID_TOP - 50) * k - shift, sheetTitle);
+        }
         int n = others.size();
         if (gridLabels == null || gridLabels.length != n) {
             gridLabels = new String[n];
@@ -2920,9 +2920,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             float x = left + col * (GRID_W + GRID_GAP) * k;
             gridCell.set(x, y, x + GRID_W * k, y + GRID_H * k);
             float f = gridFocus[i].value;
-            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.16f : 0.08f);
+            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.3f : FOCUS_GROW);
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
-            gridLabel.setColor(blend(0x99FFFFFF, 0xFFFFFFFF, Ui.clamp(f)));
+            gridLabel.setColor(blend(tone(0x99000000, 0x99FFFFFF), tone(0xFF000000, 0xFFFFFFFF), Ui.clamp(f)));   // the background is the home screen's: ink as the shelf's
             c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
         }
     }
