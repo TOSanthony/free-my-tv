@@ -532,6 +532,7 @@ public class SettingsActivity extends Activity {
         /** The home screen's own light or dark look (Home Settings' Theme), so Settings matches it. */
         private boolean night;
         private long themeAt;
+        private String pageTitle = "Free My TV";   // the title on top: the screen we are in
 
         private static boolean nightNow() {
             return HomeData.isNight(Prefs.theme(), System.currentTimeMillis(), 0, 0, Prefs.darkFrom(), Prefs.darkUntil());
@@ -644,7 +645,7 @@ public class SettingsActivity extends Activity {
             c.translate(burnX, burnY);
 
             // As on tvOS Settings: the title at the top, a big gray icon on the left, the list on the right.
-            c.drawText("Free My TV", w / 2f, 108 * k, title);
+            pageTitle = "Free My TV";
             float cx = 530 * k;
             tmp.set(260 * k, 270 * k, 800 * k, 810 * k);
             c.drawRoundRect(tmp, 120 * k, 120 * k, iconPaint);
@@ -657,6 +658,7 @@ public class SettingsActivity extends Activity {
             else if (screen == PICK_FROM) drawServices(c);
             else if (screen == WATCH_APPS) drawWatchApps(c);
             else drawList(c);
+            c.drawText(pageTitle, w / 2f, 108 * k, title);   // the menu we are in
             c.restoreToCount(save);
         }
 
@@ -817,7 +819,7 @@ public class SettingsActivity extends Activity {
         /** Home screen choice: Free My TV or the original, with a check on the one in use. */
         private void drawChoice(Canvas c) {
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            c.drawText(Ui.tr("Home Screen"), LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = Ui.tr("Home Screen");
             // Fire TV keeps Amazon's screensaver, and its switch measures nothing.
             String free = Capabilities.screensaver(getContext()) && !HomeMode.AMAZON ? Ui.tr("No ads, with the new screensaver") : Ui.tr("No ads");
             String[][] options = {{"Free My TV", free},
@@ -2098,7 +2100,7 @@ public class SettingsActivity extends Activity {
         /** The rows, the code with the steps beside it, the address under it for a phone without a camera, and the status. */
         private void drawKey(Canvas c) {
             float x = LIST_X * k + 30 * k, pitch = LIST_ROW_H + LIST_ROW_GAP;
-            c.drawText(keyWatchmode ? Ui.tr("Watchmode key") : Ui.tr("TMDB key"), x, (LIST_TOP - 24) * k, keyHeading);
+            pageTitle = keyWatchmode ? Ui.tr("Watchmode key") : Ui.tr("TMDB key");
             int rows = rowCount();
             for (int i = 0; i < rows; i++) {
                 float y = (LIST_TOP + 20 + i * pitch) * k;
@@ -2408,8 +2410,7 @@ public class SettingsActivity extends Activity {
 
         private void drawWatchApps(Canvas c) {
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            c.drawText(Ui.tr("Continue Watching apps"),
-                    LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = Ui.tr("Continue Watching apps");
             Paint hint = Ui.text(Ui.regular, 23 * k, ink(0x8C000000));
             if (watchApps == null || watchApps.isEmpty() && watchHiddenCount == 0) {
                 c.drawText(watchApps == null ? Ui.tr("Looking for the apps…")
@@ -2565,8 +2566,7 @@ public class SettingsActivity extends Activity {
 
         private void drawShelfEditor(Canvas c) {
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            c.drawText(editingTop ? Ui.tr("Top Buttons") : editingInputs ? Ui.tr("Inputs") : Ui.tr("Shelf"),
-                    LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = editingTop ? Ui.tr("Top Buttons") : editingInputs ? Ui.tr("Inputs") : Ui.tr("Shelf");
             int rows = rowCount();
             boolean locked = shelfOrderLocked();
             for (int i = 0; i < rows; i++) {
@@ -2652,7 +2652,7 @@ public class SettingsActivity extends Activity {
                     : pickFor == PICK_SLEEP ? Ui.tr("Sleep Timer") : pickFor == PICK_PLACE ? Ui.tr("Position")
                     : pickFor == PICK_PHOTOS ? Ui.tr("My Photos") : pickFor == PICK_ALBUM ? Ui.tr("Immich albums")
                     : keyLabels()[pickFor - 1];
-            c.drawText(title, LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = title;
             int rows = rowCount();
             for (int i = 0; i < rows; i++) {
                 int at = pickScroll + i;
@@ -2694,7 +2694,7 @@ public class SettingsActivity extends Activity {
         /** Picks from: one row per streaming service on the TV, On or Off. */
         private void drawServices(Canvas c) {
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            c.drawText(Ui.tr("Picks from"), LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = Ui.tr("Picks from");
             int rows = Math.min(PICK_VISIBLE, services.size());
             for (int i = 0; i < rows; i++) {
                 float y = (LIST_TOP + 20 + i * (LIST_ROW_H + LIST_ROW_GAP)) * k;
@@ -2720,8 +2720,7 @@ public class SettingsActivity extends Activity {
             String[] labels = listLabels();
             String[] values = listValues();
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            c.drawText(keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : Ui.tr("Home Settings"),
-                    LIST_X * k + 30 * k, (LIST_TOP - 24) * k, heading);
+            pageTitle = keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : Ui.tr("Home Settings");
             float pitch = LIST_ROW_H + LIST_ROW_GAP;
             int from = keys ? 0 : Math.min(pickScroll, Math.max(0, labels.length - rowCount()));
             int rows = keys ? Math.min(labels.length, values.length)
