@@ -3106,7 +3106,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void drawSheet(Canvas c) {
         float shift = scroll.value * GRID_ROW * k;
         int n = others.size();
-        if (openFolder != null) drawFolderPanel(c, n);
+        if (openFolder != null) {   // glass over the whole screen behind the folder, then its panel
+            veil.setColor(tone(0xB8F4F4F8, 0xCC101014));
+            c.drawRect(0, 0, w, h, veil);
+            drawFolderPanel(c, n);
+        }
         if (gridLabels == null || gridLabels.length != n) {
             gridLabels = new String[n];
             for (int i = 0; i < n; i++) {

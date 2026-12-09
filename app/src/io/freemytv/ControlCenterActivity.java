@@ -11,8 +11,10 @@ import android.graphics.Paint;
 import android.graphics.LinearGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -38,9 +40,9 @@ public class ControlCenterActivity extends Activity {
     private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, DISPLAY = 5, ACCESS = 6, BLUETOOTH = 7,
             SETTINGS = 8, COUNT = 9;
     /** The window in a 1920×1080 space (top right); the buttons are placed inside it. */
-    private static final float WX = 1360, WY = 150, WW = 540, WH = 480, S = 0.85f;
+    private static final float S = 0.85f;
     /** Where the buttons sit in the window (room around them for the glass screen behind), and the glass's margin. */
-    private static final float OX = 20, OY = 30, BW = 480, PANEL_PAD = 30;
+    private static final float OX = 1380, OY = 180, BW = 480;
     // Each button's box in the window: x, y, width, height (a round one is square).
     private static final float[][] BOX = {
         {14, 20, 224, 224}, {252, 26, 212, 96}, {252, 142, 212, 96}, {20, 259, 212, 94}, {252, 259, 212, 94},
@@ -58,11 +60,16 @@ public class ControlCenterActivity extends Activity {
         float k = dm.widthPixels / 1920f;
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.gravity = Gravity.TOP | Gravity.START;
-        lp.x = Math.round(WX * k);
-        lp.y = Math.round(WY * k);
-        lp.width = Math.round(WW * k);
-        lp.height = Math.round(WH * k);
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT;   // the glass behind covers the whole screen
+        lp.height = WindowManager.LayoutParams.MATCH_PARENT;
         getWindow().setAttributes(lp);
+        if (Build.VERSION.SDK_INT >= 31) {   // real blur where the TV allows it; elsewhere the veil alone holds
+            try {
+                getWindow().setBackgroundBlurRadius(60);
+            } catch (RuntimeException e) {
+                AppLog.w("control center: no window blur");
+            }
+        }
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         overridePendingTransition(0, 0);
         view = new ControlView(this, k);
@@ -164,8 +171,8 @@ public class ControlCenterActivity extends Activity {
         private final RectF rect = new RectF(), all = new RectF();
         private final Spoken spoken;
         private final boolean night;
-        private final RectF glass = new RectF();
-        private LinearGradient tint, sheen, glassRim;
+        private LinearGradient tint, sheen;
+        private RadialGradient[] glows;
         private int focus;
         private boolean closing;
         private long lastFrame;
@@ -241,21 +248,15 @@ public class ControlCenterActivity extends Activity {
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             all.set(0, 0, w, h);
-            float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = 0, y1 = 0;
-            for (int i = 0; i < COUNT; i++) {
-                x0 = Math.min(x0, b[i][0]);
-                y0 = Math.min(y0, b[i][1]);
-                x1 = Math.max(x1, b[i][0] + b[i][2]);
-                y1 = Math.max(y1, b[i][1] + b[i][3]);
-            }
-            glass.set((x0 - PANEL_PAD) * k, (y0 - PANEL_PAD) * k, (x1 + PANEL_PAD) * k, (y1 + PANEL_PAD) * k);
-            // Nearly opaque: with no blur behind it (TVs turn window blur off) the glass holds the buttons on its own.
-            tint = night ? new LinearGradient(0, glass.top, 0, glass.bottom, 0xF2303034, 0xF71C1C1E, Shader.TileMode.CLAMP)
-                    : new LinearGradient(0, glass.top, 0, glass.bottom, 0xF7FBFBFD, 0xF2E6E6EC, Shader.TileMode.CLAMP);
-            sheen = new LinearGradient(0, glass.top, 0, glass.top + glass.height() * 0.4f, night ? 0x1FFFFFFF : 0x66FFFFFF, 0x00FFFFFF,
-                    Shader.TileMode.CLAMP);
-            glassRim = new LinearGradient(glass.left, glass.top, glass.right, glass.bottom,
-                    new int[] {0xB3FFFFFF, 0x1AFFFFFF, 0x14FFFFFF, 0x66FFFFFF}, new float[] {0, 0.35f, 0.65f, 1}, Shader.TileMode.CLAMP);
+            // The glass screen: a veil over everything (white by day, smoked at night) with faint colored light in it.
+            tint = night ? new LinearGradient(0, 0, 0, h, 0xCC15151A, 0xE60A0A0D, Shader.TileMode.CLAMP)
+                    : new LinearGradient(0, 0, 0, h, 0xB8F4F4F8, 0xD6E4E4EC, Shader.TileMode.CLAMP);
+            sheen = new LinearGradient(0, 0, 0, h * 0.5f, night ? 0x1AFFFFFF : 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
+            float gr = Math.max(w, h) * 0.55f;
+            glows = new RadialGradient[] {
+                new RadialGradient(w * 0.85f, h * 0.15f, gr, 0x337A4DFF, 0x007A4DFF, Shader.TileMode.CLAMP),
+                new RadialGradient(w * 0.15f, h * 0.85f, gr, 0x2622C4FF, 0x0022C4FF, Shader.TileMode.CLAMP),
+            };
             for (int i = 0; i < COUNT; i++) {
                 cx[i] = (b[i][0] + b[i][2] / 2) * k;
                 cy[i] = (b[i][1] + b[i][3] / 2) * k;
@@ -393,10 +394,10 @@ public class ControlCenterActivity extends Activity {
                 return;
             }
             float s = Math.max(0, show.value);
+            drawGlass(c, Math.min(1, s * 1.3f));
             c.save();
-            c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, getWidth(), 0);
+            c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, getWidth() * (OX + BW) / 1920f, getHeight() * OY / 1080f);
             c.saveLayerAlpha(all, Math.round(255 * Math.min(1, s * 1.5f)));
-            drawGlass(c);
             for (int i = 0; i < COUNT; i++) if (i != focus) drawButton(c, i);
             drawButton(c, focus);   // the focused one on top: it grows over its neighbours
             c.restore();
@@ -408,26 +409,22 @@ public class ControlCenterActivity extends Activity {
             }
         }
 
-        /** The glass screen behind the buttons: tinted by the theme (white by day, smoked at night), a sheen and a rim. */
-        private void drawGlass(Canvas c) {
-            float r = 52 * k;
-            for (int g = 3; g >= 1; g--) {   // a soft shadow
-                shade.setColor(Color.argb(night ? 40 : 22, 0, 0, 0));
-                c.drawRoundRect(glass.left - g * 4 * k, glass.top - g * 2 * k + 10 * k, glass.right + g * 4 * k,
-                        glass.bottom + g * 5 * k + 10 * k, r + g * 5 * k, r + g * 5 * k, shade);
-            }
-            fill.setColor(Color.WHITE);
+        /** The glass screen over the whole home screen, under the buttons; `a` fades it in. */
+        private void drawGlass(Canvas c, float a) {
+            fill.setAlpha(Math.round(255 * a));
             fill.setShader(tint);
-            c.drawRoundRect(glass, r, r, fill);
-            fill.setShader(sheen);
-            c.drawRoundRect(glass, r, r, fill);
+            c.drawRect(all, fill);
             fill.setShader(null);
-            rim.setStrokeWidth(1.6f * k);
-            rim.setShader(glassRim);
-            rect.set(glass);
-            rect.inset(0.8f * k, 0.8f * k);
-            c.drawRoundRect(rect, r, r, rim);
-            rim.setShader(null);
+            for (int i = 0; i < glows.length; i++) {
+                fill.setShader(glows[i]);
+                fill.setAlpha(Math.round(255 * a));
+                c.drawRect(all, fill);
+            }
+            fill.setShader(sheen);
+            fill.setAlpha(Math.round(255 * a));
+            c.drawRect(all, fill);
+            fill.setShader(null);
+            fill.setAlpha(255);
         }
 
         private void drawButton(Canvas c, int i) {
