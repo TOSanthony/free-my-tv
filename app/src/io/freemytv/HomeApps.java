@@ -1008,9 +1008,16 @@ final class HomeApps {
     static List<Item> others(Context c) {
         PackageManager pm = c.getPackageManager();
         Set<String> skip = new HashSet<>();
-        // A built-in app is skipped only while it is on the shelf: one the person took off must still be listed here.
+        // An app is listed once: on the shelf it is not here, and one the person took off comes back to this list.
         List<String> onShelf = shelfPackages(c);
-        for (String[] d : SHELF) if (onShelf.contains(d[2])) skip.add(d[2]);
+        Set<String> launchable = new HashSet<>();
+        boolean inputs = false;
+        for (String p : onShelf) {
+            if (launchIntent(pm, p) != null) launchable.add(p);
+            else inputs |= ShelfKeys.mayBeInput(p);
+        }
+        Set<String> listed = inputs ? inputKeys(c) : Collections.<String>emptySet();
+        skip.addAll(ShelfKeys.resolve(onShelf, launchable, listed, maxShelf(c)));
         skip.addAll(java.util.Arrays.asList(LIVE_TV_APPS));
         skip.add(c.getPackageName());
         skip.addAll(HIDDEN);
