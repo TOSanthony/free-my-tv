@@ -266,7 +266,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private static final Map<String, int[]> TILE_STYLE = new HashMap<>();
     static {
         TILE_STYLE.put("netflix", new int[] {0xFFFFFFFF, 0xFFF2F2F2, 0});   // white card, red logo, as on Apple TV
-        TILE_STYLE.put("youtube-white", new int[] {0xFFFFFFFF, 0xFFF2F2F2, 0});   // TizenTube: YouTube on white
         TILE_STYLE.put("youtube", new int[] {0xFF1C1C1E, 0xFF09090A, 0});
         TILE_STYLE.put("globoplay", new int[] {0xFFFF8A1F, 0xFFFF2D5A, 1});
         TILE_STYLE.put("prime", new int[] {0xFF2AA8FF, 0xFF0A68D4, 1});

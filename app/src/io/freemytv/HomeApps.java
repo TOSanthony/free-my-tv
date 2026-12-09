@@ -263,21 +263,14 @@ final class HomeApps {
                     it.setTile(tvSettingsTile());
                 } else if (isTizenTube(it.label)) {
                     it.label = "YouTube";
-                    it.key = TIZENTUBE_KEY;
-                    it.logo = shelfLogo(c, TIZENTUBE_KEY, pkg, "", extract);
-                    if (it.logo != null) it.logoInk = ink(it.logo);
-                    else it.setTile(appTile(c, null, pkg, 0));
+                    it.setTile(appTile(c, null, youtubePackage(c, pkg), 0));
                 } else {
                     it.setTile(appTile(c, null, pkg, 0));
                 }
             } else {
                 it.key = d[0];
                 it.label = d[1];
-                it.logo = shelfLogo(c, d[0], d[2], d[4], extract);
-                if (it.logo == null) it.setTile(appTile(c, d[0], d[2], 0xFF000000 | Integer.parseInt(d[3], 16)));
-                if (it.logo != null) it.logoInk = ink(it.logo);
-                it.logoDark = ownLogoCached(c, d[0] + "-dark");
-                it.logoScale = Float.parseFloat(d[5]);
+                it.setTile(appTile(c, null, d[2], 0));   // the TV's own banner, as All Apps shows it
             }
             items.add(it);
         }
@@ -1058,8 +1051,7 @@ final class HomeApps {
                 hasSettings = true;
             } else if (isTizenTube(app[1])) {
                 it.label = "YouTube";
-                Bitmap logo = shelfLogo(c, TIZENTUBE_KEY, pkg, "", true);
-                it.setTile(logo != null ? whiteLogoTile(logo) : appTile(c, null, pkg, 0));
+                it.setTile(appTile(c, null, youtubePackage(c, pkg), 0));
             } else {
                 it.setTile(appTile(c, null, pkg, 0));
             }
@@ -1832,21 +1824,12 @@ final class HomeApps {
         return label != null && label.replaceAll("[^A-Za-z0-9]", "").equalsIgnoreCase("tizentube");
     }
 
-    static final String TIZENTUBE_KEY = "youtube-white";
-
-    /** A white card (like Netflix's) with the app's logo in the middle, for All Apps. */
-    private static Bitmap whiteLogoTile(Bitmap logo) {
-        Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(b);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        p.setShader(new LinearGradient(0, 0, 0, TILE_H, 0xFFFFFFFF, 0xFFF2F2F2, Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, TILE_W, TILE_H, p);
-        p.setShader(null);
-        float scale = Math.min(TILE_W * 0.62f / logo.getWidth(), TILE_H * 0.5f / logo.getHeight());
-        float lw = logo.getWidth() * scale, lh = logo.getHeight() * scale;
-        canvas.drawBitmap(logo, null, new RectF((TILE_W - lw) / 2, (TILE_H - lh) / 2, (TILE_W + lw) / 2, (TILE_H + lh) / 2), p);
-        b.setHasMipMap(true);
-        return b;
+    /** The banner TizenTube wears: YouTube's own, where YouTube is installed (else its own). */
+    private static String youtubePackage(Context c, String own) {
+        for (String[] d : SHELF) {
+            if (d[0].equals("youtube") && launchIntent(c.getPackageManager(), d[2]) != null) return d[2];
+        }
+        return own;
     }
 
     private static Bitmap tvSettingsTile;
