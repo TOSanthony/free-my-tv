@@ -165,9 +165,6 @@ public class SettingsActivity extends Activity {
         private static final float LIST_ROW_H = 66, LIST_ROW_GAP = 14;
         private static final int PICK_VISIBLE = 9;
         private static final float LIST_X = 1060, LIST_R = 1820, LIST_TOP = 160, ROW_GAP = 8, CHOICE_H = 104;
-        // The main menu: nine rows, then the comparison, the picks (with the Watchmode credit) and two notices, all on
-        // one 1080 px screen: the rows share the 462 px that seven took.
-        private static final float MAIN_TOP = 160, ROW_H = 48, MAIN_GAP = 8;
         private static final int AMBER = 0xFFFFC266, INK = 0xFF1C1C1E;
 
         private final SettingsActivity activity;
@@ -350,6 +347,7 @@ public class SettingsActivity extends Activity {
         private String rowValueText(int row) {
             switch (screen) {
                 case MAIN: {
+                    row += pickScroll;
                     if (row == 0) {
                         String busyText = busyText();
                         String value = busy() ? (busyText.isEmpty() ? Ui.tr("Starting…") : busyText)
@@ -426,10 +424,7 @@ public class SettingsActivity extends Activity {
 
         private RectF rowBox(int row) {
             float top, height;
-            if (screen == MAIN) {
-                top = MAIN_TOP + row * (ROW_H + MAIN_GAP);
-                height = ROW_H;
-            } else if (screen == HOME_CHOICE) {
+            if (screen == HOME_CHOICE) {
                 top = LIST_TOP + 20 + row * (CHOICE_H + ROW_GAP);
                 height = CHOICE_H;
             } else {
@@ -756,7 +751,7 @@ public class SettingsActivity extends Activity {
 
         private int rowCount() {
             switch (screen) {
-                case MAIN: return MAIN_ROWS;
+                case MAIN: return Math.min(PICK_VISIBLE, MAIN_ROWS);
                 case HOME_CHOICE: return 2;
                 case HOME_SETTINGS: return Math.min(SETTINGS_VISIBLE, catRows().length);
                 case PICKER: return Math.min(PICK_VISIBLE, pickLabels.size());
@@ -840,23 +835,25 @@ public class SettingsActivity extends Activity {
                     Ui.tr("Shelf"), Ui.tr("Top Buttons"), Ui.tr("Inputs"),
                     Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
             String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", ""};
-            for (int i = 0; i < labels.length; i++) {
-                float y = (MAIN_TOP + i * (ROW_H + MAIN_GAP)) * k;
-                rowRect.set(LIST_X * k, y, LIST_R * k, y + ROW_H * k);
+            int rows = Math.min(rowCount(), labels.length);
+            for (int i = 0; i < rows; i++) {
+                int a = pickScroll + i;
+                float y = (LIST_TOP + 20 + i * (LIST_ROW_H + LIST_ROW_GAP)) * k;
+                rowRect.set(LIST_X * k, y, LIST_R * k, y + LIST_ROW_H * k);
                 float f = drawRowBackground(c, i);
                 boolean off = unavailable(i) != null;
                 int ink = off ? blend(ink(0x73000000), 0x731C1C1E, f) : blend(ink(0xF2000000), INK, f);
                 rowLabel.setColor(ink);
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
-                c.drawText(labels[i], rowRect.left + 22 * k, base, rowLabel);
+                c.drawText(labels[a], rowRect.left + 22 * k, base, rowLabel);
                 float right = rowRect.right - 30 * k;
                 if (off) {
                     rowValue.setColor(blend(ink(0x59000000), 0x591C1C1E, f));
                     c.drawText(Ui.tr("Unavailable"), right, base, rowValue);
-                } else if (i >= 2) {
+                } else if (a >= 2) {
                     float cw = Symbols.width(getContext(), "chevron_right", 22 * k);
                     Symbols.draw(getContext(), c, "chevron_right", right - cw / 2, rowRect.centerY(), 22 * k, blend(ink(0x66000000), 0x991C1C1E, f));
-                } else if (i == 0 && working) {
+                } else if (a == 0 && working) {
                     // Switching: the current step in place of the value, with the spinning arc.
                     String text = busyText.isEmpty() ? Ui.tr("Starting…") : busyText;
                     rowValue.setColor(blend(ink(0xB3000000), 0xB31C1C1E, f));
@@ -867,11 +864,11 @@ public class SettingsActivity extends Activity {
                     Ui.spinner(c, sx, rowRect.centerY(), 12 * k, seconds * 1.3f, spinner);
                 } else {
                     rowValue.setColor(blend(ink(0x8C000000), 0x8C1C1C1E, f));
-                    c.drawText(values[i], right, base, rowValue);
+                    c.drawText(values[a], right, base, rowValue);
                 }
             }
 
-            float y = (MAIN_TOP + labels.length * (ROW_H + MAIN_GAP) + 20) * k;
+            float y = (LIST_TOP + 20 + rows * (LIST_ROW_H + LIST_ROW_GAP) + 36) * k;
             String error = phone ? HomeMode.phoneText() : stalled ? stalledText() : state.optString("error");
             if (working && busyText.equals(Ui.tr("Accept “Allow USB debugging?” on the TV (tick “Always allow”)."))) {
                 c.drawText(Ui.tr("On the TV: tick “Always allow” and press OK."),
@@ -1223,10 +1220,11 @@ public class SettingsActivity extends Activity {
                             } else if (screen == WATCH_APPS) {
                                 showSettingsRow(shownRow(WATCH_ROW));
                             } else {
-                                focus = screen == HOME_SETTINGS ? M_DISPLAY + homeCat : screen == SHELF_EDIT
+                                int back = screen == HOME_SETTINGS ? M_DISPLAY + homeCat : screen == SHELF_EDIT
                                         ? (editingTop ? M_TOP : editingInputs ? M_INPUTS : M_SHELF)
                                         : screen == REMOTE_KEYS ? M_REMOTE : screen == POWER ? M_SLEEP : 0;
                                 screen = MAIN;
+                                focusMain(back);
                             }
                         }
                         backDown = false;
@@ -1506,11 +1504,13 @@ public class SettingsActivity extends Activity {
          */
         private String need(int i) {
             switch (screen) {
-                case MAIN:
-                    return i == 0 ? Capabilities.NEED_SWITCH : i == 1 ? Capabilities.NEED_SCREENSAVER
-                            : i == M_INPUTS ? Capabilities.NEED_INPUTS
-                            : i == M_REMOTE ? Capabilities.NEED_REMOTE_BUTTONS
-                            : i == M_SLEEP ? Capabilities.NEED_ADB : null;
+                case MAIN: {
+                    int a = pickScroll + i;
+                    return a == 0 ? Capabilities.NEED_SWITCH : a == 1 ? Capabilities.NEED_SCREENSAVER
+                            : a == M_INPUTS ? Capabilities.NEED_INPUTS
+                            : a == M_REMOTE ? Capabilities.NEED_REMOTE_BUTTONS
+                            : a == M_SLEEP ? Capabilities.NEED_ADB : null;
+                }
                 case HOME_SETTINGS:
                     return full(hs(pickScroll + i)) == PLAYING_ROW ? Capabilities.NEED_LISTENER
                             : full(hs(pickScroll + i)) == HOME_ROW ? Capabilities.NEED_HOME_ASSISTANT
@@ -2420,10 +2420,11 @@ public class SettingsActivity extends Activity {
         }
 
         private boolean scrolling() {
-            return screen == PICKER || screen == SHELF_EDIT || screen == HOME_SETTINGS || screen == PICK_FROM || screen == WATCH_APPS;
+            return screen == MAIN || screen == PICKER || screen == SHELF_EDIT || screen == HOME_SETTINGS || screen == PICK_FROM || screen == WATCH_APPS;
         }
 
         private int listSize() {
+            if (screen == MAIN) return MAIN_ROWS;
             if (screen == WATCH_APPS) return watchApps == null ? 0 : watchApps.size() + (watchHiddenCount > 0 ? 1 : 0);
             return screen == SHELF_EDIT ? shelfRows.size() : screen == HOME_SETTINGS ? catRows().length : screen == PICK_FROM ? services.size() : pickLabels.size();
         }
@@ -3014,12 +3015,18 @@ public class SettingsActivity extends Activity {
             }, "AdbPort").start();
         }
 
+        /** The main menu's row `row`, scrolled into view as the other long lists do. */
+        private void focusMain(int row) {
+            pickScroll = row < PICK_VISIBLE ? 0 : Math.max(0, Math.min(row - 3, MAIN_ROWS - PICK_VISIBLE));
+            focus = row - pickScroll;
+        }
+
         private void startSwitch(String mode) {
             requestedAt = HomeMode.request(getContext(), mode);
             pendingAt = SystemClock.uptimeMillis();
             stalled = false;
             screen = MAIN;
-            focus = 0;
+            focusMain(0);
             for (Spring s : pop) s.snap(0);
             invalidate();
             spoken.focusMoved();
@@ -3079,7 +3086,7 @@ public class SettingsActivity extends Activity {
                     stalled = false;
                 }
                 screen = MAIN;
-                focus = 0;
+                focusMain(0);
             } else if (screen == PICKER && pickFor == PICK_CITY) {
                 String[] city = cities.get(pickScroll + focus);
                 Prefs.setCity(city[1], city[2], city[3]);
@@ -3179,34 +3186,39 @@ public class SettingsActivity extends Activity {
                 adjust(1);
                 invalidate();
                 return;
-            } else if (focus == 0) {
+            } else if (pickScroll + focus == 0) {
                 if (busy()) return;
                 screen = HOME_CHOICE;
+                pickScroll = 0;
                 focus = freeActive() ? 0 : 1;
                 homeTaken = freeActive() && HomeMode.homeIsTheirs(getContext());
-            } else if (focus == 1) {
+            } else if (pickScroll + focus == 1) {
                 pause();
                 activity.showPreview();
-            } else if (focus >= M_DISPLAY && focus <= M_MAINT) {
-                homeCat = focus - M_DISPLAY;
+            } else if (pickScroll + focus >= M_DISPLAY && pickScroll + focus <= M_MAINT) {
+                homeCat = pickScroll + focus - M_DISPLAY;
                 youtubeApps = homeCat == 2 ? HomeApps.youtubeApps(getContext()) : new ArrayList<String[]>();
                 screen = HOME_SETTINGS;
                 focus = 0;
                 pickScroll = 0;
                 watchApps = null;
                 scanWatchApps();
-            } else if (focus == M_SHELF) {
+            } else if (pickScroll + focus == M_SHELF) {
+                pickScroll = 0;
                 openShelfEditor(false);
-            } else if (focus == M_TOP) {
+            } else if (pickScroll + focus == M_TOP) {
+                pickScroll = 0;
                 openShelfEditor(true);
-            } else if (focus == M_INPUTS) {
+            } else if (pickScroll + focus == M_INPUTS) {
+                pickScroll = 0;
                 openInputsEditor();
-            } else if (focus == M_REMOTE) {
+            } else if (pickScroll + focus == M_REMOTE) {
+                pickScroll = 0;
                 HomeMode.ensureRemoteService(c, 0);   // the buttons work from inside other apps through this service
                 loadApps();
                 screen = REMOTE_KEYS;
                 focus = 0;
-            } else if (focus == M_SLEEP) {
+            } else if (pickScroll + focus == M_SLEEP) {
                 pickScroll = 0;
                 screen = POWER;
                 focus = 0;
