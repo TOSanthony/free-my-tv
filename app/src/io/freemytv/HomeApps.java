@@ -76,10 +76,10 @@ final class HomeApps {
     static final int FOLDER = 12;
     /** The Weather tile on the shelf: opens the forecast in a popup (WeatherActivity), like an app of its own. */
     static final int WEATHER = 13;
-    static final String WEATHER_KEY = "weather", HOME_SETTINGS_KEY = "home-settings", TV_SETTINGS_KEY = "tv-settings";
-    /** Tiles the shelf holds by key, like an input: Weather, Home Settings and TV Settings (ShelfKeys). */
+    static final String WEATHER_KEY = "weather", TV_SETTINGS_KEY = "tv-settings";
+    /** Tiles the shelf holds by key, like an input: Weather and TV Settings (ShelfKeys). Home Settings is the top button. */
     private static final List<String> BUILTIN_KEYS = java.util.Collections.unmodifiableList(
-            java.util.Arrays.asList(WEATHER_KEY, HOME_SETTINGS_KEY, TV_SETTINGS_KEY));
+            java.util.Arrays.asList(WEATHER_KEY, TV_SETTINGS_KEY));
     /** Image size of each card (16:9; on screen it shows up to ~330 px wide). */
     static final int TILE_W = 384, TILE_H = 216;
 
@@ -309,10 +309,7 @@ final class HomeApps {
         if (custom != null) {
             List<String> add = new ArrayList<>();
             if (offerWeather && Prefs.weather()) add.add(WEATHER_KEY);
-            if (offerSettings) {
-                add.add(HOME_SETTINGS_KEY);
-                add.add(TV_SETTINGS_KEY);
-            }
+            if (offerSettings) add.add(TV_SETTINGS_KEY);
             add.removeAll(custom);
             if (!add.isEmpty()) {
                 custom = new ArrayList<>(custom);
@@ -331,15 +328,13 @@ final class HomeApps {
             }
         }
         if (Prefs.weather()) out.add(WEATHER_KEY);
-        out.add(HOME_SETTINGS_KEY);
         out.add(TV_SETTINGS_KEY);
         return out;
     }
 
-    /** Weather, Home Settings and TV Settings as shelf tiles: not inputs, but the shelf keeps them by key like one. */
+    /** Weather and TV Settings as shelf tiles: not inputs, but the shelf keeps them by key like one. */
     private static Item builtinItem(String key) {
         switch (key) {
-            case HOME_SETTINGS_KEY: return shortcut(SETTINGS, key, Ui.tr("Home Settings"), "settings");
             case TV_SETTINGS_KEY: return shortcut(ANDROID_SETTINGS, key, Ui.tr("TV Settings"), "tv_settings");
             default: return shortcut(WEATHER, key, Ui.tr("Weather"), "partly_cloudy_day");
         }
