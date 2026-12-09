@@ -2913,6 +2913,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float gridWidth = COLUMNS * GRID_W + (COLUMNS - 1) * GRID_GAP;
         float left = (1920 - gridWidth) / 2 * k;
         float gridTop = GRID_TOP * k;
+        c.save();
+        c.clipRect(0, (GRID_TOP - 40) * k, w, h);   // rows scroll under the docked shelf, never over it
         for (int i = 0; i < n; i++) {
             int r = i / COLUMNS, col = i % COLUMNS;
             float y = gridTop + r * GRID_ROW * k - shift;
@@ -2922,9 +2924,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             float f = gridFocus[i].value;
             drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.3f : FOCUS_GROW);
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
-            gridLabel.setColor(blend(tone(0x99000000, 0x99FFFFFF), tone(0xFF000000, 0xFFFFFFFF), Ui.clamp(f)));   // the background is the home screen's: ink as the shelf's
-            c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
+            // As on tvOS, the name is only under the tile that has the focus (ink as the shelf's: the background is the home screen's).
+            if (f > 0.02f) {
+                gridLabel.setColor(Ui.alpha(tone(0xFF000000, 0xFFFFFFFF), Ui.clamp(f)));
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
+            }
         }
+        c.restore();
     }
 
     /** 16:9 sheet card. Focused (the shelf's subtle focus): it grows, with a shadow, a soft sheen and a thin border. */
