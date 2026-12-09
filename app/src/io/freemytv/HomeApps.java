@@ -76,6 +76,8 @@ final class HomeApps {
     static final int FOLDER = 12;
     /** The Weather tile on the shelf: opens the forecast in a popup (WeatherActivity), like an app of its own. */
     static final int WEATHER = 13;
+    /** The Control Center button (top right): opens the glass panel (QuickPanelActivity) over the home screen. */
+    static final int CONTROL = 14;
     static final String WEATHER_KEY = "weather", TV_SETTINGS_KEY = "tv-settings";
     /** Tiles the shelf holds by key, like an input: Weather and TV Settings (ShelfKeys). Home Settings is the top button. */
     private static final List<String> BUILTIN_KEYS = java.util.Collections.unmodifiableList(
@@ -430,11 +432,11 @@ final class HomeApps {
     // MARK: - Top buttons (the round ones at the top right)
 
     static final String TOP_LIVE = "live", TOP_INPUTS = "inputs", TOP_SETTINGS = "settings", TOP_RECENTS = "recents", TOP_STORE = "store",
-            TOP_BLUETOOTH = "bluetooth";
+            TOP_BLUETOOTH = "bluetooth", TOP_CONTROL = "control";
     static final List<String> TOP_DEFAULT = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_SETTINGS));
     /** What can be a top button: the default three, and Recent Apps, App Store and Bluetooth for whoever adds them. */
     static final List<String> TOP_ALL = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_SETTINGS, TOP_RECENTS, TOP_STORE,
-            TOP_BLUETOOTH));
+            TOP_BLUETOOTH, TOP_CONTROL));
     static final int MAX_TOP = TOP_ALL.size();
 
     /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Settings). */
@@ -556,6 +558,7 @@ final class HomeApps {
             case TOP_RECENTS: return action(RECENTS, TOP_RECENTS, Ui.tr("Recent Apps"), "recents");
             case TOP_STORE: return action(APP, TOP_STORE, Ui.tr("App Store"), "store");
             case TOP_BLUETOOTH: return action(DEVICE, TOP_BLUETOOTH, Ui.tr("Bluetooth"), "bluetooth");
+            case TOP_CONTROL: return action(CONTROL, TOP_CONTROL, Ui.tr("Control Center"), "toggle");
             default: return action(SETTINGS, TOP_SETTINGS, Ui.tr("light|Settings"), "settings");
         }
     }
@@ -1228,6 +1231,9 @@ final class HomeApps {
                 break;
             case WEATHER:
                 intent = new Intent(a, WeatherActivity.class);
+                break;
+            case CONTROL:
+                intent = new Intent(a, QuickPanelActivity.class);
                 break;
             case DEVICE:
                 // A fresh task: else Back walks through whatever the maker's settings app had open before

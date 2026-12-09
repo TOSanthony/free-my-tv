@@ -51,6 +51,7 @@
  "Continue Watching apps": "「視聴を続ける」のアプリ",
  "Continue watching": "続きを見る",
  "Continue: S{s} E{e}": "続きから: S{s} E{e}",
+ "Control Center": "コントロールセンター",
  "Copy the API key it gives you.": "表示された API キーをコピーします。",
  "Couldn't check Free My TV: {error}": "Free My TVを確認できませんでした：{error}",
  "Couldn't connect {device}.": "{device}に接続できませんでした。",

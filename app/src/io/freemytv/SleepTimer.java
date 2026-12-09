@@ -157,6 +157,21 @@ final class SleepTimer {
         SleepOverlay.update(c);
     }
 
+    /** Control Center's Turn off: the TV goes to sleep now, through its own ADB (off the UI thread). */
+    static void turnOffNow(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try (Adb adb = Adb.connect(app, 10_000, null)) {
+                    adb.shell("input keyevent KEYCODE_SLEEP");
+                    AppLog.w("Control Center: TV off");
+                } catch (IOException | RuntimeException e) {
+                    AppLog.w("Control Center: " + e.getClass().getSimpleName());
+                }
+            }
+        }, "turn-off").start();
+    }
+
     /** The alarm went off (main process): sleep, unless the TV is off, or was turned off since (and on again). */
     static void fire(Context c, long setAt) {
         if (!c.getSystemService(PowerManager.class).isInteractive()) return;
