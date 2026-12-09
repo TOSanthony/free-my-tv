@@ -2233,7 +2233,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             x += tw + gap;
         }
         float cardsTop = CARDS_TOP * k, split = left + (right - left) * 0.585f;
-        boolean wx = Prefs.weather(), qt = Prefs.quotes() && HomeData.active().length > 0;
+        boolean wx = false, qt = false;   // the drawer's cards are gone: Weather is a shelf tile (WeatherActivity)
         // A card that is off gives its room to the other one.
         weatherCard.set(left, cardsTop, qt ? split - 16 * k : right, cardsTop + CARDS_H * k);
         quotesCard.set(wx ? split + 16 * k : left, cardsTop, right, cardsTop + CARDS_H * k);
@@ -2394,8 +2394,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         for (int i = 0; i < drawerItems.size(); i++) if (drawerFocus[i].value > 0.02f && (top < 0 || drawerFocus[i].value > drawerFocus[top].value)) top = i;
         for (int i = 0; i < drawerItems.size(); i++) if (i != top) drawDrawerTile(c, i);
         if (top >= 0) drawDrawerTile(c, top);
-        if (Prefs.weather()) drawWeatherCard(c, weatherCard);
-        if (Prefs.quotes() && HomeData.active().length > 0) drawQuotesCard(c, quotesCard);
+        // No cards under the drawer's tiles: the forecast opens from the Weather tile on the shelf.
     }
 
     /** Square drawer button: symbol and name; an input with no device is dimmed. Focused: white, with dark text. */
@@ -3900,7 +3899,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** What a person can move on the shelf: an app or an input (both save their place by key, see ShelfKeys). */
     private static boolean movable(HomeApps.Item it) {
-        return it.pkg != null || it.kind == HomeApps.INPUT || it.kind == HomeApps.LIVE_TV;
+        return it.pkg != null || it.kind == HomeApps.INPUT || it.kind == HomeApps.LIVE_TV || it.kind == HomeApps.WEATHER;
     }
 
     private boolean canReorder() {
@@ -4173,8 +4172,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (continueMode() && spokenWatchNote() != null) out.add(a11yId(WATCH_NOTE, 0));   // the row's note, read as text
         for (int i = shelfFirst; i < Math.min(shelf.size(), shelfFirst + shelfVisible); i++) out.add(a11yId(Z_SHELF, i));
         for (int i = 0; i < drawerItems.size(); i++) out.add(a11yId(Z_DRAWER, i));
-        if (drawerOpen && Prefs.weather()) out.add(a11yId(WIDGETS, 0));
-        if (drawerOpen && Prefs.quotes() && HomeData.active().length > 0) out.add(a11yId(WIDGETS, 1));
     }
 
     private String a11yText(int id) {
@@ -4331,8 +4328,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private List<Integer> widgets() {
         List<Integer> out = new ArrayList<>();
         if (!drawerOpen) return out;
-        if (Prefs.weather()) out.add(0);
-        if (Prefs.quotes() && HomeData.active().length > 0) out.add(1);
         return out;
     }
 

@@ -74,6 +74,9 @@ final class HomeApps {
     static final int BLUETOOTH = 10;
     /** A folder in All Apps: `children` are its apps. */
     static final int FOLDER = 12;
+    /** The Weather tile on the shelf: opens the forecast in a popup (WeatherActivity), like an app of its own. */
+    static final int WEATHER = 13;
+    static final String WEATHER_KEY = "weather";
     /** Image size of each card (16:9; on screen it shows up to ~330 px wide). */
     static final int TILE_W = 384, TILE_H = 216;
 
@@ -228,6 +231,7 @@ final class HomeApps {
         boolean wanted = false;
         for (String key : keys) wanted |= !launches.containsKey(key) && ShelfKeys.mayBeInput(key);
         List<Item> listed = wanted ? allInputs(c) : new ArrayList<>();
+        if (keys.contains(WEATHER_KEY)) listed.add(weatherItem());
         shelfInputs = wanted ? inputsRead(listed) : null;
         Map<String, Item> inputs = new HashMap<>();
         for (Item it : listed) inputs.put(it.key, it);
@@ -295,7 +299,16 @@ final class HomeApps {
     /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */
     static List<String> shelfPackages(Context c) {
         List<String> custom = Prefs.shelf();
-        if (custom != null) return custom;
+        boolean offer = !Prefs.weatherTile();
+        if (offer) Prefs.setWeatherTile(true);   // the Weather tile is offered once; after that the shelf is the person's
+        if (custom != null) {
+            if (offer && Prefs.weather() && !custom.contains(WEATHER_KEY)) {
+                custom = new ArrayList<>(custom);
+                custom.add(WEATHER_KEY);
+                Prefs.setShelf(custom);
+            }
+            return custom;
+        }
         List<String> out = new ArrayList<>();
         Set<String> keys = new HashSet<>();
         PackageManager pm = c.getPackageManager();
@@ -305,7 +318,13 @@ final class HomeApps {
                 out.add(d[2]);
             }
         }
+        if (Prefs.weather()) out.add(WEATHER_KEY);
         return out;
+    }
+
+    /** The Weather tile: not an input, but the shelf keeps it by key like one (ShelfKeys). */
+    private static Item weatherItem() {
+        return shortcut(WEATHER, WEATHER_KEY, Ui.tr("Weather"), "partly_cloudy_day");
     }
 
     /** Every app the shelf could hold, as {package, name}: the ones from SHELF first, then the other TV apps by name. */
@@ -331,6 +350,7 @@ final class HomeApps {
         out.addAll(more);
         // Inputs (an HDMI port, Live TV) last: rows like any app's, off until picked in Settings > Shelf.
         for (Item it : allInputs(c)) if (seen.add(it.key)) out.add(new String[] {it.key, it.label});
+        if (seen.add(WEATHER_KEY)) out.add(new String[] {WEATHER_KEY, Ui.tr("Weather")});
         return out;
     }
 
@@ -598,6 +618,7 @@ final class HomeApps {
     static Set<String> inputKeys(Context c) {
         Set<String> out = new HashSet<>();
         for (Item it : allInputs(c)) out.add(it.key);
+        out.add(WEATHER_KEY);
         return out;
     }
 
@@ -1055,6 +1076,9 @@ final class HomeApps {
                 // Where nothing answers it, Android TV's own settings by name: on the HY300 Pro+ the stock home
                 // (com.htc.magcubicos) is the one that does, and Free My TV mode turns it off (#379).
                 plain = new Intent().setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
+                break;
+            case WEATHER:
+                intent = new Intent(a, WeatherActivity.class);
                 break;
             case DEVICE:
                 // A fresh task: else Back walks through whatever the maker's settings app had open before

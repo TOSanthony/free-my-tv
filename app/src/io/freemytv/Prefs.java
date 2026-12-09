@@ -516,6 +516,10 @@ final class Prefs {
         put("shelf", sb.toString());
     }
 
+    /** The Weather tile was offered to the shelf (once, so a person who takes it off doesn't get it back). */
+    static boolean weatherTile() { return sp().getBoolean("weatherTile", false); }
+    static void setWeatherTile(boolean on) { sp().edit().putBoolean("weatherTile", on).apply(); }
+
     /** The shelf puts the app last opened from Free My TV first (Recent) instead of keeping the order set in Settings > Shelf. */
     static boolean shelfRecent() { return sp().getBoolean("shelfRecent", false); }
     static void setShelfRecent(boolean on) { put("shelfRecent", on); }
