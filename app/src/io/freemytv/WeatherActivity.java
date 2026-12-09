@@ -29,7 +29,7 @@ public final class WeatherActivity extends Activity {
         Ui.init(this);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        w.setDimAmount(0.45f);
+        w.setDimAmount(0.3f);
         w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         w.setGravity(Gravity.CENTER);
         setFinishOnTouchOutside(true);
@@ -74,6 +74,7 @@ public final class WeatherActivity extends Activity {
         private static final int INK = 0xFFF2F5FA, DIM = 0xB3F2F5FA, FAINT = 0x80F2F5FA, PANEL = 0xF2141A24;
         private final float k;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private android.graphics.Shader tint, sheen, rimShader;
         private final Paint title, big, body, dim, small, right;
 
         WeatherView(Context c, float k) {
@@ -90,15 +91,27 @@ public final class WeatherActivity extends Activity {
             small.setTextAlign(Paint.Align.CENTER);
         }
 
+        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            // Smoked glass, as the home screen's panels: tinted, a sheen at the top and a bright rim.
+            tint = new android.graphics.LinearGradient(0, 0, 0, h, 0xE62C3340, 0xEB151A24, android.graphics.Shader.TileMode.CLAMP);
+            sheen = new android.graphics.LinearGradient(0, 0, 0, h * 0.42f, 0x2EFFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP);
+            rimShader = new android.graphics.LinearGradient(0, 0, w, h, new int[] {0xB3FFFFFF, 0x1AFFFFFF, 0x14FFFFFF, 0x66FFFFFF},
+                    new float[] {0, 0.35f, 0.65f, 1}, android.graphics.Shader.TileMode.CLAMP);
+        }
+
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(PANEL);
+            fill.setShader(tint);
             c.drawRoundRect(0, 0, w, h, 40 * k, 40 * k, fill);
+            fill.setShader(sheen);
+            c.drawRoundRect(0, 0, w, h, 40 * k, 40 * k, fill);
+            fill.setShader(null);
             fill.setStyle(Paint.Style.STROKE);
-            fill.setStrokeWidth(2 * k);
-            fill.setColor(0x33FFFFFF);
+            fill.setStrokeWidth(1.8f * k);
+            fill.setShader(rimShader);
             c.drawRoundRect(k, k, w - k, h - k, 40 * k, 40 * k, fill);
+            fill.setShader(null);
             fill.setStyle(Paint.Style.FILL);
 
             HomeData.Weather wx = HomeData.get(getContext()).weather;

@@ -244,7 +244,8 @@ final class HomeApps {
             Item input = inputs.get(pkg);
             if (input != null) {
                 // The input as the drawer has it: its icon in white and its name, on a dark card.
-                input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile() : inputTile(c, input));
+                input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile()
+                        : WEATHER_KEY.equals(input.key) ? weatherTile() : inputTile(c, input));
                 items.add(input);
                 continue;
             }
@@ -1143,7 +1144,7 @@ final class HomeApps {
         }
         if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
             Item w = builtinItem(WEATHER_KEY);
-            w.setTile(inputTile(c, w));
+            w.setTile(weatherTile());
             items.add(w);
         }
         Collections.sort(items, (a, b) -> a.label.toLowerCase(Locale.ROOT).compareTo(b.label.toLowerCase(Locale.ROOT)));
@@ -1908,6 +1909,35 @@ final class HomeApps {
             if (d[0].equals("youtube") && launchIntent(c.getPackageManager(), d[2]) != null) return d[2];
         }
         return own;
+    }
+
+    private static Bitmap weatherTile;
+
+    /** Weather: a sky-blue card with a sun behind a white cloud. Drawn once, in the card's 16:9. */
+    private static synchronized Bitmap weatherTile() {
+        if (weatherTile != null) return weatherTile;
+        Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, TILE_H, 0xFF4BA6F5, 0xFF2A63D6, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, TILE_W, TILE_H, p);
+        float u = TILE_H, cx = TILE_W / 2f, cy = TILE_H / 2f;
+        float sx = cx - 0.27f * u, sy = cy - 0.12f * u, sr = 0.24f * u;
+        p.setShader(new RadialGradient(sx, sy, sr * 2.1f, 0x55FFE27A, 0x00FFE27A, Shader.TileMode.CLAMP));
+        canvas.drawCircle(sx, sy, sr * 2.1f, p);                      // its glow
+        p.setShader(new LinearGradient(0, sy - sr, 0, sy + sr, 0xFFFFE066, 0xFFFFB02E, Shader.TileMode.CLAMP));
+        canvas.drawCircle(sx, sy, sr, p);
+        p.setShader(null);
+        float[][] puffs = {{-0.12f, 0.06f, 0.19f}, {0.16f, -0.03f, 0.26f}, {0.39f, 0.10f, 0.17f}};
+        for (int pass = 0; pass < 2; pass++) {   // a soft shadow under the cloud, then the cloud
+            p.setColor(pass == 0 ? 0x2A0B2E7A : 0xFFFFFFFF);
+            float dy = pass == 0 ? 0.035f * u : 0;
+            canvas.drawRoundRect(cx - 0.36f * u, cy + 0.04f * u + dy, cx + 0.56f * u, cy + 0.30f * u + dy, 0.13f * u, 0.13f * u, p);
+            for (float[] puff : puffs) canvas.drawCircle(cx + puff[0] * u, cy + puff[1] * u + dy, puff[2] * u, p);
+        }
+        b.setHasMipMap(true);
+        weatherTile = b;
+        return b;
     }
 
     private static Bitmap tvSettingsTile;
