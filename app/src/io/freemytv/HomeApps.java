@@ -242,7 +242,7 @@ final class HomeApps {
             Item input = inputs.get(pkg);
             if (input != null) {
                 // The input as the drawer has it: its icon in white and its name, on a dark card.
-                input.setTile(inputTile(c, input));
+                input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile() : inputTile(c, input));
                 items.add(input);
                 continue;
             }
@@ -1758,6 +1758,44 @@ final class HomeApps {
         b.setHasMipMap(true);
         INPUT_TILES.put(it.key, b);
         INPUT_DRAWN.put(it.key, drawn);
+        return b;
+    }
+
+    private static Bitmap tvSettingsTile;
+
+    /**
+     * TV Settings: a gear card like Apple TV's Preferences (after marcreichel/apple-tv, MIT): a light gray gradient, a
+     * dark disc, a ring with three spokes and a smaller ring inside. Drawn once; sizes follow the card's height.
+     */
+    private static synchronized Bitmap tvSettingsTile() {
+        if (tvSettingsTile != null) return tvSettingsTile;
+        Bitmap b = Bitmap.createBitmap(TILE_W, TILE_H, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, TILE_H, 0xFFCCCCCC, 0xFF888888, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, TILE_W, TILE_H, p);
+        p.setShader(null);
+        float cx = TILE_W / 2f, cy = TILE_H / 2f, em = TILE_H * 0.49f, line = 0.1f * em;
+        final int dark = 0xFF555656, light = 0xFFB4B6B8;
+        p.setColor(dark);
+        canvas.drawCircle(cx, cy, 0.75f * em, p);                    // the disc
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(line);
+        p.setColor(light);
+        canvas.drawCircle(cx, cy, 0.625f * em - line / 2, p);       // the ring
+        canvas.drawCircle(cx, cy, 0.4f * em - line / 2, p);         // the smaller one inside
+        p.setStyle(Paint.Style.FILL);
+        float spoke = 0.075f * em, length = 0.575f * em;
+        for (int angle = 0; angle > -360; angle -= 120) {            // three spokes, 120° apart
+            canvas.save();
+            canvas.rotate(angle, cx, cy);
+            canvas.drawRect(cx, cy - spoke / 2, cx + length, cy + spoke / 2, p);
+            canvas.restore();
+        }
+        p.setColor(dark);
+        canvas.drawCircle(cx, cy, 0.025f * em, p);                   // the hub
+        b.setHasMipMap(true);
+        tvSettingsTile = b;
         return b;
     }
 
