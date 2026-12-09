@@ -1037,7 +1037,7 @@ public class SettingsActivity extends Activity {
          *  clock, my photos, sounds, top of the screen, picks, Continue Watching's apps, watch from the screensaver,
          *  Android apps, folders in All Apps, status icons, Bluetooth audio, Recent Apps, at power-on, Live TV button,
          *  burn-in protection, weather, city, forecast, now playing, Home Assistant (only on builds with its address),
-         *  quotes, one row per coin, then the small clock, export and import settings, the TMDB and Watchmode keys and
+         *  then the small clock, export and import settings, the TMDB and Watchmode keys and
          *  updates (the last row). These are the full list's numbers: `full` and `shownRow` convert from and to the
          *  rows on screen (the rows after the coins are counted from the end of the list on screen: smallClockRow,
          *  exportRow, keyRow...). */
@@ -1045,7 +1045,7 @@ public class SettingsActivity extends Activity {
                 SOUNDS_ROW = 8, TOP_ROW = 9, PICKS_ROW = 10, WATCH_ROW = 11, SAVER_ROW = 12, ANDROID_APPS_ROW = 13,
                 FOLDERS_ROW = 14, STATUS_ICONS_ROW = 15, BLUETOOTH_ROW = 16, RECENTS_ROW = 17, POWER_ON_ROW = 18,
                 LIVE_BUTTON_ROW = 19, BURN_IN_ROW = 20, WEATHER_ROW = 21, CITY_ROW = 22, FORECAST_ROW = 23, PLAYING_ROW = 24,
-                HOME_ROW = Config.HOME_ASSISTANT ? 25 : -1, QUOTES_ROW = Config.HOME_ASSISTANT ? 26 : 25, COIN_ROWS = QUOTES_ROW + 1;
+                HOME_ROW = Config.HOME_ASSISTANT ? 25 : -1;
         /** No "home" on Xiaomi TVs: their remote sends one Home press as a burst of presses (HomeView.BURST_MS). */
         private static final String[] RECENTS = RemoteKeys.XIAOMI ? new String[] {"off", "drawer"}
                 : new String[] {"off", "drawer", "home"};
@@ -1054,8 +1054,7 @@ public class SettingsActivity extends Activity {
 
         /** The Dollar row is there when the Dollar card can show; HomeData reads that from its cache when it's built. */
         private boolean dollar() {
-            HomeData.get(getContext());
-            return HomeData.dollarRow();
+            return false;   // the quotes widget (and its Dollar row) is gone
         }
 
         /** Home Settings got shorter under the focus (the Dollar row went): the scroll and the focus stay inside the list. */
@@ -1127,11 +1126,6 @@ public class SettingsActivity extends Activity {
             l.add(Ui.tr("Forecast"));
             l.add(Ui.tr("Now Playing widget"));
             if (HOME_ROW >= 0) l.add("Home Assistant");
-            l.add(Ui.tr("Quotes widget"));
-            l.add("Bitcoin");
-            l.add("Ethereum");
-            l.add("Solana");
-            if (dollar()) l.add(Ui.tr("Dollar"));
             l.add(Ui.tr("Small clock"));
             l.add(Ui.tr("Export settings"));
             l.add(Ui.tr("Import settings"));
@@ -1141,7 +1135,7 @@ public class SettingsActivity extends Activity {
             return l.toArray(new String[0]);
         }
 
-        /** The Updates row: the last one, after the coins and the keys. */
+        /** The Updates row: the last one, after the keys. */
         private int updatesRow() {
             return settingLabels().length - 1;
         }
@@ -1163,7 +1157,7 @@ public class SettingsActivity extends Activity {
             return updatesRow() - 1;
         }
 
-        /** The small clock's row: after the coins (their count varies with the dollar), before the Backup rows. */
+        /** The small clock's row: before the Backup rows. */
         private int smallClockRow() {
             return exportRow() - 1;
         }
@@ -1263,14 +1257,7 @@ public class SettingsActivity extends Activity {
             v[FORECAST_ROW] = Prefs.forecast().equals("days") ? Ui.tr("Next days") : Ui.tr("Next hours");
             v[PLAYING_ROW] = onOff(Prefs.nowPlaying());
             if (HOME_ROW >= 0) v[HOME_ROW] = onOff(HomeAssistant.on(getContext()));
-            v[QUOTES_ROW] = onOff(Prefs.quotes());
-            // No quotes widget, nowhere to show prices: the coins read as off (and stay locked) until it is back on.
             // v is the full list (shown() takes the two Schedule rows out): the rows counted from the end go through full().
-            for (int i = COIN_ROWS; i < full(smallClockRow()); i++) {
-                int k = i - COIN_ROWS;
-                v[i] = !Prefs.quotes() || !Prefs.coin(k) ? Ui.tr("Off")
-                        : HomeData.unitUsd(k) ? Ui.tr("On, in dollars") : Ui.tr("On");
-            }
             v[full(smallClockRow())] = !Prefs.cornerClock() ? Ui.tr("Off")
                     : Prefs.cornerWeather() ? Ui.tr("On, with the weather") : Ui.tr("On");
             v[full(exportRow())] = "›";
@@ -1357,9 +1344,7 @@ public class SettingsActivity extends Activity {
                 whyDollar = d;
                 for (int r = 0; r < n; r++) {
                     String need = need(r);
-                    whyRows[r] = screen == HOME_SETTINGS && full(pickScroll + r) >= COIN_ROWS && pickScroll + r < smallClockRow() && !Prefs.quotes()
-                            ? Ui.tr("Turn on the Quotes widget to pick its coins.")
-                            : need == null ? null : Capabilities.missing(getContext(), need);
+                    whyRows[r] = need == null ? null : Capabilities.missing(getContext(), need);
                 }
             }
             return whyRows[i];
@@ -1406,7 +1391,7 @@ public class SettingsActivity extends Activity {
                         if (recent && !Prefs.shelfRecent()) Recent.clear(c);   // back to "My order": the list goes, as from its row
                         watchPickPending = true;   // Continue Watching may have come on: its permission, as from its row
                         commitWatch();
-                        whyRows = null;   // the Quotes widget may have changed, and the language
+                        whyRows = null;   // the language may have changed
                     }
                     say(n < 0 ? Ui.tr("That isn't a Free My TV settings file.") : Ui.trf("Restored {n} settings.", "n", n));
                     invalidate();
@@ -1676,7 +1661,7 @@ public class SettingsActivity extends Activity {
                 return;
             }
             int row = full(pickScroll + focus);
-            if (pickScroll + focus == smallClockRow()) {   // after the coins, before the Backup rows
+            if (pickScroll + focus == smallClockRow()) {   // before the Backup rows
                 // Off, On, On with the weather (the weather beside the time, while the weather widget is on).
                 int at = !Prefs.cornerClock() ? 0 : Prefs.cornerWeather() ? 2 : 1, to = (at + dir + 3) % 3;
                 Prefs.setCornerClock(to > 0);
@@ -1777,19 +1762,8 @@ public class SettingsActivity extends Activity {
                     Prefs.setHomeAssistant(!Prefs.homeAssistant());
                     if (!Prefs.homeAssistant()) HomeAssistant.forget(getContext());
                     return;
-                case QUOTES_ROW: Prefs.setQuotes(!Prefs.quotes()); break;
                 default:
-                    if (pickScroll + focus >= exportRow() || !Prefs.quotes()) return;   // Backup, the keys and Updates act on OK only
-                    int coin = row - COIN_ROWS;
-                    // A coin row has three values: Off, on in the TV's currency, on in dollars (#486). Dollars are not
-                    // offered where the card is in dollars already, and never on the dollar row.
-                    int states = coin < 3 && HomeData.dollarsApart(getContext()) ? 3 : 2;
-                    int state = !Prefs.coin(coin) ? 0 : HomeData.unitUsd(coin) ? 2 : 1;
-                    int next = (state + dir + states) % states;
-                    String unit = next == 2 ? "USD" : "";
-                    if (Prefs.coin(coin) != next > 0) Prefs.setCoin(coin, next > 0);
-                    if (coin < 3 && !unit.equals(Prefs.coinUnit(coin))) Prefs.setCoinUnit(coin, unit);
-                    break;
+                    return;   // Backup, the keys and Updates act on OK only
             }
             HomeData.get(getContext()).settingsChanged();
         }

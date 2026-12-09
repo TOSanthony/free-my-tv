@@ -442,8 +442,9 @@ final class Prefs {
     static boolean homeAssistant() { return sp().getBoolean("homeAssistant", false); }
     static void setHomeAssistant(boolean on) { put("homeAssistant", on); }
 
-    static boolean quotes() { return sp().getBoolean("quotes", Config.SHOW_CRYPTO); }
-    static void setQuotes(boolean on) { put("quotes", on); }
+    /** The crypto quotes widget is gone from this build: always off (nothing is drawn or fetched from Binance). */
+    static boolean quotes() { return false; }
+    static void setQuotes(boolean on) { /* removed: an imported settings file may still carry it */ }
 
     /** Your photos (Photos, sent from a computer) on the screensaver and behind the home screen, once imported. */
     static boolean photos() { return sp().getBoolean("photos", true); }
