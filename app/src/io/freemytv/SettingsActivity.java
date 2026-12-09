@@ -490,12 +490,12 @@ public class SettingsActivity extends Activity {
             bgPaint = new Paint();
             bgPaint.setShader(Ui.gradient(h, tone(0xFFF5F5F7, 0xFF1C1C1E), tone(0xFFE2E2E7, 0xFF0B0B0D)));   // the home screen's own
             iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            iconPaint.setShader(new android.graphics.LinearGradient(0, 270 * k, 0, 810 * k, tone(0xFFA3A3A8, 0xFF48484A), tone(0xFF8E8E93, 0xFF2C2C2E), android.graphics.Shader.TileMode.CLAMP));
+            iconPaint.setShader(new android.graphics.LinearGradient(0, 270 * k, 0, 810 * k, tone(0xFFA3A3A8, 0xFF5E5E60), tone(0xFF8E8E93, 0xFF565658), android.graphics.Shader.TileMode.CLAMP));
             card = new Paint(Paint.ANTI_ALIAS_FLAG);
             card.setColor(0xFFFFFFFF);
             Symbols.warm(getContext(), "chevron_right", 22 * k);
             Symbols.warm(getContext(), "check", 26 * k);
-            title = Ui.text(Ui.displaySemibold, 56 * k, tone(0xFF8A8A8C, 0xFFA8A8AD));
+            title = Ui.text(Ui.displaySemibold, 56 * k, tone(0xFF8A8A8C, 0xFF7A7A7E));
             title.setTextAlign(Paint.Align.CENTER);
             subtitle = Ui.text(Ui.regular, 26 * k, tone(0xFF7C7C7F, 0xFF9A9A9F));
             subtitle.setTextAlign(Paint.Align.CENTER);
@@ -647,8 +647,8 @@ public class SettingsActivity extends Activity {
             c.drawText("Free My TV", w / 2f, 108 * k, title);
             float cx = 530 * k;
             tmp.set(260 * k, 270 * k, 800 * k, 810 * k);
-            c.drawRoundRect(tmp, 112 * k, 112 * k, iconPaint);
-            Symbols.draw(getContext(), c, "sparkles", cx, 540 * k, 230 * k, tone(0xFFD6D6DA, 0xFF7C7C80));
+            c.drawRoundRect(tmp, 120 * k, 120 * k, iconPaint);
+            Symbols.draw(getContext(), c, "sparkles", cx, 540 * k, 230 * k, tone(0xFFD6D6DA, 0xFF2A2A2C));
             c.drawText(Ui.tr("Your TV's home screen and screensaver"), cx, 872 * k, subtitle);
             c.drawText(versionName(getContext()), cx, 916 * k, version);
 
@@ -748,9 +748,9 @@ public class SettingsActivity extends Activity {
         /** List row: no background; focused, white with a shadow (the Apple TV focus). Returns how focused it is. */
         private float drawRowBackground(Canvas c, int i) {
             float f = Ui.clamp(pop[i].value);
-            float r = 10 * k;
-            if (f < 0.99f) {   // the resting row: a light card on the gray
-                card.setAlpha(Math.round((night ? 0x1E : 0x66) * (1 - f)));
+            float r = Math.min(rowRect.height() / 2, 36 * k);   // pills, as in the newer tvOS Settings
+            if (f < 0.99f) {   // the resting row: a translucent pill on the background
+                card.setAlpha(Math.round((night ? 0x26 : 0x73) * (1 - f)));
                 c.drawRoundRect(rowRect, r, r, card);
             }
             if (f > 0.01f) {
