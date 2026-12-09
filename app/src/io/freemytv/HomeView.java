@@ -331,6 +331,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private List<HomeApps.Item> others = new ArrayList<>();   // what All Apps shows now: the root list, or a folder's apps
     private List<HomeApps.Item> rootOthers = new ArrayList<>();
     private HomeApps.Item openFolder;
+    private Bitmap folderBackdrop;   // the screen blurred, behind an open folder (ScreenBlur)
     private final RectF folderCell = new RectF();
     private AlertDialog appMenu;   // the menu of a held app or folder, or the folder's name being typed
     private Spring[] gridFocus = new Spring[0];
@@ -3076,6 +3077,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         cancelGridMove();
         if (openFolder != null) {
             openFolder = null;
+            folderBackdrop = null;
             showOthers(rootOthers);
         }
         sheetOpen = false;
@@ -3107,7 +3109,14 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float shift = scroll.value * GRID_ROW * k;
         int n = others.size();
         if (openFolder != null) {   // glass over the whole screen behind the folder, then its panel
-            veil.setColor(tone(0xB8F4F4F8, 0xCC101014));
+            if (folderBackdrop != null) {   // frosted: the screen blurred, then a light or smoked tint over it
+                tmp.set(0, 0, w, h);
+                imagePaint.setAlpha(255);
+                c.drawBitmap(folderBackdrop, null, tmp, imagePaint);
+                veil.setColor(tone(0x59FFFFFF, 0x66000000));
+            } else {
+                veil.setColor(tone(0xB8F4F4F8, 0xCC101014));
+            }
             c.drawRect(0, 0, w, h, veil);
             drawFolderPanel(c, n);
         }
@@ -3938,6 +3947,26 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         });
     }
 
+    /** The Control Center opens over a frosted copy of what's on screen (the same copy Recent Apps uses). */
+    private void openControlCenter(final HomeApps.Item it) {
+        final boolean[] started = {false};
+        Runnable go = () -> {
+            if (started[0]) return;
+            started[0] = true;
+            HomeApps.open(activity, it, this, getWidth() / 2, getHeight() / 2, 1, 1);
+        };
+        try {
+            ScreenBlur.capture(activity, handler, blurred -> {
+                ControlCenterActivity.backdrop = blurred;
+                go.run();
+            });
+        } catch (RuntimeException e) {
+            AppLog.w("Control Center blur: " + e);
+            go.run();
+        }
+        handler.postDelayed(go, 600);   // a TV that never answers the copy: open without it
+    }
+
     private void activate() {
         wake();
         if (reordering) {   // TalkBack's click while moving an app: drop it
@@ -3991,6 +4020,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             r = tileRects[shelfIndex];
         }
         click.open();
+        if (it.kind == HomeApps.CONTROL) {
+            openControlCenter(it);
+            return;
+        }
         if (it.kind == HomeApps.RECENTS) {
             openRecents();
             return;
@@ -4047,6 +4080,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void enterFolder(HomeApps.Item folder) {
         openFolder = folder;
+        folderBackdrop = null;
+        try {   // the frosted screen behind the folder arrives a moment later; the veil alone shows until then
+            ScreenBlur.capture(activity, handler, blurred -> {
+                if (openFolder == null || blurred == null) return;
+                folderBackdrop = blurred;
+                sheetLayer.invalidate();
+            });
+        } catch (RuntimeException e) {
+            AppLog.w("Folder blur: " + e);
+        }
         showOthers(folder.children);
         gridIndex = 0;
         scroll.snap(0);
@@ -4057,6 +4100,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void leaveFolder() {
         HomeApps.Item folder = openFolder;
         openFolder = null;
+        folderBackdrop = null;
         showOthers(rootOthers);
         gridIndex = Math.max(0, rootOthers.indexOf(folder));
         scroll.snap(0);

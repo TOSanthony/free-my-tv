@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -49,6 +50,8 @@ public class ControlCenterActivity extends Activity {
         {20, 375, 94, 94}, {136, 375, 94, 94}, {252, 375, 94, 94}, {368, 375, 94, 94},
     };
 
+    /** The home screen blurred (ScreenBlur), set by the home screen just before this opens; both run in :home. */
+    static volatile Bitmap backdrop;
     private ControlView view;
     private Click click;
 
@@ -92,6 +95,7 @@ public class ControlCenterActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        backdrop = null;
         click.release();
         super.onDestroy();
     }
@@ -171,6 +175,8 @@ public class ControlCenterActivity extends Activity {
         private final RectF rect = new RectF(), all = new RectF();
         private final Spoken spoken;
         private final boolean night;
+        private final Bitmap frost = backdrop;   // taken once: the next opening gets its own
+        private final Paint photo = new Paint(Paint.FILTER_BITMAP_FLAG);
         private LinearGradient tint, sheen;
         private RadialGradient[] glows;
         private int focus;
@@ -411,10 +417,18 @@ public class ControlCenterActivity extends Activity {
 
         /** The glass screen over the whole home screen, under the buttons; `a` fades it in. */
         private void drawGlass(Canvas c, float a) {
-            fill.setAlpha(Math.round(255 * a));
-            fill.setShader(tint);
-            c.drawRect(all, fill);
-            fill.setShader(null);
+            if (frost != null) {   // frosted: the home screen blurred, then a lighter tint (the blur does most of the work)
+                photo.setAlpha(Math.round(255 * a));
+                c.drawBitmap(frost, null, all, photo);
+                fill.setColor(night ? 0x66000000 : 0x59FFFFFF);
+                fill.setAlpha(Math.round(Color.alpha(night ? 0x66000000 : 0x59FFFFFF) * a));
+                c.drawRect(all, fill);
+            } else {
+                fill.setAlpha(Math.round(255 * a));
+                fill.setShader(tint);
+                c.drawRect(all, fill);
+                fill.setShader(null);
+            }
             for (int i = 0; i < glows.length; i++) {
                 fill.setShader(glows[i]);
                 fill.setAlpha(Math.round(255 * a));
