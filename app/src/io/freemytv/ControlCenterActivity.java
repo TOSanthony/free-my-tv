@@ -35,7 +35,7 @@ public class ControlCenterActivity extends Activity {
     private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, DISPLAY = 5, ACCESS = 6, BLUETOOTH = 7,
             SETTINGS = 8, COUNT = 9;
     /** The window in a 1920×1080 space (top right); the buttons are placed inside it. */
-    private static final float WX = 1400, WY = 110, WW = 480, WH = 490;
+    private static final float WX = 1400, WY = 170, WW = 480, WH = 440, S = 0.85f;
     // Each button's box in the window: x, y, width, height (a round one is square).
     private static final float[][] BOX = {
         {14, 20, 224, 224}, {252, 26, 212, 96}, {252, 142, 212, 96}, {20, 259, 212, 94}, {252, 259, 212, 94},
@@ -145,7 +145,8 @@ public class ControlCenterActivity extends Activity {
     }
 
     private final class ControlView extends View {
-        private final float k;
+        private final float k, u;   // u: k for sizes inside a button, which are a little smaller than the layout
+        private final float[][] b = new float[COUNT][4];
         private final boolean adb;
         private final String[] name = new String[COUNT], symbol = new String[COUNT];
         private final String[][] lines = new String[COUNT][];
@@ -168,6 +169,13 @@ public class ControlCenterActivity extends Activity {
         ControlView(Context c, float k) {
             super(c);
             this.k = k;
+            this.u = k * S;
+            for (int i = 0; i < COUNT; i++) {   // shrunk toward the top right corner
+                b[i][0] = WW - (WW - BOX[i][0]) * S;
+                b[i][1] = BOX[i][1] * S;
+                b[i][2] = BOX[i][2] * S;
+                b[i][3] = BOX[i][3] * S;
+            }
             adb = Capabilities.adb(c);
             name[POWER] = Ui.tr("Turn off");
             name[NETWORK] = Ui.tr("Network");
@@ -186,13 +194,13 @@ public class ControlCenterActivity extends Activity {
             symbol[ACCESS] = "accessibility";
             symbol[BLUETOOTH] = "bluetooth";
             symbol[SETTINGS] = "settings";
-            text = Ui.text(Ui.semibold, 27 * k, Color.WHITE);
+            text = Ui.text(Ui.semibold, 27 * u, Color.WHITE);
             big.setStyle(Paint.Style.STROKE);
             big.setStrokeCap(Paint.Cap.ROUND);
             rim.setStyle(Paint.Style.STROKE);
             for (int i = 0; i < COUNT; i++) {
                 grow[i] = new Spring(0.34f, 0.7f, 0);
-                if (symbol[i] != null) Symbols.warm(c, symbol[i], 36 * k);
+                if (symbol[i] != null) Symbols.warm(c, symbol[i], 36 * u);
             }
             focus = adb ? POWER : NETWORK;
             grow[focus].snap(1);
@@ -203,8 +211,8 @@ public class ControlCenterActivity extends Activity {
                 }
                 @Override public String text(int id) { return name[id - 1]; }
                 @Override public boolean bounds(int id, Rect out) {
-                    float[] b = BOX[id - 1];
-                    out.set(Math.round(b[0] * k), Math.round(b[1] * k), Math.round((b[0] + b[2]) * k), Math.round((b[1] + b[3]) * k));
+                    float[] r = b[id - 1];
+                    out.set(Math.round(r[0] * k), Math.round(r[1] * k), Math.round((r[0] + r[2]) * k), Math.round((r[1] + r[3]) * k));
                     return true;
                 }
                 @Override public int focused() { return focus + 1; }
@@ -224,8 +232,8 @@ public class ControlCenterActivity extends Activity {
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             all.set(0, 0, w, h);
             for (int i = 0; i < COUNT; i++) {
-                cx[i] = (BOX[i][0] + BOX[i][2] / 2) * k;
-                cy[i] = (BOX[i][1] + BOX[i][3] / 2) * k;
+                cx[i] = (b[i][0] + b[i][2] / 2) * k;
+                cy[i] = (b[i][1] + b[i][3] / 2) * k;
             }
             refresh();
         }
@@ -254,7 +262,7 @@ public class ControlCenterActivity extends Activity {
                     lines[i] = new String[] {name[i]};
                     continue;
                 }
-                float room = (BOX[i][2] - 112) * k;
+                float room = (b[i][2] - 112 * S) * k;
                 String first = name[i];
                 String second = null;
                 int minutes = i == SLEEP && adb ? SleepTimer.minutesLeft(getContext()) : 0;
@@ -376,7 +384,7 @@ public class ControlCenterActivity extends Activity {
 
         private void drawButton(Canvas c, int i) {
             float f = Math.max(0, Math.min(1, grow[i].value));
-            float w = BOX[i][2] * k, h = BOX[i][3] * k;
+            float w = b[i][2] * k, h = b[i][3] * k;
             float r = Math.min(w, h) * (i == POWER ? 0.21f : 0.5f);
             float scale = 1 + 0.07f * f - (i == focus ? 0.03f * press.value : 0);
             boolean off = (i == POWER || i == SLEEP) && !adb;
@@ -386,34 +394,34 @@ public class ControlCenterActivity extends Activity {
             // A soft shadow under it, then the glass: smoked gray at rest, bright when focused.
             for (int g = 3; g >= 1; g--) {
                 shade.setColor(Color.argb(Math.round(14 + 14 * f), 0, 0, 0));
-                c.drawRoundRect(rect.left - g * 3 * k, rect.top - g * 2 * k + 6 * k, rect.right + g * 3 * k,
-                        rect.bottom + g * 4 * k + 6 * k, r + g * 4 * k, r + g * 4 * k, shade);
+                c.drawRoundRect(rect.left - g * 3 * u, rect.top - g * 2 * u + 6 * u, rect.right + g * 3 * u,
+                        rect.bottom + g * 4 * u + 6 * u, r + g * 4 * u, r + g * 4 * u, shade);
             }
             fill.setColor(blend(0xD2434348, 0xF4EDEDF2, f));
             c.drawRoundRect(rect, r, r, fill);
-            rim.setStrokeWidth(1.8f * k);
+            rim.setStrokeWidth(1.8f * u);
             rim.setColor(Color.argb(Math.round(70 + 100 * f), 255, 255, 255));
-            rect.inset(0.9f * k, 0.9f * k);
-            c.drawRoundRect(rect, r - 0.9f * k, r - 0.9f * k, rim);
+            rect.inset(0.9f * u, 0.9f * u);
+            c.drawRoundRect(rect, r - 0.9f * u, r - 0.9f * u, rim);
             int ink = blend(0xFFFFFFFF, 0xFF1D1D1F, f);
             if (off) ink = Color.argb(120, Color.red(ink), Color.green(ink), Color.blue(ink));
             if (i == POWER) {
-                drawPowerSymbol(c, cx[i], cy[i] - 22 * k, 34 * k, ink);
+                drawPowerSymbol(c, cx[i], cy[i] - 22 * u, 34 * u, ink);
                 text.setColor(ink);
                 text.setTextAlign(Paint.Align.CENTER);
-                c.drawText(name[i], cx[i], cy[i] + 74 * k, text);
+                c.drawText(name[i], cx[i], cy[i] + 74 * u, text);
                 text.setTextAlign(Paint.Align.LEFT);
             } else if (i >= DISPLAY) {
-                Symbols.draw(getContext(), c, symbol[i], cx[i], cy[i], 36 * k, ink);
+                Symbols.draw(getContext(), c, symbol[i], cx[i], cy[i], 36 * u, ink);
             } else {
                 float left = cx[i] - w / 2;
-                Symbols.draw(getContext(), c, symbol[i], left + 48 * k, cy[i], 36 * k, i == SLEEP && off ? ink : ink);
+                Symbols.draw(getContext(), c, symbol[i], left + 48 * u, cy[i], 36 * u, i == SLEEP && off ? ink : ink);
                 text.setColor(ink);
                 String[] l = lines[i];
-                float line = 30 * k;
+                float line = 30 * u;
                 float y = cy[i] + Ui.halfCap(text) - (l.length - 1) * line / 2;
                 for (String t : l) {
-                    c.drawText(t, left + 88 * k, y, text);
+                    c.drawText(t, left + 88 * u, y, text);
                     y += line;
                 }
             }
@@ -423,7 +431,7 @@ public class ControlCenterActivity extends Activity {
         /** The power symbol: an open ring with a short bar through its gap. */
         private void drawPowerSymbol(Canvas c, float x, float y, float radius, int color) {
             big.setColor(color);
-            big.setStrokeWidth(7 * k);
+            big.setStrokeWidth(7 * u);
             rect.set(x - radius, y - radius, x + radius, y + radius);
             c.drawArc(rect, -60, 300, false, big);
             c.drawLine(x, y - radius * 1.15f, x, y - radius * 0.1f, big);
