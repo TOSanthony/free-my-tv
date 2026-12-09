@@ -3889,6 +3889,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             showAppMenu(folder, labels, actions);
             return;
         }
+        if (it.pkg == null) {   // our TV Settings card: only the shelf (it has no package to delete or put in a folder)
+            List<String> labels = new ArrayList<>();
+            List<Runnable> actions = new ArrayList<>();
+            labels.add(Ui.tr("Put on the shelf"));
+            actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
+            labels.add(Ui.tr("Cancel"));
+            actions.add(null);
+            showAppMenu(it.label, labels, actions);
+            return;
+        }
         final Context c = getContext().getApplicationContext();
         final String pkg = it.pkg;
         LOADER.execute(() -> {
@@ -4035,7 +4045,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private boolean canToggleShelf(int i) {
         if (!sheetOpen || i >= others.size()) return false;
         HomeApps.Item it = others.get(i);
-        return it.kind == HomeApps.APP && it.pkg != null;
+        return it.kind == HomeApps.APP && it.pkg != null || HomeApps.TV_SETTINGS_KEY.equals(it.key);
     }
 
     /** Puts the focused app at the end of the shelf, or takes it off if it's there; a toast says which. */
@@ -4057,9 +4067,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             for (String p : list) if (HomeApps.launchIntent(pm, p) != null) launchable.add(p);
             int max = HomeApps.maxShelf(c);
             List<String> shown = ShelfKeys.resolve(list, launchable, HomeApps.inputKeys(c), max);
-            boolean on = shown.contains(it.pkg);
+            final String stored = ShelfKeys.stored(it.pkg, it.key);
+            boolean on = shown.contains(stored);
             final String text;
-            list.remove(it.pkg);
+            list.remove(stored);
             if (on) {
                 text = Ui.trf("Removed from the shelf: {app}", "app", it.label);
             } else {
@@ -4067,7 +4078,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     handler.post(() -> showToast(Ui.tr("The shelf is full. Make room in Free My TV › Shelf.")));
                     return;
                 }
-                list.add(it.pkg);
+                list.add(stored);
                 text = Ui.trf("Added to the shelf: {app}", "app", it.label);
             }
             Prefs.setShelf(list);   // here, so the next hold reads the new list

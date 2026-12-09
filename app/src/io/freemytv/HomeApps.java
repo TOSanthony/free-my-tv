@@ -258,7 +258,12 @@ final class HomeApps {
                 // An app picked in Settings > Shelf that isn't in SHELF: its own name and TV art.
                 it.key = pkg;
                 it.label = ri != null ? String.valueOf(ri.loadLabel(pm)) : pkg;
-                it.setTile(appTile(c, null, pkg, 0));
+                if (isSettingsApp(c, pkg)) {
+                    it.label = Ui.tr("TV Settings");
+                    it.setTile(tvSettingsTile());
+                } else {
+                    it.setTile(appTile(c, null, pkg, 0));
+                }
             } else {
                 it.key = d[0];
                 it.label = d[1];
@@ -570,6 +575,14 @@ final class HomeApps {
     }
 
     /** The package whose activity answers `intent`, or null. */
+    /** The app that opens the TV's settings (Android TV's own, or the maker's): its card wears our icon. */
+    static boolean isSettingsApp(Context c, String pkg) {
+        if (pkg == null) return false;
+        if (pkg.equals("com.android.tv.settings")) return true;
+        String maker = answers(c, new Intent(Settings.ACTION_SETTINGS));
+        return pkg.equals(maker);
+    }
+
     private static String answers(Context c, Intent intent) {
         ResolveInfo r = c.getPackageManager().resolveActivity(intent, 0);
         return r != null ? r.activityInfo.packageName : null;
@@ -1023,6 +1036,7 @@ final class HomeApps {
         skip.addAll(HIDDEN);
         List<Item> items = new ArrayList<>();
         Set<String> seen = new HashSet<>();
+        boolean hasSettings = false;
         for (String[] app : launchable(c)) {
             String pkg = app[0];
             if (skip.contains(pkg) || !seen.add(pkg)) continue;
@@ -1031,8 +1045,21 @@ final class HomeApps {
             it.pkg = pkg;
             it.key = pkg;
             it.label = app[1];
-            it.setTile(appTile(c, null, pkg, 0));
+            if (isSettingsApp(c, pkg)) {   // the TV's own Settings app: our card instead of its icon
+                if (skip.contains(TV_SETTINGS_KEY)) continue;   // our card is on the shelf: not listed twice
+                it.label = Ui.tr("TV Settings");
+                it.setTile(tvSettingsTile());
+                hasSettings = true;
+            } else {
+                it.setTile(appTile(c, null, pkg, 0));
+            }
             items.add(it);
+        }
+        // No Settings app in the list (and the tile isn't on the shelf): ours, so it is never lost.
+        if (!hasSettings && !skip.contains(TV_SETTINGS_KEY)) {
+            Item st = builtinItem(TV_SETTINGS_KEY);
+            st.setTile(tvSettingsTile());
+            items.add(st);
         }
         Collections.sort(items, (a, b) -> a.label.toLowerCase(Locale.ROOT).compareTo(b.label.toLowerCase(Locale.ROOT)));
         synchronized (HomeApps.class) {
