@@ -433,9 +433,9 @@ final class HomeApps {
 
     static final String TOP_LIVE = "live", TOP_INPUTS = "inputs", TOP_SETTINGS = "settings", TOP_RECENTS = "recents", TOP_STORE = "store",
             TOP_BLUETOOTH = "bluetooth", TOP_CONTROL = "control", TOP_DISPLAY = "display", TOP_ACCESS = "access";
-    static final List<String> TOP_DEFAULT = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_RECENTS, TOP_STORE, TOP_SETTINGS));
+    static final List<String> TOP_DEFAULT = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_RECENTS, TOP_STORE));
     /** What can be a top button: the default three, and Recent Apps, App Store and Bluetooth for whoever adds them. */
-    static final List<String> TOP_ALL = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_SETTINGS, TOP_RECENTS, TOP_STORE,
+    static final List<String> TOP_ALL = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_RECENTS, TOP_STORE,
             TOP_BLUETOOTH, TOP_DISPLAY, TOP_ACCESS));
     /** The Control Center's round buttons are the "top buttons" of Settings now: at the top right only the Control Center stays. */
     static final int CONTROL_SLOTS = 4;
@@ -459,14 +459,15 @@ final class HomeApps {
         return items;
     }
 
-    /** The Control Center's round buttons (Settings > Control Center): the saved keys the TV can answer, at most CONTROL_SLOTS. */
+    /** The Control Center's round buttons (Settings > Control Center): up to three chosen ones the TV can answer, then Settings, which is always there. */
     static List<String> controlKeys(Context c) {
         List<String> out = new ArrayList<>();
         for (String key : topButtonKeys()) {
             if (TOP_STORE.equals(key) && storePackage(c) == null) continue;
             if (TOP_BLUETOOTH.equals(key) && bluetoothScreen(c) == null) continue;
-            if (out.size() < CONTROL_SLOTS) out.add(key);
+            if (out.size() < CONTROL_SLOTS - 1) out.add(key);
         }
+        out.add(TOP_SETTINGS);   // always the last one, and never removable: it is the way to Free My TV's own settings
         return out;
     }
 
