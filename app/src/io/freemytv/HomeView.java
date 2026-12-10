@@ -3160,7 +3160,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         int r = gridIndex / cols();
         float target = scroll.target;
         if (openFolder != null) {   // a folder turns a whole page (three rows) at a time
-            scroll.target = (r / VISIBLE_ROWS) * VISIBLE_ROWS;
+            scroll.target = gridPage(gridIndex);
             if (snap) scroll.snap(scroll.target);
             spoken.focusMoved();
             return;
@@ -3173,7 +3173,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private void drawSheet(Canvas c) {
-        float shift = scroll.value * gridPitchY();
+        float shift = openFolder != null ? 0 : scroll.value * gridPitchY();
         int n = others.size();
         if (openFolder != null) {   // glass over the whole screen behind the folder, then its panel
             if (folderBackdrop != null) {   // frosted: the screen blurred, then a light or smoked tint over it
@@ -3200,10 +3200,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (openFolder != null) c.clipRect(folderPanel);   // a folder's rows stay inside its glass
         else c.clipRect(0, (GRID_TOP - 40) * k, w, h);   // rows scroll under the docked shelf, never over it
         for (int i = 0; i < n; i++) {
-            int r = i / cols(), col = i % cols();
+            int r = gridRow(i), col = gridCol(i);
             float y = gridTop + r * pitchY - shift;
             if (y > h || y + pitchY < 0) continue;
-            float x = left + col * pitchX;
+            float away = inFolder ? gridPage(i) - scroll.value : 0;   // pages slide sideways
+            if (away > 1.01f || away < -1.01f) continue;
+            float x = left + col * pitchX + away * gridPageW();
             gridCell.set(x, y, x + tw, y + th);
             float f = gridFocus[i].value;
             drawCard(c, others.get(i), gridCell, GRID_RADIUS * k * (inFolder ? F_ZOOM : 1),
@@ -3229,6 +3231,24 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** The grid's geometry: All Apps' six columns, or an open folder's three (in the 1920 space, times k). */
     private int cols() {
         return openFolder != null ? FOLDER_COLS : COLUMNS;
+    }
+
+    /** Where item `i` sits: in All Apps rows of six scroll up and down; a folder's pages of 3 x 3 turn from left to right. */
+    private int gridRow(int i) {
+        return openFolder != null ? i % (FOLDER_COLS * VISIBLE_ROWS) / FOLDER_COLS : i / COLUMNS;
+    }
+
+    private int gridCol(int i) {
+        return openFolder != null ? i % FOLDER_COLS : i % COLUMNS;
+    }
+
+    private int gridPage(int i) {
+        return openFolder != null ? i / (FOLDER_COLS * VISIBLE_ROWS) : 0;
+    }
+
+    /** How far a page is from the next (a folder's panel width). */
+    private float gridPageW() {
+        return (F_PANEL_R - F_PANEL_L) * k;
     }
 
     private float gridTileW() {
@@ -3602,6 +3622,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (reordering) return;   // the arrows move the lifted app; the wheel would move the focus off it
         if (menuOpen) {
             moveMenu(dir);
+        } else if (sheetOpen && openFolder != null) {
+            moveGrid(0, dir);   // a folder's pages are sideways: the wheel goes down its rows
         } else if (sheetOpen) {
             int next = Math.max(0, Math.min(others.size() - 1, gridIndex + dir * cols()));
             if (next != gridIndex) {
@@ -3773,13 +3795,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
      * next one under the pointer (retargetGrid's rows).
      */
     private int gridAt(float x, float y, boolean still) {
-        float left = gridLeft(), top = gridTopY() - scroll.value * gridPitchY();
+        boolean inFolder = openFolder != null;
+        float left = gridLeft(), top = gridTopY() - (inFolder ? 0 : scroll.value * gridPitchY());
         float cw = gridTileW(), ch = gridTileH(), gap = gridPitchX() - cw, row = gridPitchY();
         for (int i = 0; i < others.size(); i++) {
-            int r = i / cols(), col = i % cols();
-            float x0 = left + col * (cw + gap), y0 = top + r * row;
+            int r = gridRow(i), col = gridCol(i);
+            float x0 = left + col * (cw + gap) + (inFolder ? (gridPage(i) - scroll.value) * gridPageW() : 0), y0 = top + r * row;
+            if (inFolder && (x0 + cw <= folderPanel.left || x0 >= folderPanel.right)) continue;   // another page
             if (x >= x0 && x < x0 + cw && y >= y0 && y < y0 + ch) {
-                if (still && (r < scroll.target || r > scroll.target + VISIBLE_ROWS - 1)) return -1;
+                if (still && !inFolder && (r < scroll.target || r > scroll.target + VISIBLE_ROWS - 1)) return -1;
                 focusedCell.set(x0, y0, x0 + cw, y0 + ch);
                 return i;
             }
@@ -3997,6 +4021,29 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void moveGrid(int dx, int dy) {
         int n = others.size();
         if (n == 0) return;
+        if (openFolder != null) {   // pages of 3 x 3: left and right cross to the next page, up and down stay on this one
+            int per = FOLDER_COLS * VISIBLE_ROWS, page = gridIndex / per, fr = gridRow(gridIndex), fc = gridCol(gridIndex);
+            int to = gridIndex;
+            if (dx != 0) {
+                int nc = fc + dx;
+                if (nc >= 0 && nc < FOLDER_COLS) {
+                    if (gridIndex + dx < n) to = gridIndex + dx;
+                } else if (dx > 0 && (page + 1) * per < n) {
+                    to = Math.min(n - 1, (page + 1) * per + fr * FOLDER_COLS);
+                } else if (dx < 0 && page > 0) {
+                    to = (page - 1) * per + fr * FOLDER_COLS + FOLDER_COLS - 1;
+                }
+            } else {
+                int nr = fr + dy;
+                if (nr >= 0 && nr < VISIBLE_ROWS) to = Math.min(n - 1, page * per + nr * FOLDER_COLS + fc);
+            }
+            if (to == gridIndex) return;
+            gridIndex = to;
+            retargetGrid(false);
+            click.move();
+            gridDirty = true;
+            return;
+        }
         int r = gridIndex / cols(), col = gridIndex % cols();
         int rows = (n + cols() - 1) / cols();
         int next = gridIndex;
@@ -4871,8 +4918,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 break;
             case GRID: {
                 if (!sheetOpen || i >= others.size()) return false;
-                float x = gridLeft() + (i % cols()) * gridPitchX();
-                float y = gridTopY() + (i / cols() - scroll.target) * gridPitchY();
+                boolean inFolder = openFolder != null;
+                float x = gridLeft() + gridCol(i) * gridPitchX() + (inFolder ? (gridPage(i) - scroll.target) * gridPageW() : 0);
+                float y = gridTopY() + (inFolder ? gridRow(i) : gridRow(i) - scroll.target) * gridPitchY();
                 a11yRect.set(x, y, x + gridTileW(), y + gridTileH());
                 dy = 0;
                 break;
