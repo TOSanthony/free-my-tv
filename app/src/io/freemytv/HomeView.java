@@ -3213,7 +3213,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (f > 0.02f) {
                 // White in both themes on the home screen's background; inside a folder's glass, dark ink by day.
                 gridLabel.setColor(Ui.alpha(inFolder ? tone(0xFF1D1D1F, 0xFFFFFFFF) : 0xFFFFFFFF, Ui.clamp(f)));
-                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + ((inFolder ? 66 : 38) + 6 * f) * k, gridLabel);
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (38 + 6 * f) * k, gridLabel);
             }
         }
         c.restore();
