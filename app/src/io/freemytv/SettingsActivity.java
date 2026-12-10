@@ -507,12 +507,12 @@ public class SettingsActivity extends Activity {
         private Paint picturePaint;
 
         /**
-         * The big picture on the left: app/assets/settings-icon.png, square, if it's there (replace it as you like);
+         * The big picture on the left: app/assets/settings-icon-light.png or settings-icon-dark.png by the theme, square, if it's there (replace it as you like);
          * otherwise the drawn gray icon. Scaled to the 540 px square of a 1920 px screen, so it follows the screen's size.
          */
         private void loadPicture() {
             pictureShader = null;
-            try (java.io.InputStream in = getContext().getAssets().open("settings-icon.png")) {
+            try (java.io.InputStream in = getContext().getAssets().open(night ? "settings-icon-dark.png" : "settings-icon-light.png")) {
                 android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
                 if (src == null) return;
                 int side = Math.max(1, Math.round(540 * k));
