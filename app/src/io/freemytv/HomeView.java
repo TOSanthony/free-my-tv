@@ -117,8 +117,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private static final float SHIFT = 560, ROW_TITLE = 518, ROW_TOP = 540, ROW_H = 126, CARDS_TOP = 708, CARDS_H = 300;
     // "All Apps" sheet.
     private static final int COLUMNS = 6, VISIBLE_ROWS = 3;
-    // The grid's tiles are the shelf's: 224 x 126 with its 48 gap (six across, as wide as a shelf of six).
-    private static final float GRID_W = 224, GRID_H = 126, GRID_GAP = 48, GRID_ROW = 216, GRID_TOP = 320, GRID_RADIUS = TILE_RADIUS;
+    // The grid's tiles are the shelf's (tvOS Dock sizes): 251 x 150 with its 42 gap, six across, in the dock's columns.
+    private static final float GRID_W = SHELF_TILE_W, GRID_H = SHELF_TILE_H, GRID_GAP = TILE_GAP, GRID_ROW = 240, GRID_TOP = 350,
+            GRID_RADIUS = SHELF_RADIUS;
     /** All Apps docked like tvOS: the shelf rises this much (in the 1920 space) to the top of the screen, the grid under it. */
     private static final float SHEET_DOCK = 754;
     private static final int SMOKE = 0xFF111113, INK = 0xFF1C1C1E, WHITE = 0xFFF5F5F7;
@@ -3177,12 +3178,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             float x = left + col * (GRID_W + GRID_GAP) * k;
             gridCell.set(x, y, x + GRID_W * k, y + GRID_H * k);
             float f = gridFocus[i].value;
-            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.3f : FOCUS_GROW);
+            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.3f : SHELF_GROW);
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
             // As on tvOS, the name is only under the tile that has the focus (ink as the shelf's: the background is the home screen's).
             if (f > 0.02f) {
                 gridLabel.setColor(Ui.alpha(0xFFFFFFFF, Ui.clamp(f)));   // white in both themes
-                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (48 + 6 * f) * k, gridLabel);
             }
         }
         c.restore();
@@ -3230,8 +3231,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float s = 1 + grow * f;
         float cx = base.centerX(), cy = base.centerY();
         cell.set(cx - base.width() * s / 2, cy - base.height() * s / 2, cx + base.width() * s / 2, cy + base.height() * s / 2);
-        float r = radius * s;
         float fc = Ui.clamp(f);
+        // Corners 28.68 at rest, 33.19 focused (less than the tile grows); a lifted tile (grow > SHELF_GROW) a bit more.
+        float r = radius * (1 + (SHELF_RADIUS_FOCUS / SHELF_RADIUS - 1) * fc) * (1 + Math.max(0, grow - SHELF_GROW) * f);
         if (f > 0.01f) {
             tmp.set(cell);
             tmp.offset(0, 16 * k * f);
@@ -3239,7 +3241,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             shadows.draw(c, tmp, r, SHADOW_BLUR * k, shadow);
         }
         if (it.kind == HomeApps.FOLDER) drawFolderFace(c, it, cell, r);
-        else if (it.tile != null) roundImage(c, it.tile, it.tileShader, cell, r);
+        else if (it.tile != null) coverImage(c, it.tile, it.tileShader, cell, r, 1f);
         if (f > 0.01f) {
             float bh = base.height();
             if (cardSheen == null || cardSheenH != bh) {
@@ -3252,7 +3254,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             tmp.set(-base.width() / 2, -bh / 2, base.width() / 2, bh / 2);
             sheen.setShader(cardSheen);
             sheen.setAlpha(Math.round(255 * fc));
-            c.drawRoundRect(tmp, radius, radius, sheen);
+            c.drawRoundRect(tmp, r / s, r / s, sheen);
             sheen.setAlpha(255);
             c.restore();
         }
