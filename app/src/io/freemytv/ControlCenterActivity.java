@@ -405,7 +405,7 @@ public class ControlCenterActivity extends Activity {
                 c.drawRoundRect(panel.left - g * 4 * u, panel.top - g * 2 * u + 10 * u, panel.right + g * 4 * u,
                         panel.bottom + g * 6 * u + 10 * u, r + g * 6 * u, r + g * 6 * u, shade);
             }
-            fill.setColor(night ? 0xFF303033 : 0xFFE8E8ED);
+            fill.setColor(night ? 0xFF303033 : 0xFFBEBEC0);
             fill.setAlpha(Math.round(255 * a));
             c.drawRoundRect(panel, r, r, fill);
             fill.setAlpha(255);
@@ -426,9 +426,9 @@ public class ControlCenterActivity extends Activity {
                 c.drawRoundRect(rect.left - g * 3 * u, rect.top - g * 2 * u + 6 * u, rect.right + g * 3 * u,
                         rect.bottom + g * 4 * u + 6 * u, r + g * 4 * u, r + g * 4 * u, shade);
             }
-            fill.setColor(blend(night ? 0xFF1C1C1E : 0xFFFFFFFF, night ? 0xFFF2F2F7 : 0xFF2C2C2E, f));
+            fill.setColor(blend(night ? 0xFF1C1C1E : 0xFFE4E4E6, 0xFFF7F7FA, f));
             c.drawRoundRect(rect, r, r, fill);
-            int ink = night ? blend(0xFFFFFFFF, 0xFF1D1D1F, f) : blend(0xFF1D1D1F, 0xFFFFFFFF, f);
+            int ink = blend(night ? 0xFFFFFFFF : 0xFF2A2A2C, 0xFF1D1D1F, f);   // white tile with dark ink when focused, in both themes
             if (off) ink = Color.argb(120, Color.red(ink), Color.green(ink), Color.blue(ink));
             if (i == POWER) {
                 drawPowerSymbol(c, cx[i], cy[i] - 22 * u, 34 * u, ink);
