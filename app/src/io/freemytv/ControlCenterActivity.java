@@ -5,17 +5,12 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.LinearGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
 import android.graphics.drawable.ColorDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -30,7 +25,7 @@ import android.widget.Toast;
 import java.util.List;
 
 /**
- * The Control Center (the home screen's top button): a few separate glass buttons at the top right, over the home
+ * The Control Center (the home screen's top button): a tvOS-style gray card at the top right, over the home
  * screen, with no panel behind them. A big Turn off tile, pills for Network, Sound, Inputs and the Sleep Timer, and a
  * row of round buttons for Display, Accessibility, Bluetooth and Free My TV's own Settings. The focused one grows and turns bright.
  * Turn off and the Sleep Timer go through the TV's own ADB (Free My TV mode); the others open the TV's own screens.
@@ -50,8 +45,6 @@ public class ControlCenterActivity extends Activity {
         {20, 375, 94, 94}, {136, 375, 94, 94}, {252, 375, 94, 94}, {368, 375, 94, 94},
     };
 
-    /** The home screen blurred (ScreenBlur), set by the home screen just before this opens; both run in :home. */
-    static volatile Bitmap backdrop;
     private ControlView view;
     private Click click;
 
@@ -66,13 +59,6 @@ public class ControlCenterActivity extends Activity {
         lp.width = WindowManager.LayoutParams.MATCH_PARENT;   // the glass behind covers the whole screen
         lp.height = WindowManager.LayoutParams.MATCH_PARENT;
         getWindow().setAttributes(lp);
-        if (Build.VERSION.SDK_INT >= 31) {   // real blur where the TV allows it; elsewhere the veil alone holds
-            try {
-                getWindow().setBackgroundBlurRadius(60);
-            } catch (RuntimeException e) {
-                AppLog.w("control center: no window blur");
-            }
-        }
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         overridePendingTransition(0, 0);
         view = new ControlView(this, k);
@@ -95,7 +81,6 @@ public class ControlCenterActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        backdrop = null;
         click.release();
         super.onDestroy();
     }
@@ -175,10 +160,7 @@ public class ControlCenterActivity extends Activity {
         private final RectF rect = new RectF(), all = new RectF();
         private final Spoken spoken;
         private final boolean night;
-        private final Bitmap frost = backdrop;   // taken once: the next opening gets its own
-        private final Paint photo = new Paint(Paint.FILTER_BITMAP_FLAG);
-        private LinearGradient tint, sheen;
-        private RadialGradient[] glows;
+        private final RectF panel = new RectF();
         private int focus;
         private boolean closing;
         private long lastFrame;
@@ -254,19 +236,19 @@ public class ControlCenterActivity extends Activity {
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             all.set(0, 0, w, h);
-            // The glass screen: a veil over everything (white by day, smoked at night) with faint colored light in it.
-            tint = night ? new LinearGradient(0, 0, 0, h, 0xCC15151A, 0xE60A0A0D, Shader.TileMode.CLAMP)
-                    : new LinearGradient(0, 0, 0, h, 0xB8F4F4F8, 0xD6E4E4EC, Shader.TileMode.CLAMP);
-            sheen = new LinearGradient(0, 0, 0, h * 0.5f, night ? 0x1AFFFFFF : 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP);
-            float gr = Math.max(w, h) * 0.55f;
-            glows = new RadialGradient[] {
-                new RadialGradient(w * 0.85f, h * 0.15f, gr, 0x337A4DFF, 0x007A4DFF, Shader.TileMode.CLAMP),
-                new RadialGradient(w * 0.15f, h * 0.85f, gr, 0x2622C4FF, 0x0022C4FF, Shader.TileMode.CLAMP),
-            };
             for (int i = 0; i < COUNT; i++) {
                 cx[i] = (b[i][0] + b[i][2] / 2) * k;
                 cy[i] = (b[i][1] + b[i][3] / 2) * k;
             }
+            // The tvOS panel: one rounded gray card around all the buttons.
+            float l = 1e9f, t = 1e9f, r = 0, bt = 0, pad = 22 * u;
+            for (int i = 0; i < COUNT; i++) {
+                l = Math.min(l, b[i][0] * k);
+                t = Math.min(t, b[i][1] * k);
+                r = Math.max(r, (b[i][0] + b[i][2]) * k);
+                bt = Math.max(bt, (b[i][1] + b[i][3]) * k);
+            }
+            panel.set(l - pad, t - pad, r + pad, bt + pad);
             refresh();
         }
 
@@ -400,9 +382,9 @@ public class ControlCenterActivity extends Activity {
                 return;
             }
             float s = Math.max(0, show.value);
-            drawGlass(c, Math.min(1, s * 1.3f));
             c.save();
             c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, getWidth() * (OX + BW) / 1920f, getHeight() * OY / 1080f);
+            drawPanel(c, Math.min(1, s * 1.3f));
             c.saveLayerAlpha(all, Math.round(255 * Math.min(1, s * 1.5f)));
             for (int i = 0; i < COUNT; i++) if (i != focus) drawButton(c, i);
             drawButton(c, focus);   // the focused one on top: it grows over its neighbours
@@ -415,29 +397,17 @@ public class ControlCenterActivity extends Activity {
             }
         }
 
-        /** The glass screen over the whole home screen, under the buttons; `a` fades it in. */
-        private void drawGlass(Canvas c, float a) {
-            if (frost != null) {   // frosted: the home screen blurred, then a lighter tint (the blur does most of the work)
-                photo.setAlpha(Math.round(255 * a));
-                c.drawBitmap(frost, null, all, photo);
-                fill.setColor(night ? 0x66000000 : 0x59FFFFFF);
-                fill.setAlpha(Math.round(Color.alpha(night ? 0x66000000 : 0x59FFFFFF) * a));
-                c.drawRect(all, fill);
-            } else {
-                fill.setAlpha(Math.round(255 * a));
-                fill.setShader(tint);
-                c.drawRect(all, fill);
-                fill.setShader(null);
+        /** The tvOS card behind the buttons (dark gray at night, light gray by day); nothing covers the rest of the screen. */
+        private void drawPanel(Canvas c, float a) {
+            float r = 40 * u;
+            for (int g = 3; g >= 1; g--) {
+                shade.setColor(Color.argb(Math.round((night ? 40 : 22) * a / g), 0, 0, 0));
+                c.drawRoundRect(panel.left - g * 4 * u, panel.top - g * 2 * u + 10 * u, panel.right + g * 4 * u,
+                        panel.bottom + g * 6 * u + 10 * u, r + g * 6 * u, r + g * 6 * u, shade);
             }
-            for (int i = 0; i < glows.length; i++) {
-                fill.setShader(glows[i]);
-                fill.setAlpha(Math.round(255 * a));
-                c.drawRect(all, fill);
-            }
-            fill.setShader(sheen);
+            fill.setColor(night ? 0xFF303033 : 0xFFE8E8ED);
             fill.setAlpha(Math.round(255 * a));
-            c.drawRect(all, fill);
-            fill.setShader(null);
+            c.drawRoundRect(panel, r, r, fill);
             fill.setAlpha(255);
         }
 
@@ -452,17 +422,13 @@ public class ControlCenterActivity extends Activity {
             rect.set(cx[i] - w / 2, cy[i] - h / 2, cx[i] + w / 2, cy[i] + h / 2);
             // A soft shadow under it, then the glass: smoked gray at rest, bright when focused.
             for (int g = 3; g >= 1; g--) {
-                shade.setColor(Color.argb(Math.round(14 + 14 * f), 0, 0, 0));
+                shade.setColor(Color.argb(Math.round(f * 26), 0, 0, 0));
                 c.drawRoundRect(rect.left - g * 3 * u, rect.top - g * 2 * u + 6 * u, rect.right + g * 3 * u,
                         rect.bottom + g * 4 * u + 6 * u, r + g * 4 * u, r + g * 4 * u, shade);
             }
-            fill.setColor(blend(night ? 0xD2505056 : 0xE0404046, night ? 0xF4EDEDF2 : 0xFFFFFFFF, f));
+            fill.setColor(blend(night ? 0xFF1C1C1E : 0xFFFFFFFF, night ? 0xFFF2F2F7 : 0xFF2C2C2E, f));
             c.drawRoundRect(rect, r, r, fill);
-            rim.setStrokeWidth(1.8f * u);
-            rim.setColor(Color.argb(Math.round(70 + 100 * f), 255, 255, 255));
-            rect.inset(0.9f * u, 0.9f * u);
-            c.drawRoundRect(rect, r - 0.9f * u, r - 0.9f * u, rim);
-            int ink = blend(0xFFFFFFFF, 0xFF1D1D1F, f);
+            int ink = night ? blend(0xFFFFFFFF, 0xFF1D1D1F, f) : blend(0xFF1D1D1F, 0xFFFFFFFF, f);
             if (off) ink = Color.argb(120, Color.red(ink), Color.green(ink), Color.blue(ink));
             if (i == POWER) {
                 drawPowerSymbol(c, cx[i], cy[i] - 22 * u, 34 * u, ink);

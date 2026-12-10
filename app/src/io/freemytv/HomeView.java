@@ -3976,24 +3976,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         });
     }
 
-    /** The Control Center opens over a frosted copy of what's on screen (the same copy Recent Apps uses). */
+    /** The Control Center opens over the home screen as it is: its own card, no veil over the rest. */
     private void openControlCenter(final HomeApps.Item it) {
-        final boolean[] started = {false};
-        Runnable go = () -> {
-            if (started[0]) return;
-            started[0] = true;
-            HomeApps.open(activity, it, this, getWidth() / 2, getHeight() / 2, 1, 1);
-        };
-        try {
-            ScreenBlur.capture(activity, handler, blurred -> {
-                ControlCenterActivity.backdrop = blurred;
-                go.run();
-            });
-        } catch (RuntimeException e) {
-            AppLog.w("Control Center blur: " + e);
-            go.run();
-        }
-        handler.postDelayed(go, 600);   // a TV that never answers the copy: open without it
+        HomeApps.open(activity, it, this, getWidth() / 2, getHeight() / 2, 1, 1);
     }
 
     private void activate() {
