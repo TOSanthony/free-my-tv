@@ -6141,11 +6141,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (pillShows) {   // the mini dock's glass: the shelf's, smaller
             float pr = topPill.height() / 2;
             tmp.set(topPill);
-            tmp.offset(0, 12 * k);
+            tmp.offset(0, 18 * k);
             shadow.setColor(tone(0x1F000000, 0x52000000));
             shadows.draw(c, tmp, pr, SHADOW_BLUR * k, shadow);
-            scene.liquid(c, topPill, pr, tone(glassLight(), SMOKE), tone(0.03f, 0.12f), tone(0.02f, 0.08f), 16 * k, 12 * k,
-                    tone(0.65f, 0.95f), 1);
+            scene.liquid(c, topPill, pr, tone(glassLight(), SMOKE), tone(0.03f, 0.12f), tone(0.02f, 0.08f),
+                    tone(30, 34) * k, tone(22, 28) * k, tone(0.65f, 0.95f), 1);   // exactly the shelf's glass
         }
         for (int slot = 0; slot < lightButtons.size(); slot++) {
             int i = slot;
