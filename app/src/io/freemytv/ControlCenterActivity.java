@@ -33,8 +33,9 @@ import java.util.List;
  */
 public class ControlCenterActivity extends Activity {
     private static final String TV_SETTINGS = "com.android.tv.settings";
-    private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, LIVE = 5, RECENTS = 6, STORE = 7,
-            SETTINGS = 8, COUNT = 9;
+    private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, SLOT0 = 5, COUNT = 9;
+    /** What each round button does (Settings > Control Center picks them): the key of each slot, null for an empty one. */
+    private final String[] slotKeys = new String[COUNT];
     /** The window in a 1920×1080 space (top right); the buttons are placed inside it. */
     private static final float S = 0.85f;
     /** Where the buttons sit in the window (room around them for the glass screen behind), and the glass's margin. */
@@ -130,12 +131,37 @@ public class ControlCenterActivity extends Activity {
                         new Intent(Settings.ACTION_SOUND_SETTINGS));
             case INPUTS:
                 return open(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true));
-            case LIVE:   // as the Live TV button of the home screen
+            default:
+                return slot(slotKeys[id]);
+        }
+    }
+
+    /** The name and symbol of a round button's key. */
+    private static String[] meta(String key) {
+        switch (key) {
+            case HomeApps.TOP_LIVE: return new String[] {Ui.tr("light|Live TV"), "tv"};
+            case HomeApps.TOP_INPUTS: return new String[] {Ui.tr("HDMI Inputs"), "hdmi"};
+            case HomeApps.TOP_RECENTS: return new String[] {Ui.tr("Recent Apps"), "recents"};
+            case HomeApps.TOP_STORE: return new String[] {Ui.tr("App Store"), "store"};
+            case HomeApps.TOP_BLUETOOTH: return new String[] {Ui.tr("Bluetooth"), "bluetooth"};
+            case HomeApps.TOP_DISPLAY: return new String[] {Ui.tr("Display"), "tv_settings"};
+            case HomeApps.TOP_ACCESS: return new String[] {Ui.tr("Accessibility"), "accessibility"};
+            default: return new String[] {Ui.tr("light|Settings"), "settings"};
+        }
+    }
+
+    /** A round button's action, by the key it holds (HomeApps.TOP_*). */
+    private boolean slot(String key) {
+        if (key == null) return false;
+        switch (key) {
+            case HomeApps.TOP_LIVE:   // as the Live TV button of the home screen
                 return HomeApps.open(this, HomeApps.liveButton(this), null);
-            case RECENTS:
+            case HomeApps.TOP_INPUTS:
+                return open(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true));
+            case HomeApps.TOP_RECENTS:
                 if (!Capabilities.adb(this)) return needsMode();
                 return open(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_RECENTS, true));
-            case STORE: {
+            case HomeApps.TOP_STORE: {
                 String pkg = HomeApps.storePackage(this);
                 Intent launch = pkg == null ? null : getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launch == null) {
@@ -144,6 +170,13 @@ public class ControlCenterActivity extends Activity {
                 }
                 return open(launch);
             }
+            case HomeApps.TOP_BLUETOOTH:
+                return open(HomeApps.bluetoothScreens());
+            case HomeApps.TOP_DISPLAY:
+                return open(new Intent(Settings.ACTION_DISPLAY_SETTINGS).setPackage(TV_SETTINGS),
+                        new Intent(Settings.ACTION_DISPLAY_SETTINGS));
+            case HomeApps.TOP_ACCESS:
+                return open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             default:   // Free My TV's own settings (on Fire TV they are reached only this way)
                 return open(new Intent().setComponent(new ComponentName(this, SettingsActivity.class))
                         .putExtra(SettingsActivity.EXTRA_SETTINGS, true));
@@ -203,18 +236,19 @@ public class ControlCenterActivity extends Activity {
             name[SOUND] = Ui.tr("Sound");
             name[INPUTS] = Ui.tr("Inputs");
             name[SLEEP] = Ui.tr("Sleep Timer");
-            name[LIVE] = Ui.tr("light|Live TV");
-            name[RECENTS] = Ui.tr("Recent Apps");
-            name[STORE] = Ui.tr("App Store");
-            name[SETTINGS] = Ui.tr("Settings");
+            List<String> keys = HomeApps.controlKeys(c);
+            for (int s = 0; s < HomeApps.CONTROL_SLOTS; s++) {
+                int i = SLOT0 + s;
+                slotKeys[i] = s < keys.size() ? keys.get(s) : null;
+                if (slotKeys[i] == null) continue;
+                String[] meta = meta(slotKeys[i]);
+                name[i] = meta[0];
+                symbol[i] = meta[1];
+            }
             symbol[NETWORK] = "wifi";
             symbol[SOUND] = "speaker";
             symbol[INPUTS] = "hdmi";
             symbol[SLEEP] = "bedtime";
-            symbol[LIVE] = "tv";
-            symbol[RECENTS] = "recents";
-            symbol[STORE] = "store";
-            symbol[SETTINGS] = "settings";
             text = Ui.text(Ui.semibold, 27 * u, Color.WHITE);
             big.setStyle(Paint.Style.STROKE);
             big.setStrokeCap(Paint.Cap.ROUND);
@@ -228,7 +262,7 @@ public class ControlCenterActivity extends Activity {
             setFocusable(true);
             spoken = new Spoken(this, new Spoken.Source() {
                 @Override public void items(List<Integer> out) {
-                    for (int i = 0; i < COUNT; i++) out.add(i + 1);
+                    for (int i = 0; i < COUNT; i++) if (shown(i)) out.add(i + 1);
                 }
                 @Override public String text(int id) { return name[id - 1]; }
                 @Override public boolean bounds(int id, Rect out) {
@@ -296,7 +330,7 @@ public class ControlCenterActivity extends Activity {
         /** The texts: long names split over two lines; the timer's second line is what's left. Not while drawing. */
         private void refresh() {
             for (int i = 0; i < COUNT; i++) {
-                if (i == POWER || i >= LIVE) {
+                if (i == POWER || i >= SLOT0) {
                     lines[i] = new String[] {name[i]};
                     continue;
                 }
@@ -328,11 +362,16 @@ public class ControlCenterActivity extends Activity {
             invalidate();
         }
 
+        /** An empty round slot (fewer buttons chosen in Settings) draws and takes nothing. */
+        private boolean shown(int i) {
+            return i < SLOT0 || slotKeys[i] != null;
+        }
+
         private int neighbour(int dx, int dy) {
             int best = -1;
             float bestScore = Float.MAX_VALUE;
             for (int i = 0; i < COUNT; i++) {
-                if (i == focus) continue;
+                if (i == focus || !shown(i)) continue;
                 float ox = cx[i] - cx[focus], oy = cy[i] - cy[focus];
                 float along = dx != 0 ? ox * dx : oy * dy;
                 if (along <= 8 * k) continue;
@@ -410,7 +449,7 @@ public class ControlCenterActivity extends Activity {
             c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, panel.right, panel.top);
             drawPanel(c, Math.min(1, s * 1.3f));
             c.saveLayerAlpha(all, Math.round(255 * Math.min(1, s * 1.5f)));
-            for (int i = 0; i < COUNT; i++) if (i != focus) drawButton(c, i);
+            for (int i = 0; i < COUNT; i++) if (i != focus && shown(i)) drawButton(c, i);
             drawButton(c, focus);   // the focused one on top: it grows over its neighbours
             c.restore();
             c.restore();
@@ -455,7 +494,7 @@ public class ControlCenterActivity extends Activity {
                 text.setTextAlign(Paint.Align.CENTER);
                 c.drawText(name[i], cx[i], cy[i] + 74 * u, text);
                 text.setTextAlign(Paint.Align.LEFT);
-            } else if (i >= LIVE) {
+            } else if (i >= SLOT0) {
                 Symbols.draw(getContext(), c, symbol[i], cx[i], cy[i], 36 * u, ink);
             } else {
                 float left = cx[i] - w / 2;

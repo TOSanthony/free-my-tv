@@ -432,11 +432,13 @@ final class HomeApps {
     // MARK: - Top buttons (the round ones at the top right)
 
     static final String TOP_LIVE = "live", TOP_INPUTS = "inputs", TOP_SETTINGS = "settings", TOP_RECENTS = "recents", TOP_STORE = "store",
-            TOP_BLUETOOTH = "bluetooth", TOP_CONTROL = "control";
-    static final List<String> TOP_DEFAULT = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_CONTROL));
+            TOP_BLUETOOTH = "bluetooth", TOP_CONTROL = "control", TOP_DISPLAY = "display", TOP_ACCESS = "access";
+    static final List<String> TOP_DEFAULT = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_RECENTS, TOP_STORE, TOP_SETTINGS));
     /** What can be a top button: the default three, and Recent Apps, App Store and Bluetooth for whoever adds them. */
     static final List<String> TOP_ALL = Collections.unmodifiableList(java.util.Arrays.asList(TOP_LIVE, TOP_INPUTS, TOP_SETTINGS, TOP_RECENTS, TOP_STORE,
-            TOP_BLUETOOTH, TOP_CONTROL));
+            TOP_BLUETOOTH, TOP_DISPLAY, TOP_ACCESS));
+    /** The Control Center's round buttons are the "top buttons" of Settings now: at the top right only the Control Center stays. */
+    static final int CONTROL_SLOTS = 4;
     static final int MAX_TOP = TOP_ALL.size();
 
     /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Control Center: its Settings button opens Free My TV's settings). */
@@ -445,7 +447,6 @@ final class HomeApps {
         if (saved == null) return TOP_DEFAULT;
         List<String> keys = new ArrayList<>();
         for (String key : saved) {
-            if (key.equals(TOP_RECENTS) && Prefs.recents().equals("off")) continue;   // Recent Apps is off: no button either
             if (TOP_ALL.contains(key) && !keys.contains(key)) keys.add(key);
         }
         return keys;
@@ -454,19 +455,19 @@ final class HomeApps {
     /** The top buttons, ready to draw. A null context skips the store and Bluetooth until the background app load checks them. */
     static List<Item> topButtons(Context c) {
         List<Item> items = new ArrayList<>();
-        for (String key : topButtonKeys()) {
-            Item item = TOP_LIVE.equals(key) && c != null ? liveButton(c) : topButton(key);
-            if (TOP_STORE.equals(key)) {
-                item.pkg = c == null ? null : storePackage(c);
-                if (item.pkg == null) continue;   // keep the saved choice, but no dead button on the home screen
-            }
-            if (TOP_BLUETOOTH.equals(key)) {
-                item.intent = c == null ? null : bluetoothScreen(c);
-                if (item.intent == null) continue;   // the same: no button where the TV has no such screen
-            }
-            items.add(item);
-        }
+        items.add(topButton(TOP_CONTROL));   // the home screen's top right: the Control Center, always
         return items;
+    }
+
+    /** The Control Center's round buttons (Settings > Control Center): the saved keys the TV can answer, at most CONTROL_SLOTS. */
+    static List<String> controlKeys(Context c) {
+        List<String> out = new ArrayList<>();
+        for (String key : topButtonKeys()) {
+            if (TOP_STORE.equals(key) && storePackage(c) == null) continue;
+            if (TOP_BLUETOOTH.equals(key) && bluetoothScreen(c) == null) continue;
+            if (out.size() < CONTROL_SLOTS) out.add(key);
+        }
+        return out;
     }
 
     /** The Live TV button: Live TV, or the HDMI input Home Settings > Live TV button picked, under its own name. */
@@ -558,6 +559,8 @@ final class HomeApps {
             case TOP_RECENTS: return action(RECENTS, TOP_RECENTS, Ui.tr("Recent Apps"), "recents");
             case TOP_STORE: return action(APP, TOP_STORE, Ui.tr("App Store"), "store");
             case TOP_BLUETOOTH: return action(DEVICE, TOP_BLUETOOTH, Ui.tr("Bluetooth"), "bluetooth");
+            case TOP_DISPLAY: return action(DEVICE, TOP_DISPLAY, Ui.tr("Display"), "tv_settings");
+            case TOP_ACCESS: return action(DEVICE, TOP_ACCESS, Ui.tr("Accessibility"), "accessibility");
             case TOP_CONTROL: return action(CONTROL, TOP_CONTROL, Ui.tr("Control Center"), "toggle");
             default: return action(SETTINGS, TOP_SETTINGS, Ui.tr("light|Settings"), "settings");
         }
@@ -567,7 +570,6 @@ final class HomeApps {
     static List<String[]> topCandidates() {
         List<String[]> out = new ArrayList<>();
         for (String key : TOP_ALL) {
-            if (key.equals(TOP_RECENTS) && Prefs.recents().equals("off")) continue;   // offered once Recent Apps is on
             out.add(new String[] {key, topButton(key).label});
         }
         return out;

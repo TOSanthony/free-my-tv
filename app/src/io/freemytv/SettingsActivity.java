@@ -356,7 +356,7 @@ public class SettingsActivity extends Activity {
                     }
                     String[] names = {Ui.tr("Screensaver, preview"), Ui.tr("Display"), Ui.tr("Weather"),
                             Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
-                            Ui.tr("Shelf"), Ui.tr("Top Buttons"), Ui.tr("Inputs"), Ui.tr("Remote Buttons"),
+                            Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"), Ui.tr("Remote Buttons"),
                             Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
                     return row - 1 < names.length ? names[row - 1] : "";
                 }
@@ -403,8 +403,7 @@ public class SettingsActivity extends Activity {
                     if (app[0].equals(ORDER_ROW)) return app[1] + ", " + shelfOrderValue();
                     int place = shelfOrder.indexOf(app[0]);
                     if (editingTop) {
-                        return app[1] + ", " + (place >= 0 ? Ui.trf("in the top buttons, place {n}", "n", place + 1)
-                                : Ui.tr("not in the top buttons"));
+                        return place >= 0 ? app[1] + ", " + Ui.tr("Control Center") : app[1];
                     }
                     if (editingInputs) {
                         return app[1] + ", " + (place >= 0 ? Ui.trf("in the inputs, place {n}", "n", place + 1)
@@ -862,7 +861,7 @@ public class SettingsActivity extends Activity {
             String mode = freeActive() ? "Free My TV" : Ui.tr("Original");
             String[] labels = {Ui.tr("Home Screen"), Ui.tr("Screensaver"),
                     Ui.tr("Display"), Ui.tr("Weather"), Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
-                    Ui.tr("Shelf"), Ui.tr("Top Buttons"), Ui.tr("Inputs"),
+                    Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"),
                     Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
             String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", ""};
             int rows = Math.min(rowCount(), labels.length);
@@ -2774,7 +2773,7 @@ public class SettingsActivity extends Activity {
 
         private void drawShelfEditor(Canvas c) {
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            pageTitle = editingTop ? Ui.tr("Top Buttons") : editingInputs ? Ui.tr("Inputs") : Ui.tr("Shelf");
+            pageTitle = editingTop ? Ui.tr("Control Center") : editingInputs ? Ui.tr("Inputs") : Ui.tr("Shelf");
             int rows = rowCount();
             boolean locked = shelfOrderLocked();
             for (int i = 0; i < rows; i++) {
