@@ -128,6 +128,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // The tab bar is a 68 px capsule; the cards sit on the 5-column grid (the wide one spans 3).
     private static final float L_TITLE_BASE = 130, L_TABBAR_TOP = 158, L_TABBAR_H = 68, L_CARDS_TOP = 262, L_CARD_H = 442;
     private static final float WATCH_GAP = 40;
+    /** The mini dock at the top right in a 1920×1080 space: 66.76 high, its round button 53.1 (about 176 wide with the clock). */
+    private static final float PILL_H = 66.76f, PILL_BUTTON = 53.1f;
     private static final float L_TALL_W = 320, L_CARD_GAP = 40, L_BUTTON = 68, L_BUTTON_GAP = 20, L_BUTTON_CY = 103;
     private static final float L_STATUS = 25, L_STATUS_GAP = 22;
     private static final String[] STATUS_SYMBOLS = {"wifi", "ethernet", "bluetooth", "usb"};
@@ -5028,7 +5030,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             snap(topRects[i]);
             x = topRects[i].right + 4 * k;
         }
-        float b = L_BUTTON * k, cy = L_BUTTON_CY * k, pillPad = 14 * k, right = CONTENT_R * k - pillPad;
+        float b = PILL_BUTTON * k, cy = L_BUTTON_CY * k, pillPad = (PILL_H - PILL_BUTTON) / 2 * k, right = CONTENT_R * k - pillPad;
         smallClockW = smallClockWidth();
         for (int i = lightButtons.size() - 1; i >= 0; i--) {
             topRects[3 + i].set(right - b, cy - b / 2, right, cy + b / 2);
@@ -5040,14 +5042,14 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float pillLeft = inner - pillPad;
         if (smallClockW > 0) {
             smallClockX = inner - (lightButtons.isEmpty() ? 0 : 14 * k) - smallClockW;
-            pillLeft = smallClockX - pillPad * 1.6f;
+            pillLeft = smallClockX - 24 * k;
         }
         topPill.set(pillLeft, cy - b / 2 - pillPad, CONTENT_R * k, cy + b / 2 + pillPad);
         snap(topPill);
         float top = L_CARDS_TOP * k, ch = L_CARD_H * k, g = L_CARD_GAP * k, left = MARGIN * k, tall = L_TALL_W * k;
         for (HomeApps.Item it : lightButtons) {
-            Symbols.warm(getContext(), it.symbol, 27 * k);
-            Symbols.warm(getContext(), it.symbol, 27 * k * 1.1f);
+            Symbols.warm(getContext(), it.symbol, 21 * k);
+            Symbols.warm(getContext(), it.symbol, 21 * k * 1.1f);
         }
         if (Prefs.statusIcons()) {   // at the sizes drawStatusIcon uses: drawing never scales a 150 px PNG down to 25
             for (String name : STATUS_SYMBOLS) {
@@ -6171,7 +6173,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 fill.setColor(Ui.alpha(0xFFFFFFFF, f));
                 c.drawCircle(cell.centerX(), cell.centerY(), rad, fill);
             }
-            Symbols.draw(getContext(), c, it.symbol, cell.centerX(), cell.centerY(), 27 * k * s,
+            Symbols.draw(getContext(), c, it.symbol, cell.centerX(), cell.centerY(), 21 * k * s,
                     blend(tone(L_INK, 0xEBFFFFFF), L_INK, f));
             if (transform) c.restore();
         }

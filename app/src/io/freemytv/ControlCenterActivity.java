@@ -40,8 +40,8 @@ public class ControlCenterActivity extends Activity {
     private static final float S = 0.85f;
     /** Where the buttons sit in the window (room around them for the glass screen behind), and the glass's margin. */
     private static final float OX = 1380, OY = 180, BW = 480;
-    /** The card's right edge and top in the 1920×1080 space: under the home screen's mini dock (its right edge, its bottom + 16). */
-    private static final float PANEL_RIGHT = 1840, PANEL_TOP = 165;
+    /** The card's right edge and top in the 1920×1080 space: under the home screen's mini dock (its right edge, its bottom + 16: 103 + 33.4 + 16). */
+    private static final float PANEL_RIGHT = 1840, PANEL_TOP = 152;
     // Each button's box in the window: x, y, width, height (a round one is square).
     private static final float[][] BOX = {
         {14, 20, 224, 224}, {252, 26, 212, 96}, {252, 142, 212, 96}, {20, 259, 212, 94}, {252, 259, 212, 94},
