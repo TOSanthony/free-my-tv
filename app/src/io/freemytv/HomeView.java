@@ -3171,7 +3171,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
             // As on tvOS, the name is only under the tile that has the focus (ink as the shelf's: the background is the home screen's).
             if (f > 0.02f) {
-                gridLabel.setColor(Ui.alpha(tone(0xFF000000, 0xFFFFFFFF), Ui.clamp(f)));
+                gridLabel.setColor(Ui.alpha(0xFFFFFFFF, Ui.clamp(f)));   // white in both themes
                 c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (40 + 6 * f) * k, gridLabel);
             }
         }
