@@ -5119,7 +5119,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     new float[] {0, 0.4f, 0.75f, 1}, Shader.TileMode.CLAMP);
             fullBottom = new LinearGradient(0, h * 0.5f, 0, h, new int[] {0, 0x66000000, 0xD9000000},
                     new float[] {0, 0.55f, 1}, Shader.TileMode.CLAMP);
-            fullTopShade = new LinearGradient(0, 0, 0, h * 0.22f, new int[] {dayTop ? 0xB3F5F5F7 : 0x73000000, dayTop ? 0x00F5F5F7 : 0}, null, Shader.TileMode.CLAMP);
+            fullTopShade = new LinearGradient(0, 0, 0, h * 0.22f, new int[] {dayTop ? 0 : 0x73000000, 0}, null, Shader.TileMode.CLAMP);
         }
         fill.setColor(0xFF000000);
         fill.setShader(fullLeft);
