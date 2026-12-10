@@ -1810,7 +1810,9 @@ final class HomeApps {
         String[][] more = {
             {"adguard", "com.adguard.android", "com.adguard.android.contentblocker"},
             {"chrome", "com.android.chrome", "com.chrome.beta", "com.google.android.apps.chrome"},
+            {"canal-plus", "com.canal.android.canal"},
             {"crunchyroll", "com.crunchyroll.crunchyroid", "com.crunchyroll.crunchyrollmobile"},
+            {"disney-plus", "com.disney.disneyplus"},
             {"emby", "tv.emby.embyatv", "com.mb.android"},
             {"fcast", "org.fcast.android.receiver", "org.fcast.android.sender"},
             {"hbo-max", "com.wbd.stream", "com.hbo.hbonow", "com.hbo.hbomax"},
@@ -1830,6 +1832,9 @@ final class HomeApps {
         for (String[] row : more) for (int i = 1; i < row.length; i++) OWN_TILES.put(row[i], row[0]);
         // Apps whose package isn't known here: matched by the name the TV shows for them.
         OWN_TILE_LABELS.put("nuvio", "nuvio");
+        OWN_TILE_LABELS.put("disney+", "disney-plus");
+        OWN_TILE_LABELS.put("canal+", "canal-plus");
+        OWN_TILE_LABELS.put("canal+ le décodeur", "canal-plus");
         OWN_TILE_LABELS.put("fcast", "fcast");
         OWN_TILE_LABELS.put("fcast receiver", "fcast");
         OWN_TILE_LABELS.put("tf1+", "tf1-plus");
@@ -1894,7 +1899,9 @@ final class HomeApps {
         try (java.io.InputStream in = c.getAssets().open("tiles/" + name + ".png")) {
             Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
             if (src == null) return null;
-            Bitmap b = Bitmap.createScaledBitmap(src, TILE_W, TILE_H, true);
+            // Keeps the picture's own shape (the dock's icons are 251:150, a little narrower than 16:9): the card crops, never stretches.
+            int w = Math.max(1, Math.round(TILE_H * (float) src.getWidth() / src.getHeight()));
+            Bitmap b = Bitmap.createScaledBitmap(src, w, TILE_H, true);
             if (b != src) src.recycle();
             b.setHasMipMap(true);
             return b;
