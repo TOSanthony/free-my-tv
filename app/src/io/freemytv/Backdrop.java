@@ -117,7 +117,7 @@ final class Backdrop {
             int[] frost = reduce(out, FW, FH, BLUR_RADIUS[blur], 3);
             int[] light = whiten(frost.clone(), 0.82f);
             int[] glass = reduce(out, GW, GH, 2, 2);
-            int[] lightGlass = whiten(glass.clone(), 0.74f);
+            int[] lightGlass = whiten(glass.clone(), 0.3f);
             int[] night = darken(frost.clone(), 0.76f);
             int[] nightGlass = darken(glass, 0.56f);
             if (own) {

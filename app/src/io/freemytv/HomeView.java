@@ -1874,7 +1874,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         shadow.setColor(tone(0x1F000000, 0x52000000));
         shadows.draw(c, tmp, radius, SHADOW_BLUR * k, shadow);
         // White glass by day; smoked glass at night.
-        scene.liquid(c, platterRect, radius, tone(glassLight(), SMOKE), tone(0.05f, 0.12f), tone(0.12f, 0.08f),
+        scene.liquid(c, platterRect, radius, tone(glassLight(), SMOKE), tone(0.15f, 0.12f), tone(0.06f, 0.08f),
                 tone(30, 34) * k, tone(22, 28) * k, tone(0.65f, 0.95f), 1);
     }
 
