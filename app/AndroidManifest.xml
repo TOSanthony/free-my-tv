@@ -183,7 +183,7 @@
             android:screenOrientation="landscape"
             android:theme="@style/FreeMyTV.QuickSettings" />
 
-        <!-- The forecast popup the Weather tile on the shelf opens (HomeApps.WEATHER). -->
+        <!-- The forecast (full screen, the folder's design) the Weather tile on the shelf opens (HomeApps.WEATHER). -->
         <activity
             android:name=".WeatherActivity"
             android:process=":home"
@@ -192,7 +192,7 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:screenOrientation="landscape"
-            android:theme="@style/FreeMyTV.QuickSettings" />
+            android:theme="@style/FreeMyTV.Panel" />
 
         <!-- The home screen. Its own process (:home): if it ever crashes, the safety net in the main process still
              works. It only becomes the TV's home screen in tvOS mode (cmd package set-home-activity). -->
