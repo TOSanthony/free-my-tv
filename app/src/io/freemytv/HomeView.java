@@ -101,10 +101,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // padding (the focused icon grows 20% without touching its edge). The icons are 16:9, the shape of the apps' TV
     // banners, so those are never stretched: up to 224 × 126, 178 × 100 with eight apps, 133 × 75 with ten
     // (HomeApps.shelfVisible; past that the shelf scrolls).
-    private static final float SHELF_PAD = 39, TILE_GAP = 49.2f;
+    private static final float SHELF_PAD = 39, SHELF_PAD_X = 57, TILE_GAP = 42;
     // The real tvOS Dock in 1080p: a 1830 × 228 glass bar (corners 65) with six 251 × 150 icons (corners 28.68) that
     // grow to 303 × 180 (corners 33.19) when focused.
-    private static final float DOCK_W = 1830, DOCK_RADIUS = 65, DOCK_BOTTOM = 1020;
+    private static final float DOCK_W = 1830, DOCK_RADIUS = 65, DOCK_BOTTOM = 1040;
     private static final float SHELF_TILE_W = 251, SHELF_TILE_H = 150;
     private static final float SHELF_GROW = 303f / 251 - 1, SHELF_RADIUS = 28.68f, SHELF_RADIUS_FOCUS = 33.19f;
     private static final float TILE_RADIUS = 30;   // corner radius of the app tiles (shelf and All Apps)
@@ -1838,15 +1838,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void layoutShelf() {
         int n = Math.min(shelf.size(), shelfVisible);
-        float pad = SHELF_PAD * k, gap = TILE_GAP * k;
-        float full = DOCK_W * k - 2 * pad;
+        float pad = SHELF_PAD * k, padX = SHELF_PAD_X * k, gap = TILE_GAP * k;
+        float full = DOCK_W * k - 2 * padX;
         // tvOS's icon shape (251:150), never wider than the bar allows; the art is cropped, not stretched. The glass
         // keeps its bottom edge.
         float tw = Math.min(SHELF_TILE_W * k, (full - Math.max(0, n - 1) * gap) / Math.max(1, n));
         float th = tw * SHELF_TILE_H / SHELF_TILE_W;
         float width = n * tw + Math.max(0, n - 1) * gap, left = (w - width) / 2f;
         float top = DOCK_BOTTOM * k - th - 2 * pad;
-        platterRect.set(left - pad, top, left + width + pad, top + th + 2 * pad);
+        platterRect.set(left - padX, top, left + width + padX, top + th + 2 * pad);
         snap(platterRect);
         shelfFirst = Math.max(0, Math.min(shelfFirst, shelf.size() - n));
         float x = left - shelfFirst * (tw + gap), y = top + pad;
