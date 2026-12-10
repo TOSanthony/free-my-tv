@@ -4217,8 +4217,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     labels.add(Ui.tr("Delete"));
                     actions.add(() -> deleteApp(pkg));
                 }
-                labels.add(onShelf ? Ui.tr("Take off the shelf") : Ui.tr("Put on the shelf"));
-                actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
+                if (!onShelf) {   // the shelf always keeps six: an app joins it by replacing one
+                    labels.add(Ui.tr("Put on the shelf"));
+                    actions.add(() -> { if (focusedIs(it)) toggleShelf(); });
+                }
                 if (canMoveGrid()) {
                     labels.add(Ui.tr("Move"));
                     actions.add(() -> { if (focusedIs(it)) { startGridMove(); okHeld = false; } });
@@ -4376,23 +4378,48 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             int max = HomeApps.maxShelf(c);
             List<String> shown = ShelfKeys.resolve(list, launchable, HomeApps.inputKeys(c), max);
             final String stored = ShelfKeys.stored(it.pkg, it.key);
-            boolean on = shown.contains(stored);
-            final String text;
-            list.remove(stored);
-            if (on) {
-                text = Ui.trf("Removed from the shelf: {app}", "app", it.label);
-            } else {
-                if (shown.size() >= max) {
-                    handler.post(() -> showToast(Ui.tr("The shelf is full. Make room in Free My TV › Shelf.")));
-                    return;
-                }
+            if (shown.contains(stored)) return;   // already there: the shelf always keeps its six
+            if (shown.size() < max) {   // (a shelf that can't fill up: the app just joins it)
                 list.add(stored);
-                text = Ui.trf("Added to the shelf: {app}", "app", it.label);
+                Prefs.setShelf(list);
+                handler.post(() -> {
+                    shelfEdited = true;
+                    showToast(Ui.trf("Added to the shelf: {app}", "app", it.label));
+                    reload();
+                });
+                return;
             }
-            Prefs.setShelf(list);   // here, so the next hold reads the new list
+            handler.post(() -> askReplace(stored, it.label));
+        });
+    }
+
+    /** The shelf always holds six: the app takes the place of the one picked in this menu. */
+    private void askReplace(final String stored, final String label) {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (final HomeApps.Item old : shelf) {
+            final String oldKey = ShelfKeys.stored(old.pkg, old.key);
+            labels.add(Ui.trf("Replace {app}", "app", old.label));
+            actions.add(() -> replaceOnShelf(oldKey, stored, label));
+        }
+        labels.add(Ui.tr("Cancel"));
+        actions.add(null);
+        openGlassMenu(labels, actions, -1);
+    }
+
+    private void replaceOnShelf(final String oldKey, final String newKey, final String label) {
+        final Context c = getContext().getApplicationContext();
+        LOADER.execute(() -> {
+            List<String> list = new ArrayList<>(HomeApps.shelfPackages(c));
+            int at = list.indexOf(oldKey);
+            list.remove(newKey);
+            at = list.indexOf(oldKey);
+            if (at >= 0) list.set(at, newKey);
+            else list.add(newKey);
+            Prefs.setShelf(list);
             handler.post(() -> {
                 shelfEdited = true;
-                showToast(text);
+                showToast(Ui.trf("Added to the shelf: {app}", "app", label));
                 reload();
             });
         });

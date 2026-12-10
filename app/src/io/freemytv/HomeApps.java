@@ -355,7 +355,37 @@ final class HomeApps {
     }
 
     static List<String> shelfPackages(Context c) {
-        return youtubeSwap(c, shelfPackagesRaw(c));
+        return filled(c, youtubeSwap(c, shelfPackagesRaw(c)));
+    }
+
+    /**
+     * The shelf always holds MAX_FAVORITES: when fewer than that show (a short list, an app uninstalled), other
+     * installed apps fill the rest, TV apps first. Nothing is saved here; the next edit saves the filled list.
+     */
+    private static List<String> filled(Context c, List<String> list) {
+        PackageManager pm = c.getPackageManager();
+        Set<String> launchable = new HashSet<>();
+        boolean inputs = false;
+        for (String p : list) {
+            if (launchIntent(pm, p) != null) launchable.add(p);
+            else inputs |= ShelfKeys.mayBeInput(p);
+        }
+        Set<String> listed = inputs ? inputKeys(c) : Collections.<String>emptySet();
+        int need = maxShelf(c) - ShelfKeys.resolve(list, launchable, listed, maxShelf(c)).size();
+        if (need <= 0) return list;
+        Set<String> skip = new HashSet<>(list);
+        skip.addAll(java.util.Arrays.asList(LIVE_TV_APPS));
+        skip.add(c.getPackageName());
+        skip.addAll(HIDDEN);
+        skip.addAll(youtubeHidden(c));
+        List<String> out = new ArrayList<>(list);
+        for (String[] app : launchable(c)) {
+            if (need <= 0) break;
+            if (skip.contains(app[0])) continue;
+            out.add(app[0]);
+            need--;
+        }
+        return out;
     }
 
     /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */

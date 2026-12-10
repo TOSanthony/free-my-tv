@@ -181,6 +181,8 @@ public class SettingsActivity extends Activity {
         private final List<String[]> services = new ArrayList<>();   // {key, name} of the streaming services on the TV (Picks from)
         private final List<String> shelfOrder = new ArrayList<>();
         private boolean editingTop;
+        private String swapKey;      // the shelf editor: the app picked to be replaced (shelf of six)
+        private boolean needPick;    // OK on an app with a full shelf and nothing picked: the hint says what to do
         private boolean editingInputs;   // the editor edits the drawer's inputs instead of the shelf or top buttons
         /** The shelf editor's first row: the order set here or the last one opened first (Prefs.shelfRecent). */
         private static final String ORDER_ROW = "#order";
@@ -2653,6 +2655,8 @@ public class SettingsActivity extends Activity {
 
         private void openShelfEditor(boolean top) {
             editingTop = top;
+            swapKey = null;
+            needPick = false;
             editingInputs = false;
             shelfOrder.clear();
             if (top) {
@@ -2749,6 +2753,25 @@ public class SettingsActivity extends Activity {
                 switchShelfOrder();
                 return;
             }
+            if (!editingTop && !editingInputs) {
+                // The shelf always holds six: OK on one of them picks it, OK on another app puts that one in its place.
+                if (shelfOrder.contains(pkg)) {
+                    swapKey = pkg.equals(swapKey) ? null : pkg;
+                } else if (swapKey != null && shelfOrder.contains(swapKey)) {
+                    shelfOrder.set(shelfOrder.indexOf(swapKey), pkg);
+                    swapKey = null;
+                } else if (shelfOrder.size() < HomeApps.maxShelf(getContext())) {
+                    shelfOrder.add(pkg);
+                } else {
+                    swapKey = null;
+                    needPick = true;   // the hint says to pick the app to replace first
+                    invalidate();
+                    return;
+                }
+                needPick = false;
+                refreshShelfRows(pkg);
+                return;
+            }
             if (shelfOrder.contains(pkg)) shelfOrder.remove(pkg);
             else if (editingTop || editingInputs || shelfOrder.size() < HomeApps.maxShelf(getContext())) shelfOrder.add(pkg);
             else return;
@@ -2805,7 +2828,7 @@ public class SettingsActivity extends Activity {
                     Symbols.draw(getContext(), c, "check", right - cw / 2, rowRect.centerY(), 26 * k, blend(ink(0xFF000000), INK, f));
                     right -= cw + 16 * k;
                 }
-                c.drawText(off ? Ui.tr("Unavailable") : place >= 0 ? "#" + (place + 1) : Ui.tr("shelf|Off"), right, base, rowValue);
+                c.drawText(off ? Ui.tr("Unavailable") : place >= 0 ? (app[0].equals(swapKey) ? "⇄ " : "") + "#" + (place + 1) : Ui.tr("shelf|Off"), right, base, rowValue);
             }
             Paint hint = Ui.text(Ui.regular, 23 * k, ink(0x8C000000));
             float hy = (LIST_TOP + 20 + rows * (LIST_ROW_H + LIST_ROW_GAP) + 36) * k;
@@ -2813,7 +2836,8 @@ public class SettingsActivity extends Activity {
                 c.drawText(Ui.tr("This TV has little memory, so the shelf holds fewer apps."), LIST_X * k + 30 * k, hy + 38 * k, hint);
             }
             int max = HomeApps.maxShelf(getContext());
-            c.drawText(editingTop ? Ui.tr("OK adds or removes a button. ← → change the order.")
+            c.drawText((swapKey != null || needPick) && !editingTop && !editingInputs ? Ui.tr("Choose the app that takes its place.")
+                    : editingTop ? Ui.tr("OK adds or removes a button. ← → change the order.")
                     : editingInputs ? Ui.tr("OK shows or hides an input. ← → change the order.")
                     : locked && max == Integer.MAX_VALUE ? Ui.tr("OK adds or removes an app. The last one opened comes first.")
                     : locked ? Ui.trf("OK adds or removes (up to {n}). The last one opened comes first.", "n", max)
