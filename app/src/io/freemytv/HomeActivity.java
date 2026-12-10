@@ -22,6 +22,7 @@ public class HomeActivity extends Activity {
     static final String EXTRA_ALL_APPS = "io.freemytv.ALL_APPS";
     /** Opens the inputs drawer (the remote's Input key while the stock inputs panel is off, RemoteKeys). */
     static final String EXTRA_INPUTS = "io.freemytv.INPUTS";
+    static final String EXTRA_RECENTS = "io.freemytv.RECENTS";   // the Control Center's multitasking button
 
     /** The Apps key reaches us as ACTION_ALL_APPS (the system's way) or as our extra (RemoteKeys). */
     private static boolean wantsAllApps(Intent intent) {
@@ -61,6 +62,7 @@ public class HomeActivity extends Activity {
         getWindow().setBackgroundDrawable(null);
         if (wantsAllApps(getIntent())) home.showAllApps();
         else if (getIntent().getBooleanExtra(EXTRA_INPUTS, false)) home.showInputs();
+        else if (getIntent().getBooleanExtra(EXTRA_RECENTS, false)) home.showRecents();
         // At power-on "Live TV" (#346): the first time the home screen comes up after a full start, in Free My TV mode.
         if (HomeMode.noteHomeShown(this) && SystemClock.elapsedRealtime() < 240_000 && "live".equals(Prefs.powerOn())) {
             org.json.JSONObject s = HomeMode.state(this);
@@ -212,6 +214,10 @@ public class HomeActivity extends Activity {
         }
         if (intent.getBooleanExtra(EXTRA_INPUTS, false)) {
             home.showInputs();
+            return;
+        }
+        if (intent.getBooleanExtra(EXTRA_RECENTS, false)) {
+            home.showRecents();
             return;
         }
         long now = SystemClock.uptimeMillis();

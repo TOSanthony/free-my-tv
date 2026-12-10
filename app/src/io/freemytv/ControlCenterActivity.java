@@ -33,7 +33,7 @@ import java.util.List;
  */
 public class ControlCenterActivity extends Activity {
     private static final String TV_SETTINGS = "com.android.tv.settings";
-    private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, DISPLAY = 5, ACCESS = 6, BLUETOOTH = 7,
+    private static final int POWER = 0, NETWORK = 1, SOUND = 2, INPUTS = 3, SLEEP = 4, LIVE = 5, RECENTS = 6, STORE = 7,
             SETTINGS = 8, COUNT = 9;
     /** The window in a 1920×1080 space (top right); the buttons are placed inside it. */
     private static final float S = 0.85f;
@@ -130,13 +130,20 @@ public class ControlCenterActivity extends Activity {
                         new Intent(Settings.ACTION_SOUND_SETTINGS));
             case INPUTS:
                 return open(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true));
-            case DISPLAY:
-                return open(new Intent(Settings.ACTION_DISPLAY_SETTINGS).setPackage(TV_SETTINGS),
-                        new Intent(Settings.ACTION_DISPLAY_SETTINGS));
-            case ACCESS:
-                return open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            case BLUETOOTH:
-                return open(HomeApps.bluetoothScreens());
+            case LIVE:   // as the Live TV button of the home screen
+                return HomeApps.open(this, HomeApps.liveButton(this), null);
+            case RECENTS:
+                if (!Capabilities.adb(this)) return needsMode();
+                return open(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_RECENTS, true));
+            case STORE: {
+                String pkg = HomeApps.storePackage(this);
+                Intent launch = pkg == null ? null : getPackageManager().getLaunchIntentForPackage(pkg);
+                if (launch == null) {
+                    Toast.makeText(this, Ui.trf("Couldn't open {app}.", "app", Ui.tr("App Store")), Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return open(launch);
+            }
             default:   // Free My TV's own settings (on Fire TV they are reached only this way)
                 return open(new Intent().setComponent(new ComponentName(this, SettingsActivity.class))
                         .putExtra(SettingsActivity.EXTRA_SETTINGS, true));
@@ -196,17 +203,17 @@ public class ControlCenterActivity extends Activity {
             name[SOUND] = Ui.tr("Sound");
             name[INPUTS] = Ui.tr("Inputs");
             name[SLEEP] = Ui.tr("Sleep Timer");
-            name[DISPLAY] = Ui.tr("Display");
-            name[ACCESS] = Ui.tr("Accessibility");
-            name[BLUETOOTH] = Ui.tr("Bluetooth");
+            name[LIVE] = Ui.tr("light|Live TV");
+            name[RECENTS] = Ui.tr("Recent Apps");
+            name[STORE] = Ui.tr("App Store");
             name[SETTINGS] = Ui.tr("Settings");
             symbol[NETWORK] = "wifi";
             symbol[SOUND] = "speaker";
             symbol[INPUTS] = "hdmi";
             symbol[SLEEP] = "bedtime";
-            symbol[DISPLAY] = "tv_settings";
-            symbol[ACCESS] = "accessibility";
-            symbol[BLUETOOTH] = "bluetooth";
+            symbol[LIVE] = "tv";
+            symbol[RECENTS] = "recents";
+            symbol[STORE] = "store";
             symbol[SETTINGS] = "settings";
             text = Ui.text(Ui.semibold, 27 * u, Color.WHITE);
             big.setStyle(Paint.Style.STROKE);
@@ -289,7 +296,7 @@ public class ControlCenterActivity extends Activity {
         /** The texts: long names split over two lines; the timer's second line is what's left. Not while drawing. */
         private void refresh() {
             for (int i = 0; i < COUNT; i++) {
-                if (i == POWER || i >= DISPLAY) {
+                if (i == POWER || i >= LIVE) {
                     lines[i] = new String[] {name[i]};
                     continue;
                 }
@@ -448,7 +455,7 @@ public class ControlCenterActivity extends Activity {
                 text.setTextAlign(Paint.Align.CENTER);
                 c.drawText(name[i], cx[i], cy[i] + 74 * u, text);
                 text.setTextAlign(Paint.Align.LEFT);
-            } else if (i >= DISPLAY) {
+            } else if (i >= LIVE) {
                 Symbols.draw(getContext(), c, symbol[i], cx[i], cy[i], 36 * u, ink);
             } else {
                 float left = cx[i] - w / 2;
