@@ -409,7 +409,7 @@ public class ControlCenterActivity extends Activity {
             float r = 60 * u;
             Scene sc = scene;
             if (sc != null) {
-                sc.liquid(c, panel, r, night ? 0xFF111113 : 0xFFFFFFFF, night ? 0.12f : 0.62f, night ? 0.08f : 0.03f,
+                sc.liquid(c, panel, r, night ? 0xFF111113 : 0xFFFFFFFF, night ? 0.12f : 0.3f, night ? 0.08f : 0.03f,
                         (night ? 34 : 30) * k, (night ? 28 : 22) * k, night ? 0.95f : 0.65f, a);
                 return;
             }
@@ -434,7 +434,7 @@ public class ControlCenterActivity extends Activity {
                 c.drawRoundRect(rect.left - g * 3 * u, rect.top - g * 2 * u + 6 * u, rect.right + g * 3 * u,
                         rect.bottom + g * 4 * u + 6 * u, r + g * 4 * u, r + g * 4 * u, shade);
             }
-            fill.setColor(blend(night ? 0x8C0A0A0C : 0x8CFFFFFF, 0xFFF7F7FA, f));
+            fill.setColor(blend(night ? 0x8C0A0A0C : 0x66FFFFFF, 0xFFF7F7FA, f));
             c.drawRoundRect(rect, r, r, fill);
             int ink = blend(night ? 0xFFFFFFFF : 0xFF2A2A2C, 0xFF1D1D1F, f);   // white tile with dark ink when focused, in both themes
             if (off) ink = Color.argb(120, Color.red(ink), Color.green(ink), Color.blue(ink));
