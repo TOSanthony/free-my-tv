@@ -373,6 +373,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private String clockText = "", dateText = "", weatherLine = "";
     /** "Off in 42 min" next to the round buttons while the sleep timer runs (Settings > Sleep Timer); "" otherwise. */
     private String sleepText = "";
+    // The mini dock at the top right: the clock, then the round buttons, in one glass pill (laid out in layoutLight).
+    private final RectF topPill = new RectF();
+    private boolean pillShows;
+    private float smallClockX;
     private float smallClockW, smallClockCap;   // the small clock's width as the top buttons were laid out; 0 while it doesn't show
     // The weather beside the small clock ("☾ 19°  23:55"): measured with it, drawn without measuring. "" without weather.
     private String smallTemp = "", smallSymbol = "";
@@ -1986,7 +1990,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         Paint text = clock ? lClockQuote : lQuote;
         // The corner buttons' names appear in this row: the quotes fade out while one of them has focus.
         float fade = 1;
-        for (int i = 3; i < 3 + lightButtons.size() && !clock; i++) fade = Math.min(fade, 1 - Ui.clamp(topFocus[i].value));
         if (fade <= 0.01f) return;
         int textColor = text.getColor();
         text.setColor(Ui.alpha(textColor, fade));
@@ -5025,13 +5028,22 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             snap(topRects[i]);
             x = topRects[i].right + 4 * k;
         }
-        float b = L_BUTTON * k, right = CONTENT_R * k, cy = L_BUTTON_CY * k;
+        float b = L_BUTTON * k, cy = L_BUTTON_CY * k, pillPad = 14 * k, right = CONTENT_R * k - pillPad;
         smallClockW = smallClockWidth();
-        if (smallClockW > 0) right -= smallClockW + 16 * k;   // the small clock takes the far right
         for (int i = lightButtons.size() - 1; i >= 0; i--) {
             topRects[3 + i].set(right - b, cy - b / 2, right, cy + b / 2);
             right -= b + L_BUTTON_GAP * k;
         }
+        // The mini dock: the clock at its left, then the buttons; its right edge is the content's.
+        float inner = lightButtons.isEmpty() ? CONTENT_R * k - pillPad : right + L_BUTTON_GAP * k;
+        pillShows = smallClockW > 0 || !lightButtons.isEmpty();
+        float pillLeft = inner - pillPad;
+        if (smallClockW > 0) {
+            smallClockX = inner - (lightButtons.isEmpty() ? 0 : 14 * k) - smallClockW;
+            pillLeft = smallClockX - pillPad * 1.6f;
+        }
+        topPill.set(pillLeft, cy - b / 2 - pillPad, CONTENT_R * k, cy + b / 2 + pillPad);
+        snap(topPill);
         float top = L_CARDS_TOP * k, ch = L_CARD_H * k, g = L_CARD_GAP * k, left = MARGIN * k, tall = L_TALL_W * k;
         for (HomeApps.Item it : lightButtons) {
             Symbols.warm(getContext(), it.symbol, 27 * k);
@@ -5257,7 +5269,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The small clock at the top right: only where the big clock isn't (Top of the screen on Clock already reads the time there). */
     private boolean smallClockShowing() {
-        return Prefs.cornerClock() && !clockMode();
+        return !clockMode();   // the mini dock always has the clock at its left
     }
 
     /** Its width now; 0 while it doesn't show. Measured at layout and on the minute, never while drawing. */
@@ -5287,7 +5299,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The small clock, with the weather before it when there is some ("☾ 19°  23:55"). */
     private void drawSmallClock(Canvas c, float cy) {
-        float x = CONTENT_R * k - smallClockW, base = cy + smallClockCap / 2;
+        float x = smallClockX, base = cy + smallClockCap / 2;
         if (!smallTemp.isEmpty()) {
             Symbols.draw(getContext(), c, smallSymbol, x + smallSymbolW / 2, cy, smallSymbolSize(), lSmallClock.getColor());
             x += smallSymbolW + SMALL_WX_GAP * k;
@@ -6126,6 +6138,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void drawLightButtons(Canvas c) {
         applyTone();
         drawStatusIcons(c);
+        if (pillShows) {   // the mini dock's glass: the shelf's, smaller
+            float pr = topPill.height() / 2;
+            tmp.set(topPill);
+            tmp.offset(0, 12 * k);
+            shadow.setColor(tone(0x1F000000, 0x52000000));
+            shadows.draw(c, tmp, pr, SHADOW_BLUR * k, shadow);
+            scene.liquid(c, topPill, pr, tone(glassLight(), SMOKE), tone(0.03f, 0.12f), tone(0.02f, 0.08f), 16 * k, 12 * k,
+                    tone(0.65f, 0.95f), 1);
+        }
         for (int slot = 0; slot < lightButtons.size(); slot++) {
             int i = slot;
             // The lifted button passes over its neighbors while they exchange places.
@@ -6143,14 +6164,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 c.translate(dx, -6 * k * lift);
                 if (lift > 0.001f) c.rotate(wiggle * lift, r.centerX(), r.centerY());
             }
-            float f = Ui.clamp(topFocus[3 + i].value), s = 1 + 0.1f * f + LIFT_GROW * lift, rad = r.width() / 2 * s;
+            float f = Ui.clamp(topFocus[3 + i].value), s = 1 + LIFT_GROW * lift, rad = r.width() / 2 * s;
             cell.set(r.centerX() - rad, r.centerY() - rad, r.centerX() + rad, r.centerY() + rad);
-            tmp.set(cell);
-            tmp.offset(0, (6 + 8 * f) * k);
-            shadow.setColor(Ui.alpha(0xFF000000, tone(0.1f, 0.3f) + tone(0.14f, 0.2f) * f));
-            shadows.draw(c, tmp, rad, SHADOW_BLUR * k, shadow);
-            scene.liquid(c, cell, rad, tone(glassLight(), SMOKE), tone(0.55f, 0.5f), tone(0.02f, 0.01f), 12 * k, 8 * k,
-                    tone(0.6f, 0.45f), 1 - f);
             if (f > 0.01f) {
                 fill.setShader(null);
                 fill.setColor(Ui.alpha(0xFFFFFFFF, f));
@@ -6158,20 +6173,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             }
             Symbols.draw(getContext(), c, it.symbol, cell.centerX(), cell.centerY(), 27 * k * s,
                     blend(tone(L_INK, 0xEBFFFFFF), L_INK, f));
-            if (f > 0.01f) {
-                String label = it.label;
-                float half = lTip.measureText(label) / 2;
-                float x = Math.min(r.centerX(), CONTENT_R * k - half);
-                lTip.setAlpha(Math.round(255 * f));
-                c.drawText(label, x, r.bottom + (40 + 4 * f) * k, lTip);
-            }
             if (transform) c.restore();
         }
         float cy = L_BUTTON_CY * k;
         if (smallClockW > 0) drawSmallClock(c, cy);
         if (sleepText.isEmpty()) return;
         // No buttons: the countdown keeps left of the small clock.
-        float right = (lightButtons.isEmpty() ? CONTENT_R * k - smallClockW : topRects[3].left) - 28 * k;
+        float right = (pillShows ? topPill.left : CONTENT_R * k) - 28 * k;
         float tw = lQuote.measureText(sleepText), size = lQuote.getTextSize();
         c.drawText(sleepText, right - tw, cy + Ui.halfCap(lQuote), lQuote);
         Symbols.draw(getContext(), c, "bedtime", right - tw - size * 0.9f, cy, size, lQuote.getColor());

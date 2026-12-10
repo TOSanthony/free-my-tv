@@ -39,6 +39,8 @@ public class ControlCenterActivity extends Activity {
     private static final float S = 0.85f;
     /** Where the buttons sit in the window (room around them for the glass screen behind), and the glass's margin. */
     private static final float OX = 1380, OY = 180, BW = 480;
+    /** The card's right edge and top in the 1920×1080 space: under the home screen's mini dock (its right edge, its bottom + 16). */
+    private static final float PANEL_RIGHT = 1840, PANEL_TOP = 165;
     // Each button's box in the window: x, y, width, height (a round one is square).
     private static final float[][] BOX = {
         {14, 20, 224, 224}, {252, 26, 212, 96}, {252, 142, 212, 96}, {20, 259, 212, 94}, {252, 259, 212, 94},
@@ -243,13 +245,21 @@ public class ControlCenterActivity extends Activity {
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
             all.set(0, 0, w, h);
+            // The card goes just under the home screen's mini dock, its right edge on the dock's.
+            float pad = 22 * u, r0 = 0, t0 = 1e9f;
+            for (int i = 0; i < COUNT; i++) {
+                r0 = Math.max(r0, (b[i][0] + b[i][2]) * k);
+                t0 = Math.min(t0, b[i][1] * k);
+            }
+            float dx = (PANEL_RIGHT * k - (r0 + pad)) / k, dy = (PANEL_TOP * k - (t0 - pad)) / k;
+            for (int i = 0; i < COUNT; i++) {
+                b[i][0] += dx;
+                b[i][1] += dy;
+            }
+            float l = 1e9f, t = 1e9f, r = 0, bt = 0;
             for (int i = 0; i < COUNT; i++) {
                 cx[i] = (b[i][0] + b[i][2] / 2) * k;
                 cy[i] = (b[i][1] + b[i][3] / 2) * k;
-            }
-            // The tvOS panel: one rounded gray card around all the buttons.
-            float l = 1e9f, t = 1e9f, r = 0, bt = 0, pad = 22 * u;
-            for (int i = 0; i < COUNT; i++) {
                 l = Math.min(l, b[i][0] * k);
                 t = Math.min(t, b[i][1] * k);
                 r = Math.max(r, (b[i][0] + b[i][2]) * k);
@@ -390,7 +400,7 @@ public class ControlCenterActivity extends Activity {
             }
             float s = Math.max(0, show.value);
             c.save();
-            c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, getWidth() * (OX + BW) / 1920f, getHeight() * OY / 1080f);
+            c.scale(0.92f + 0.08f * s, 0.92f + 0.08f * s, panel.right, panel.top);
             drawPanel(c, Math.min(1, s * 1.3f));
             c.saveLayerAlpha(all, Math.round(255 * Math.min(1, s * 1.5f)));
             for (int i = 0; i < COUNT; i++) if (i != focus) drawButton(c, i);
