@@ -4256,16 +4256,18 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** The folder tile: glass, with its first six apps as small cards. */
     private void drawFolderFace(Canvas c, HomeApps.Item folder, RectF cellRect, float r) {
         fill.setShader(null);
-        fill.setColor(0x40FFFFFF);
+        fill.setColor(tone(0xF0E0E0E2, 0xF0505053));
         c.drawRoundRect(cellRect, r, r, fill);
-        float gap = cellRect.width() * 0.04f, mw = (cellRect.width() - 4 * gap) / 3, mh = mw * 9 / 16;
-        float top = cellRect.top + (cellRect.height() - (2 * mh + gap)) / 2;
-        int n = Math.min(6, folder.children.size());
+        // tvOS: the first nine apps as small cards in 3 x 3 (58 x 36 on a 250 x 150 icon, 12 and 8 apart), in the icon's proportions.
+        float cw = cellRect.width(), ch = cellRect.height();
+        float mw = cw * 58 / 250, mh = ch * 36 / 150, gx = cw * 12 / 250, gy = ch * 8 / 150;
+        float left = cellRect.left + (cw - (3 * mw + 2 * gx)) / 2, top = cellRect.top + (ch - (3 * mh + 2 * gy)) / 2;
+        int n = Math.min(9, folder.children.size());
         for (int i = 0; i < n; i++) {
             HomeApps.Item child = folder.children.get(i);
-            float x = cellRect.left + gap + (i % 3) * (mw + gap), y = top + (i / 3) * (mh + gap);
+            float x = left + (i % 3) * (mw + gx), y = top + (i / 3) * (mh + gy);
             folderCell.set(x, y, x + mw, y + mh);
-            if (child.tile != null) roundImage(c, child.tile, child.tileShader, folderCell, mw * 0.14f);
+            if (child.tile != null) coverImage(c, child.tile, child.tileShader, folderCell, mw * 0.12f, 1f);
         }
     }
 
