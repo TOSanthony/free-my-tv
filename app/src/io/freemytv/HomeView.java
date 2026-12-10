@@ -117,11 +117,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private static final float SHIFT = 560, ROW_TITLE = 518, ROW_TOP = 540, ROW_H = 126, CARDS_TOP = 708, CARDS_H = 300;
     // "All Apps" sheet.
     private static final int COLUMNS = 6, VISIBLE_ROWS = 3;
-    // The grid's tiles are the shelf's (tvOS Dock sizes): 251 x 150 with its 42 gap, six across, in the dock's columns.
-    private static final float GRID_W = SHELF_TILE_W, GRID_H = SHELF_TILE_H, GRID_GAP = TILE_GAP, GRID_ROW = 240, GRID_TOP = 350,
+    // The All Apps grid as on tvOS (1080p): 250 x 150 icons, 48 apart, rows every 260 from y = 350, in the columns of the
+    // docked shelf (which then has 40 of padding, 48 between icons, 1820 x 230 at y = 50).
+    private static final float GRID_W = 250, GRID_H = SHELF_TILE_H, GRID_GAP = 48, GRID_ROW = 260, GRID_TOP = 350,
             GRID_RADIUS = SHELF_RADIUS;
     /** All Apps docked like tvOS: the shelf rises this much (in the 1920 space) to the top of the screen, the grid under it. */
-    private static final float SHEET_DOCK = 754;
+    private static final float SHEET_DOCK = 762;
     private static final int SMOKE = 0xFF111113, INK = 0xFF1C1C1E, WHITE = 0xFFF5F5F7;
     private static final int UP_COLOR = 0xFF30D158, DOWN_COLOR = 0xFFFF453A;
     private static final long TOAST_MS = 6000, FADE_MS = 800;
@@ -361,7 +362,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private final Spring sheet = new Spring(0.38f, 0.9f, 0);
     private final Spring scroll = new Spring(0.34f, 1f, 0);
     private final RectF focusedCell = new RectF();
-    private boolean sheetOpen, shelfEdited;
+    private boolean sheetOpen, shelfEdited, dockIsGrid;
     private int gridIndex;
     private long toggledAt;
 
@@ -943,6 +944,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         shelfIndex = 0;
         cardIndex = 0;
         sheetOpen = false;
+        syncDock();
         drawerOpen = false;
         if (animated) {
             sheet.target = 0;
@@ -1837,16 +1839,27 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         platter.invalidate();
     }
 
+    /** The docked shelf has another geometry while All Apps is open: lay it out again when that changes. */
+    private void syncDock() {
+        if (dockIsGrid == sheetOpen || tileRects == null) return;
+        layoutShelf();
+        tilesDirty = true;
+        platter.invalidate();
+    }
+
     private void layoutShelf() {
         int n = Math.min(shelf.size(), shelfVisible);
-        float pad = SHELF_PAD * k, padX = SHELF_PAD_X * k, gap = TILE_GAP * k;
-        float full = DOCK_W * k - 2 * padX;
+        // With All Apps open the docked shelf takes tvOS's grid geometry (columns in line with the grid's).
+        boolean grid = sheetOpen;
+        dockIsGrid = grid;
+        float pad = (grid ? 40 : SHELF_PAD) * k, padX = (grid ? 40 : SHELF_PAD_X) * k, gap = (grid ? 48 : TILE_GAP) * k;
+        float full = (grid ? 1820 : DOCK_W) * k - 2 * padX;
         // tvOS's icon shape (251:150), never wider than the bar allows; the art is cropped, not stretched. The glass
         // keeps its bottom edge.
-        float tw = Math.min(SHELF_TILE_W * k, (full - Math.max(0, n - 1) * gap) / Math.max(1, n));
+        float tw = Math.min((grid ? 250 : SHELF_TILE_W) * k, (full - Math.max(0, n - 1) * gap) / Math.max(1, n));
         float th = tw * SHELF_TILE_H / SHELF_TILE_W;
         float width = n * tw + Math.max(0, n - 1) * gap, left = (w - width) / 2f;
-        float top = DOCK_BOTTOM * k - th - 2 * pad;
+        float top = (grid ? DOCK_BOTTOM + 2 : DOCK_BOTTOM) * k - th - 2 * pad;
         platterRect.set(left - padX, top, left + width + padX, top + th + 2 * pad);
         snap(platterRect);
         shelfFirst = Math.max(0, Math.min(shelfFirst, shelf.size() - n));
@@ -2816,6 +2829,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             showOthers(rootOthers);
         }
         sheetOpen = true;
+        syncDock();
         gridIndex = 0;
         scroll.snap(0);
         retargetGrid(true);
@@ -2870,6 +2884,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (sheetOpen) return;
         sheetByMove = true;
         sheetOpen = true;
+        syncDock();
         gridIndex = 0;
         scroll.snap(0);
         retargetGrid(true);
@@ -3121,6 +3136,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             showOthers(rootOthers);
         }
         sheetOpen = false;
+        syncDock();
         sheet.target = 0;
         retarget(false);
         if (shelfEdited) {     // the grid was kept as it was while open: apps that went to the shelf leave it now
@@ -3183,7 +3199,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             // As on tvOS, the name is only under the tile that has the focus (ink as the shelf's: the background is the home screen's).
             if (f > 0.02f) {
                 gridLabel.setColor(Ui.alpha(0xFFFFFFFF, Ui.clamp(f)));   // white in both themes
-                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (48 + 6 * f) * k, gridLabel);
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (38 + 6 * f) * k, gridLabel);
             }
         }
         c.restore();
