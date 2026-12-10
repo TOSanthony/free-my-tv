@@ -3213,7 +3213,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             if (f > 0.02f) {
                 // White in both themes on the home screen's background; inside a folder's glass, dark ink by day.
                 gridLabel.setColor(Ui.alpha(inFolder ? tone(0xFF1D1D1F, 0xFFFFFFFF) : 0xFFFFFFFF, Ui.clamp(f)));
-                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + ((inFolder ? 34 : 38) + 6 * f) * k, gridLabel);
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + ((inFolder ? 66 : 38) + 6 * f) * k, gridLabel);
             }
         }
         c.restore();
@@ -3297,12 +3297,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float fc = Ui.clamp(f);
         // Corners 28.68 at rest, 33.19 focused (less than the tile grows); a lifted tile (grow > SHELF_GROW) a bit more.
         float r = radius * (1 + (SHELF_RADIUS_FOCUS / SHELF_RADIUS - 1) * fc) * (1 + Math.max(0, grow - SHELF_GROW) * f);
-        if (f > 0.01f) {
-            tmp.set(cell);
-            tmp.offset(0, 16 * k * f);
-            shadow.setColor(Ui.alpha(0xFF000000, 0.55f * fc));
-            shadows.draw(c, tmp, r, SHADOW_BLUR * k, shadow);
-        }
+        // The dock's own shadow, under every icon (short at rest, deeper and lower when focused).
+        tmp.set(cell);
+        tmp.offset(0, (4 + 14 * f) * k);
+        shadowDeep.setColor(Ui.alpha(0xFF000000, tone(0.14f, 0.3f) + tone(0.18f, 0.3f) * fc));
+        shadows.draw(c, tmp, r, DEEP_BLUR * k, shadowDeep);
         if (it.kind == HomeApps.FOLDER) drawFolderFace(c, it, cell, r);
         else if (it.tile != null) coverImage(c, it.tile, it.tileShader, cell, r, 1f);
         if (f > 0.01f) {
