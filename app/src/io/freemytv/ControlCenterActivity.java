@@ -27,8 +27,8 @@ import java.util.List;
 /**
  * The Control Center (the home screen's top button): a tvOS-style gray card at the top right, over the home
  * screen, with no panel behind them. A big Turn off tile, pills for Network, Sound, Inputs and the Sleep Timer, and a
- * row of round buttons for Display, Accessibility, Bluetooth and Free My TV's own Settings. The focused one grows and turns bright.
- * Turn off and the Sleep Timer go through the TV's own ADB (Free My TV mode); the others open the TV's own screens.
+ * row of round buttons for Display, Accessibility, Bluetooth and tvOS's own Settings. The focused one grows and turns bright.
+ * Turn off and the Sleep Timer go through the TV's own ADB (tvOS mode); the others open the TV's own screens.
  * Back closes it.
  */
 public class ControlCenterActivity extends Activity {
@@ -177,14 +177,14 @@ public class ControlCenterActivity extends Activity {
                         new Intent(Settings.ACTION_DISPLAY_SETTINGS));
             case HomeApps.TOP_ACCESS:
                 return open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            default:   // Free My TV's own settings (on Fire TV they are reached only this way)
+            default:   // tvOS's own settings (on Fire TV they are reached only this way)
                 return open(new Intent().setComponent(new ComponentName(this, SettingsActivity.class))
                         .putExtra(SettingsActivity.EXTRA_SETTINGS, true));
         }
     }
 
     private boolean needsMode() {
-        Toast.makeText(this, Ui.tr("Needs Free My TV mode: turn it on in Home Screen."), Toast.LENGTH_LONG).show();
+        Toast.makeText(this, Ui.tr("Needs tvOS mode: turn it on in Home Screen."), Toast.LENGTH_LONG).show();
         return false;
     }
 

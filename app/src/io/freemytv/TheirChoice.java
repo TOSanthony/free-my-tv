@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * In Free My TV mode, a home screen or screensaver that isn't ours may be the person's own choice: the boot check
+ * In tvOS mode, a home screen or screensaver that isn't ours may be the person's own choice: the boot check
  * leaves it when its app is one of {@code theirs}, the apps they installed that are on now, minus the ones this mode
  * turns off (the TV's own home screen and screensaver as recorded at the switch, wherever the TV keeps them). A system
  * app's is never a choice: a TV update brings those back by itself, and that is what the check puts right (#526).

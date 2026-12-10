@@ -772,7 +772,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);   // TalkBack reads the items (Spoken)
             addView(v);
         }
-        setContentDescription("Free My TV");
+        setContentDescription("tvOS");
         recentLayer.setVisibility(INVISIBLE);
         drawerLayer.setVisibility(INVISIBLE);
         menuLayer.setVisibility(INVISIBLE);
@@ -2953,7 +2953,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (crossBusy || !gridMoving || gridIndex >= others.size() || !canToggleShelf(gridIndex)) return;
         final Context c = getContext().getApplicationContext();
         if (shelf.size() >= HomeApps.maxShelf(c)) {
-            showToast(Ui.tr("The shelf is full. Make room in Free My TV › Shelf."));
+            showToast(Ui.tr("The shelf is full. Make room in tvOS › Shelf."));
             return;
         }
         HomeApps.Item it = others.get(gridIndex);

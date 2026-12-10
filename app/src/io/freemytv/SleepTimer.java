@@ -52,7 +52,7 @@ final class SleepTimer {
      */
     static void next(Context c) {
         if (!Capabilities.adb(c)) {   // as Settings' row: the timer turns the TV off through its ADB
-            AppLog.w("Sleep timer button: needs Free My TV mode");
+            AppLog.w("Sleep timer button: needs tvOS mode");
             return;
         }
         listen(c);   // :home may have started for this press alone (no HomeActivity): the TV turned off ends it here too
@@ -104,7 +104,7 @@ final class SleepTimer {
      * there (a Force stop takes it away), in :home.
      */
     static void check(Context c) {
-        if (minutesLeft(c) == 0 || !Capabilities.adb(c)) return;   // the timer needs Free My TV mode: its key is known
+        if (minutesLeft(c) == 0 || !Capabilities.adb(c)) return;   // the timer needs tvOS mode: its key is known
         long from = Prefs.sleepFrom();   // 0: set by a build that didn't keep it
         Context app = c.getApplicationContext();
         new Thread(() -> {

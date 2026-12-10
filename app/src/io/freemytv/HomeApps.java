@@ -471,7 +471,7 @@ final class HomeApps {
     static final int CONTROL_SLOTS = 4;
     static final int MAX_TOP = TOP_ALL.size();
 
-    /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Control Center: its Settings button opens Free My TV's settings). */
+    /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Control Center: its Settings button opens tvOS's settings). */
     static List<String> topButtonKeys() {
         List<String> saved = Prefs.topButtons();
         if (saved == null) return TOP_DEFAULT;
@@ -497,7 +497,7 @@ final class HomeApps {
             if (TOP_BLUETOOTH.equals(key) && bluetoothScreen(c) == null) continue;
             if (out.size() < CONTROL_SLOTS - 1) out.add(key);
         }
-        out.add(TOP_SETTINGS);   // always the last one, and never removable: it is the way to Free My TV's own settings
+        out.add(TOP_SETTINGS);   // always the last one, and never removable: it is the way to tvOS's own settings
         return out;
     }
 
@@ -646,7 +646,7 @@ final class HomeApps {
         return shortcut(kind, key, label, symbol);
     }
 
-    /** Free My TV settings, in the corner of the home screen. */
+    /** tvOS settings, in the corner of the home screen. */
     /** The TV's own settings (android.settings.SETTINGS; where nothing answers it, Android TV's settings app). */
     static Item tvSettings() {
         return shortcut(ANDROID_SETTINGS, "tv-settings", Ui.tr("TV Settings"), "tv_settings");
@@ -1259,7 +1259,7 @@ final class HomeApps {
                 HomeMode.holdHome(a, 6_000);   // Fire TV: its settings are the launcher's own window
                 intent = new Intent(Settings.ACTION_SETTINGS);
                 // Where nothing answers it, Android TV's own settings by name: on the HY300 Pro+ the stock home
-                // (com.htc.magcubicos) is the one that does, and Free My TV mode turns it off (#379).
+                // (com.htc.magcubicos) is the one that does, and tvOS mode turns it off (#379).
                 plain = new Intent().setComponent(new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings"));
                 break;
             case WEATHER:

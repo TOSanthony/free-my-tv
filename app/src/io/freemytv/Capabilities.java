@@ -38,7 +38,7 @@ final class Capabilities {
                         : android.os.Build.VERSION.SDK_INT < BluetoothAudio.MIN_SDK ? Ui.tr("Needs Android 14 or newer.")
                         : missing(c, NEED_ADB);
             case NEED_REMOTE_BUTTONS:
-                return remoteButtons() ? null : Ui.tr("This TV's remote has no app buttons that Free My TV knows.");
+                return remoteButtons() ? null : Ui.tr("This TV's remote has no app buttons that tvOS knows.");
             case NEED_OVERLAY:
                 return overlay(c) ? null : Ui.tr("This TV doesn't let apps show over other apps: the time left shows on the home screen.");
             case NEED_LISTENER:
@@ -64,7 +64,7 @@ final class Capabilities {
                 return HomeApps.bluetoothScreen(c) != null ? null : Ui.tr("This TV has no Bluetooth settings to open.");
             case NEED_SCREENSAVER:
                 return screensaver(c) ? null : Ui.tr("This TV stays awake, so no screensaver starts.");
-            case NEED_SWITCH:   // where the switch must not run; a TV already in Free My TV mode can still go back
+            case NEED_SWITCH:   // where the switch must not run; a TV already in tvOS mode can still go back
                 return HomeMode.phone(c) ? HomeMode.phoneText() : HomeMode.BRICKS && !adb(c) ? HomeMode.bricksText() : null;
             default:
                 return null;
@@ -75,7 +75,7 @@ final class Capabilities {
     private static boolean adbNow, adbNever;
 
     /**
-     * Keys and settings through the TV's own ADB: the switch has it allowed, so in Free My TV mode. Not on a Fire TV
+     * Keys and settings through the TV's own ADB: the switch has it allowed, so in tvOS mode. Not on a Fire TV
      * whose ADB never answered the app (most don't: the connection from the TV itself opens and stays silent): there the
      * switch is the accessibility service alone. Read again only when the state file changes, as the settings ask on
      * every frame.
@@ -94,7 +94,7 @@ final class Capabilities {
 
     /** Why an option that goes through the TV's ADB is unavailable (after {@link #adb} said so). */
     private static String needsAdb() {
-        return adbNever ? Ui.tr("Not available on Fire TV.") : Ui.tr("Needs Free My TV mode: turn it on in Home Screen.");
+        return adbNever ? Ui.tr("Not available on Fire TV.") : Ui.tr("Needs tvOS mode: turn it on in Home Screen.");
     }
 
     /** The remote's app buttons, on the brands whose key codes RemoteKeys knows. */

@@ -638,10 +638,10 @@ final class Plex {
         conn.setConnectTimeout(timeout);
         conn.setReadTimeout(timeout);
         conn.setRequestProperty("Accept", "application/json");
-        conn.setRequestProperty("X-Plex-Product", "Free My TV");
+        conn.setRequestProperty("X-Plex-Product", "tvOS");
         conn.setRequestProperty("X-Plex-Version", "1.0");
         conn.setRequestProperty("X-Plex-Platform", "Android");
-        conn.setRequestProperty("X-Plex-Device-Name", "Free My TV");
+        conn.setRequestProperty("X-Plex-Device-Name", "tvOS");
         conn.setRequestProperty("X-Plex-Client-Identifier", clientId(c));
         if (token != null) conn.setRequestProperty("X-Plex-Token", token);
         try {

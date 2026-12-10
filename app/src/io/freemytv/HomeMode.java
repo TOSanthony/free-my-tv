@@ -32,7 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Original ⇄ Free My TV. "free": our home screen and screensaver, and the apps in the lists below turned off
+ * Original ⇄ tvOS. "free": our home screen and screensaver, and the apps in the lists below turned off
  * (pm disable-user: still installed, back with one button). "original": everything as it came from the factory.
  *
  * It all goes through the TV's own ADB (Adb, 127.0.0.1:5555 or the port of service.adb.tcp.port), which you allow
@@ -54,7 +54,7 @@ final class HomeMode {
 
     /**
      * Fire TV (Fire OS): Amazon's launcher keeps the Home button (`priority=950` on `CATEGORY_HOME`), so the switch has
-     * nothing to change there. Free My TV mode is the accessibility service (RemoteKeyService) bringing our home
+     * nothing to change there. tvOS mode is the accessibility service (RemoteKeyService) bringing our home
      * screen back over Amazon's launcher on every Home press; Original leaves Amazon's launcher alone.
      */
     static final boolean AMAZON = "Amazon".equalsIgnoreCase(Build.MANUFACTURER) || "Amazon".equalsIgnoreCase(Build.BRAND);
@@ -66,7 +66,7 @@ final class HomeMode {
     static final boolean XGIMI = "XGIMI".equalsIgnoreCase(Build.MANUFACTURER) || "XGIMI".equalsIgnoreCase(Build.BRAND);
 
     /**
-     * Where switching the home screen kept a TV from starting again, so the switch refuses Free My TV mode and a TV
+     * Where switching the home screen kept a TV from starting again, so the switch refuses tvOS mode and a TV
      * already in it goes back to Original. Kalley 43G200 turns Google TV's setup app back on at every start: without its
      * home screen the next start looped at the logo, and that TV only came back with a USB reflash (CleanYourTV,
      * examples/kalley-43g200). A Huawei TV (HarmonyOS) stopped at its logo at the first restart after the switch, and
@@ -79,7 +79,7 @@ final class HomeMode {
      * this property (an HQ Screen HQS32NKHM, Hi3751V352E, Android 14; CleanYourTV's notes show it on Sankey, Vision and
      * X-Vision sets too). With the stock launcher off no Home answers that intent before the first unlock, and the TV
      * stops at its logo with ADB closed (#574). There the switch refuses unless a direct-boot-aware Home of ours
-     * answers it (BootHome.ready), which no build has yet (#578), and the boot check takes a TV already in Free My TV
+     * answers it (BootHome.ready), which no build has yet (#578), and the boot check takes a TV already in tvOS
      * mode back to Original.
      */
     static final String BOOT_HOME_FLAG = "ro.CVT_EN_COMMON_HOME_INTENT";
@@ -120,7 +120,7 @@ final class HomeMode {
 
     /** What the settings and the refused switch say on a phone. */
     static String phoneText() {
-        return Ui.tr("Free My TV is a TV app: install this APK on your Android TV or Google TV (freemytv.io), not on a phone.");
+        return Ui.tr("tvOS is a TV app: install this APK on your Android TV or Google TV (freemytv.io), not on a phone.");
     }
 
     /** Fire TV: whether our home screen answers the Home button (RemoteKeyService). */
@@ -161,7 +161,7 @@ final class HomeMode {
     static final String HTC_HOME = "com.htc.htclauncherhighenglishd08";
 
     /**
-     * Turned off in Free My TV mode, when the TV has them. Google extras first, then TV-maker extras (TCL here; add
+     * Turned off in tvOS mode, when the TV has them. Google extras first, then TV-maker extras (TCL here; add
      * your brand's, see the README). The TV's own home screen and screensaver are added at switch time.
      */
     static final String[] DEBLOAT = {
@@ -370,14 +370,14 @@ final class HomeMode {
 
     /** Asks the main process to switch (the settings screen calls this); the stamp tells when it started (ModeJob.started). */
     static long request(Context c, String mode) {
-        // Back to Free My TV before Original's revoke ran: it would stop the app mid-switch, and isn't wanted any more.
+        // Back to tvOS before Original's revoke ran: it would stop the app mid-switch, and isn't wanted any more.
         if (FREE.equals(mode)) ModeJob.cancel(c, ModeJob.REVOKE_WATCH);
         return ModeJob.schedule(c, ModeJob.APPLY, mode, 0);
     }
 
     /**
      * Whether the Home button opens a launcher the person installed (not ours, not a system app), as the system answers
-     * this app, without ADB. The boot check leaves Home there ({@link TheirChoice}), so in Free My TV mode OK on Free My
+     * this app, without ADB. The boot check leaves Home there ({@link TheirChoice}), so in tvOS mode OK on Free My
      * TV in Home Screen runs the switch again, which takes it back. A system app's doesn't count: JmLauncher and a home
      * screen kept on beside Google TV's setup app answer HOME too, and a switch changes nothing there.
      */
@@ -397,7 +397,7 @@ final class HomeMode {
         ModeJob.schedule(c, ModeJob.REVERT, null, 0);
     }
 
-    /** After the TV boots (and after a TV update): wait for the system to settle and check Free My TV mode. */
+    /** After the TV boots (and after a TV update): wait for the system to settle and check tvOS mode. */
     static void bootCheck(Context c) {
         if (AMAZON) return;
         ensureRemoteService(c, 30_000);
@@ -492,7 +492,7 @@ final class HomeMode {
 
     /**
      * An HDMI input was just opened from here (HomeApps.open, on the UI thread: only cheap checks before the threads).
-     * All of it goes through the TV's ADB, so only in Free My TV mode, where the TV has our key: anywhere else the TV
+     * All of it goes through the TV's ADB, so only in tvOS mode, where the TV has our key: anywhere else the TV
      * would ask "Allow USB debugging?" over the input. Nothing runs on a TV without Droidlogic's picker in a build
      * without cec_wake and cec_unmute, as the release is.
      */
@@ -699,7 +699,7 @@ final class HomeMode {
         }
     }
 
-    /** After an update of this app: complete Free My TV mode if anything is missing. */
+    /** After an update of this app: complete tvOS mode if anything is missing. */
     static void verify(Context c) {
         ModeJob.schedule(c, ModeJob.VERIFY, null, 0);
     }
@@ -731,14 +731,14 @@ final class HomeMode {
         if (state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
                 || state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return;
         homeBacks++;
-        AppLog.w("Google TV's home screen was turned back on: checking Free My TV mode");
+        AppLog.w("Google TV's home screen was turned back on: checking tvOS mode");
         ModeJob.schedule(c, ModeJob.HOME_BACK, null, Math.max(5_000, 180_000 - now));
     }
 
     /**
      * The remote's app buttons (RemoteKeys) need an accessibility service that only filters those keys. It is on only
      * on TCL, Vestel, KTC, Sony, Xiaomi and Hisense TVs, the JVC G24, Formovie projectors, Chromecast with Google TV
-     * (Sabrina, YouTube only) and the Google TV Streamer in Free My TV mode; Original turns it off. Android turns it
+     * (Sabrina, YouTube only) and the Google TV Streamer in tvOS mode; Original turns it off. Android turns it
      * off when this app is updated, so the boot check and an update turn it back on. Changing Remote Buttons asks
      * again. It goes off with every button on Nothing (or the brand's default), and on TCL's Android 11
      * (RemoteKeys.serviceWanted).
@@ -793,7 +793,7 @@ final class HomeMode {
 
     /**
      * Home Settings' Now Playing widget reads what apps play through our notification listener, which could read every
-     * notification (ours never does): it's allowed only while the widget is on, in Free My TV mode, and taken back when
+     * notification (ours never does): it's allowed only while the widget is on, in tvOS mode, and taken back when
      * the widget goes off, by Original and by the watchdog's revert. Asked when the widget changes and by a screen that
      * finds it on but not allowed; this process sets it to what the widget says at that moment, so the order the
      * requests run in doesn't matter.
@@ -847,7 +847,7 @@ final class HomeMode {
     private static void applyFree(Context c) {
         JSONObject s = state(c);
         if (AMAZON) {
-            busy(c, Ui.tr("Turning Free My TV on…"));
+            busy(c, Ui.tr("Turning tvOS on…"));
             s = state(c);
             try {
                 s.put("mode", FREE).put("since", System.currentTimeMillis()).put("homeReverted", false).put("error", "");
@@ -870,8 +870,8 @@ final class HomeMode {
             }
             done(c, null);
             notice(c, service
-                    ? Ui.tr("Free My TV is on: the Home button brings it back.")
-                    : Ui.tr("Free My TV is on. Turn on Free My TV in Settings > Accessibility, so the Home button brings it back."));
+                    ? Ui.tr("tvOS is on: the Home button brings it back.")
+                    : Ui.tr("tvOS is on. Turn on tvOS in Settings > Accessibility, so the Home button brings it back."));
             return;
         }
         if (BRICKS) {
@@ -958,7 +958,7 @@ final class HomeMode {
             Set<String> disabled = new HashSet<>(stringList(state(c), "disabled"));
             Set<String> present = packages(adb, "");
             Set<String> keptOff = new HashSet<>(stringList(state(c), "keptOff"));
-            // Off now and not on our list: the person turned it off, unless an earlier install of Free My TV did (its
+            // Off now and not on our list: the person turned it off, unless an earlier install of tvOS did (its
             // list lives in the TV's settings too, since an uninstall erases our state file).
             Set<String> ours = recorded(adb);
             Set<String> offNow = packages(adb, "-d");
@@ -1018,26 +1018,26 @@ final class HomeMode {
             wakeWatch(adb, true);
             regrantWatch(c, adb);
             notice(c, Capabilities.screensaver(c)
-                    ? Ui.trf("Free My TV is on: new home screen and screensaver, {n} apps turned off.", "n", disabled.size())
-                    : Ui.trf("Free My TV is on: new home screen, {n} apps turned off.", "n", disabled.size()));
-            busy(c, Ui.tr("Measuring Free My TV…"));
+                    ? Ui.trf("tvOS is on: new home screen and screensaver, {n} apps turned off.", "n", disabled.size())
+                    : Ui.trf("tvOS is on: new home screen, {n} apps turned off.", "n", disabled.size()));
+            busy(c, Ui.tr("Measuring tvOS…"));
             measure(c, adb, FREE, false);
             done(c, null);
             homeAfter(adb);
             ModeJob.schedule(c, ModeJob.MEMORY, FREE, 120_000);
         } catch (Exception e) {
-            done(c, Ui.trf("Couldn't turn on Free My TV: {error}", "error", e.getMessage()));
+            done(c, Ui.trf("Couldn't turn on tvOS: {error}", "error", e.getMessage()));
         }
     }
 
     static String bricksText() {
-        return Ui.tr("On this TV model, switching the home screen kept a TV from starting. Free My TV stays an app here: open it from your apps.");
+        return Ui.tr("On this TV model, switching the home screen kept a TV from starting. tvOS stays an app here: open it from your apps.");
     }
 
     private static void applyOriginal(Context c) {
         JSONObject s = state(c);
         if (AMAZON) {
-            busy(c, Ui.tr("Turning Free My TV off…"));
+            busy(c, Ui.tr("Turning tvOS off…"));
             s = state(c);
             try {
                 s.put("mode", ORIGINAL).put("since", System.currentTimeMillis()).put("homeReverted", false).put("error", "");
@@ -1206,7 +1206,7 @@ final class HomeMode {
                     s.put("homeReverted", true);
                 } catch (JSONException ignored) {}
                 save(app, s);
-                notice(app, Ui.tr("Free My TV's home screen crashed 3 times in a row; the Home button goes back to Amazon's home screen."));
+                notice(app, Ui.tr("tvOS's home screen crashed 3 times in a row; the Home button goes back to Amazon's home screen."));
                 SleepTimer.stop(app);
                 if (!s.optBoolean("adbAuthorized")) return;   // no ADB there: nothing else was ever allowed
                 try (Adb adb = Adb.connect(app, 10_000, null)) {
@@ -1261,7 +1261,7 @@ final class HomeMode {
                 }
                 s.put("homeReverted", true).put("disabled", kept);
                 save(app, s);
-                notice(app, Ui.tr("Free My TV's home screen crashed 3 times in a row; I switched back to the original one."));
+                notice(app, Ui.tr("tvOS's home screen crashed 3 times in a row; I switched back to the original one."));
                 adb.shell("am start -a android.intent.action.MAIN -c android.intent.category.HOME");
             } catch (Exception e) {
                 AppLog.w("could not give the home screen back: " + e.getMessage());
@@ -1270,7 +1270,7 @@ final class HomeMode {
     }
 
     /**
-     * In Free My TV mode, checks that everything is still as we left it (the listed apps off, our home screen and
+     * In tvOS mode, checks that everything is still as we left it (the listed apps off, our home screen and
      * screensaver) and completes whatever is missing, with a notice. Runs after the TV boots (TV updates can turn
      * things back on) and after an update of this app.
      */
@@ -1287,7 +1287,7 @@ final class HomeMode {
             if (!FREE.equals(s.optString("mode")) || AMAZON) return;
             if (BRICKS) {
                 // Switched by a version that still allowed it here: the TV's own home screen back before the next restart.
-                AppLog.w("Free My TV mode where the switch kept a TV from starting: back to Original");
+                AppLog.w("tvOS mode where the switch kept a TV from starting: back to Original");
                 applyOriginal(app);
                 notice(app, bricksText());
                 return;
@@ -1347,7 +1347,7 @@ final class HomeMode {
                     order.remove(dreamPkg);
                     if (disabledNow.remove(dreamPkg)) adb.shell("pm enable " + dreamPkg);
                 }
-                // Off before Free My TV: turned off again if a TV update brings one back, but never handed to
+                // Off before tvOS: turned off again if a TV update brings one back, but never handed to
                 // Original to turn on.
                 List<String> keptOff = stringList(s, "keptOff");
                 // Switched before Google TV's home was a target beside another launcher: off now and not by us, the
@@ -1447,11 +1447,11 @@ final class HomeMode {
                 if (theirs) latest.put("keptOff", new JSONArray(keptOff));
                 save(app, latest);
             } catch (Exception e) {
-                notice(app, Ui.trf("Couldn't check Free My TV: {error}", "error", e.getMessage()));
+                notice(app, Ui.trf("Couldn't check tvOS: {error}", "error", e.getMessage()));
                 return;
             }
             if (stalls) {   // as where BRICKS says so, above
-                AppLog.w("Free My TV mode where the TV's start needs its own home screen: back to Original");
+                AppLog.w("tvOS mode where the TV's start needs its own home screen: back to Original");
                 applyOriginal(app);
                 notice(app, bricksText());
                 return;
@@ -1460,7 +1460,7 @@ final class HomeMode {
                 notice(app, updated ? Ui.trf("The TV update turned back on {list}.", "list", String.join(", ", fixed))
                         : Ui.trf("Turned off what was missing: {list}.", "list", String.join(", ", fixed)));
             } else if (updated) {
-                notice(app, Ui.tr("The TV was updated; Free My TV is still on."));
+                notice(app, Ui.tr("The TV was updated; tvOS is still on."));
             }
         }
     }
@@ -1581,7 +1581,7 @@ final class HomeMode {
     /**
      * Continue Watching reads Android TV's Watch Next list, which needs READ_TV_LISTINGS. It is granted only when you
      * pick Continue Watching (Home Settings asks this from :home), through the TV's own ADB so the TV doesn't ask;
-     * if that fails, Home Settings falls back to Android's own permission dialog. The switch to Free My TV mode grants
+     * if that fails, Home Settings falls back to Android's own permission dialog. The switch to tvOS mode grants
      * it again while Continue Watching is still picked (regrantWatch), since Original took it back.
      */
     static void requestWatchGrant(Context c) {
@@ -1603,7 +1603,7 @@ final class HomeMode {
     }
 
     /**
-     * At the switch to Free My TV mode: Original took the permission back, and with Continue Watching still picked the
+     * At the switch to tvOS mode: Original took the permission back, and with Continue Watching still picked the
      * home screen would only say it's missing. Not picked, nothing is granted. It never fails the switch.
      */
     private static void regrantWatch(Context c, Adb adb) {
@@ -1619,7 +1619,7 @@ final class HomeMode {
     /**
      * Original takes the permission back. Android stops the app's processes when a permission is revoked, so this runs
      * as its own job once the switch is over (if the job is run again after that, it finds nothing left to revoke). It
-     * holds the switch lock, so a switch never runs under it, and does nothing if Free My TV is back by then.
+     * holds the switch lock, so a switch never runs under it, and does nothing if tvOS is back by then.
      */
     static void revokeWatchNow(Context app) {
         synchronized (RUN) {
@@ -1685,7 +1685,7 @@ final class HomeMode {
 
     private static void restoreScreensaver(Adb adb, JSONObject s) throws IOException {
         // screensaver=false: the TV kept its own, so only ours (set before that) gives way, not one picked meanwhile.
-        // Fire TV: Free My TV mode never sets ours there (nor records Amazon's), so Original only undoes an old version's.
+        // Fire TV: tvOS mode never sets ours there (nor records Amazon's), so Original only undoes an old version's.
         if ((!Config.SCREENSAVER || AMAZON) && !adb.shell("settings get secure screensaver_components").contains(PKG + "/")) return;
         String saver = safeComponents(s.optString("originalScreensaver", ""));
         if (saver.isEmpty()) adb.shell("settings delete secure screensaver_components");
@@ -1738,7 +1738,7 @@ final class HomeMode {
 
     /** A failed measurement only logs: the switch itself went through (or is about to), and a TV may cut it short
      *  (a TCL's TGuard kills the job once the original launcher is in front, and the error read as a failed switch, #277).
-     *  The memory after the timing (the home screen just in front, as Free My TV's is when it's measured), but on its
+     *  The memory after the timing (the home screen just in front, as tvOS's is when it's measured), but on its
      *  own: a timing that fails no longer leaves both memory rows empty. */
     private static void measure(Context c, Adb adb, String mode, boolean memory) {
         try {
@@ -1951,7 +1951,7 @@ final class HomeMode {
     }
 
     /**
-     * What Free My TV turned off, kept in the TV's own settings too: an uninstall or Clear data erases our state file,
+     * What tvOS turned off, kept in the TV's own settings too: an uninstall or Clear data erases our state file,
      * and a new install must still tell its own work from what the person had turned off (#142).
      */
     private static final String RECORD = "free_my_tv_disabled";

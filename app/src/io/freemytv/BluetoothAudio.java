@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * connects or disconnects. Off by default (Home Settings › Bluetooth audio); no discovery and no pairing, that stays in TV
  * Settings. Android only lets the shell connect a paired device (a hidden call that needs BLUETOOTH_PRIVILEGED), so
  * everything goes through the TV's own ADB, like Recent Apps: BtTool runs from this app's own APK with `app_process`.
- * Free My TV mode only (Capabilities.adb), Android 14 and newer (MIN_SDK). Nothing runs while the drawer is closed, and
+ * tvOS mode only (Capabilities.adb), Android 14 and newer (MIN_SDK). Nothing runs while the drawer is closed, and
  * nothing leaves the TV.
  * A2DP only (speakers, headphones, soundbars): earbuds that connect over LE Audio alone show as not connected.
  */
@@ -67,7 +67,7 @@ final class BluetoothAudio {
         void done(boolean worked);
     }
 
-    /** On in Home Settings, on a TV where it can work: Android 14 or newer, in Free My TV mode. */
+    /** On in Home Settings, on a TV where it can work: Android 14 or newer, in tvOS mode. */
     static boolean available(Context c) {
         return Build.VERSION.SDK_INT >= MIN_SDK && Prefs.bluetoothAudio() && Capabilities.adb(c);
     }

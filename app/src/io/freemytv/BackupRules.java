@@ -95,7 +95,7 @@ final class BackupRules {
         return s != null && PACKAGE.matcher(s).matches();
     }
 
-    /** What a Remote Buttons key may open: nothing (""), a package, or one of Free My TV's own screens ("pkg#panel"). */
+    /** What a Remote Buttons key may open: nothing (""), a package, or one of tvOS's own screens ("pkg#panel"). */
     static boolean keyApp(String s) {
         return s != null && KEY_APP.matcher(s).matches();
     }

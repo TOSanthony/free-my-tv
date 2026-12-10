@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Sees the remote's keys before any app does, so the app buttons work from inside Netflix, Disney and the rest. The
  * system waits for it on every key (up to half a second), so it runs in a process of its own and does next to nothing.
- * On Fire TV it also keeps Free My TV on screen: Amazon's launcher starts itself on every Home press (an explicit
+ * On Fire TV it also keeps tvOS on screen: Amazon's launcher starts itself on every Home press (an explicit
  * intent, so the default home screen is never asked), and the app comes back over it.
  */
 public class RemoteKeyService extends AccessibilityService {
@@ -69,7 +69,7 @@ public class RemoteKeyService extends AccessibilityService {
     }
 
     /**
-     * Brings Free My TV's own task back to the front. Fire OS stops a background app's activity starts for a few
+     * Brings tvOS's own task back to the front. Fire OS stops a background app's activity starts for a few
      * seconds after Home, but moving a task the app owns is not an activity start, so this is immediate. Nothing may
      * escape: this process has no watchdog, and a service that keeps crashing is one the system stops binding.
      */

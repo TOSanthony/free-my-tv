@@ -92,7 +92,7 @@ final class WatchNext {
         return it.pkg + "|" + it.title;
     }
 
-    /** When each app was last opened from Free My TV (Recent.note), for the rows of its channel. */
+    /** When each app was last opened from tvOS (Recent.note), for the rows of its channel. */
     private static final String OPENED = "watch_opened";
 
     static void noteOpened(Context c, String pkg) {
@@ -171,7 +171,7 @@ final class WatchNext {
 
     /**
      * The apps that can feed Continue Watching (Settings, off the main thread): those allowed to write Android TV's
-     * lists, plus any publishing right now. As {package, name}, sorted by name, without Free My TV.
+     * lists, plus any publishing right now. As {package, name}, sorted by name, without tvOS.
      */
     static List<String[]> sources(Context c) {
         Set<String> pkgs = new HashSet<>();
