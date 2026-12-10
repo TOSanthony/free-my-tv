@@ -881,10 +881,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             inputsOnResume = false;
             reset(false);
             openInputs();
-        } else if (sheetOpen && !keepOnResume) {
-            closeSheet();
         }
-        keepOnResume = false;
+        // Back from an app (or the forecast): All Apps, an open folder or the shelf stay as they were, icon selected.
         sheet.snap(sheet.target);
         motionDirty = true;
         updateBurn();
@@ -2778,8 +2776,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private boolean allAppsOnResume;
-    /** Back from the forecast: All Apps (or the shelf) stays as it was, with its icon selected. */
-    private boolean keepOnResume;
     private long allAppsAt;
 
     /** The remote's Input key (RemoteKeys, through HomeActivity): the drawer on the first input, as the top button. */
@@ -4170,7 +4166,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             WeatherActivity.scene = scene;   // same process: the forecast uses the dock's glass, light or dark as this screen
             WeatherActivity.darkLook = night > 0.5f;
             WeatherActivity.lookSet = true;
-            keepOnResume = true;
             WeatherActivity.backdrop = null;
             try {   // the frosted screen behind it, as behind a folder
                 ScreenBlur.capture(activity, handler, blurred -> {
