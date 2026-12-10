@@ -478,23 +478,28 @@ public class SettingsActivity extends Activity {
         private android.graphics.Bitmap backgroundImage;
 
         /**
-         * The settings' background: app/assets/settings-background.png, if it's there (replace it as you like), scaled
-         * to cover the screen and cut to its size; otherwise the home screen's own gradient.
+         * The settings' background: app/assets/settings-background-light.png or settings-background-dark.png by the
+         * theme (settings-background.png when the one for the theme isn't there), stretched edge to edge over the
+         * screen, with no zoom and no cut; otherwise the home screen's own gradient.
          */
         private void loadBackground() {
             backgroundImage = null;
-            try (java.io.InputStream in = getContext().getAssets().open("settings-background.png")) {
-                android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
-                if (src == null || w <= 0 || h <= 0) return;
-                float scale = Math.max(w / (float) src.getWidth(), h / (float) src.getHeight());
-                int sw = Math.max(w, Math.round(src.getWidth() * scale)), sh = Math.max(h, Math.round(src.getHeight() * scale));
-                android.graphics.Bitmap big = android.graphics.Bitmap.createScaledBitmap(src, sw, sh, true);
-                if (big != src) src.recycle();
-                android.graphics.Bitmap cut = android.graphics.Bitmap.createBitmap(big, (sw - w) / 2, (sh - h) / 2, w, h);
-                if (cut != big) big.recycle();
-                backgroundImage = cut;
-            } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) {
-                backgroundImage = null;   // the gradient stays
+            for (String name : new String[] {night ? "settings-background-dark.png" : "settings-background-light.png",
+                    "settings-background.png"}) {
+                try (java.io.InputStream in = getContext().getAssets().open(name)) {
+                    android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
+                    if (src == null || w <= 0 || h <= 0) return;
+                    android.graphics.Bitmap fit = src.getWidth() == w && src.getHeight() == h ? src
+                            : android.graphics.Bitmap.createScaledBitmap(src, w, h, true);
+                    if (fit != src) src.recycle();
+                    backgroundImage = fit;
+                    return;
+                } catch (java.io.IOException e) {
+                    // not there: the next name
+                } catch (RuntimeException | OutOfMemoryError e) {
+                    backgroundImage = null;   // the gradient stays
+                    return;
+                }
             }
         }
 
@@ -1916,6 +1921,7 @@ public class SettingsActivity extends Activity {
                     int at = java.util.Arrays.asList(THEMES).indexOf(Prefs.theme());
                     Prefs.setTheme(THEMES[(at + dir + THEMES.length) % THEMES.length]);
                     SleepOverlay.update(getContext());   // the pill's glass follows
+                    themeAt = 0;   // the next frame reads the theme again (and the background with it)
                     whyRows = null;   // the two time rows come or go, so the rows below change places
                     break;
                 }
