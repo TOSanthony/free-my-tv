@@ -3978,6 +3978,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** The Control Center opens over the home screen as it is: its own card, no veil over the rest. */
     private void openControlCenter(final HomeApps.Item it) {
+        ControlCenterActivity.scene = scene;   // same process: the card uses the dock's glass
+        ControlCenterActivity.darkLook = night > 0.5f;
+        ControlCenterActivity.lookSet = true;
         HomeApps.open(activity, it, this, getWidth() / 2, getHeight() / 2, 1, 1);
     }
 
