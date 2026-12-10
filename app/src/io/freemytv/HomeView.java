@@ -202,6 +202,20 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private final Spring[] cardOpen = new Spring[Recs.MAX_CARDS];
     /** Picks per tab (Prefs.cards()), read when the cards update, not on every frame. */
     private int cardSlots = 3;
+    // Full-screen picks (Home Settings > Picks > Picks layout): the focused pick's photo over the whole screen, with its
+    // text and the open button above the shelf. The dock is the same; the cards and the tabs aren't drawn.
+    private boolean fullPicks;
+    private final RectF fullButton = new RectF();
+    private Recs.Pick fullFor;
+    private int fullGeneration = -1;
+    private float fullW;
+    private StaticLayout fullTitle, fullDesc;
+    private String fullMeta = "", fullLabel = "";
+    private float fullTitleTop, fullDescTop, fullMetaBase;
+    private TextPaint fullTitlePaint, fullDescPaint;
+    private Paint fullMetaPaint, fullButtonPaint, fullDotPaint;
+    private LinearGradient fullLeft, fullBottom, fullTopShade;
+    private float fullShadeH;
     /** The row scrolls in whole cards: the focused one stays among the first three. */
     private final Spring cardScroll = new Spring(0.32f, 0.78f, 0);
     // Settings > Top of the screen: the picks (above), what you were watching in your apps (a row of 16:9 cards that
@@ -771,6 +785,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         setLightButtons(HomeApps.topButtons(null));
         recs.setLight(true);
         recs.setBlur(Prefs.blur());   // before anything asks for a backdrop
+        fullPicks = Prefs.picksFull();
+        recs.setFullArt(fullPicks);
         checkNight(false);
         sheetLayer.setVisibility(INVISIBLE);
         scene.setMotion(0.6f, 0f);
@@ -811,6 +827,18 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         recs.addListener(this);
         Plex.setListener(plexChanged);
         recs.setBlur(Prefs.blur());   // Home Settings may have changed it: the backdrops are built again
+        boolean wasFull = fullPicks;
+        fullPicks = Prefs.picksFull();
+        recs.setFullArt(fullPicks);
+        if (wasFull != fullPicks) {   // the layout of the picks changed in Home Settings
+            if (zone == Z_CARDS || zone == Z_TOP) zone = Z_SHELF;
+            checkNight(false);
+            layoutLight();
+            updateCards();
+            retarget(true);
+            sky.invalidate();
+            heroDirty = true;
+        }
         data.refreshIfStale();
         recs.refreshIfStale();
         Photos.importInbox(getContext(), ownReady);   // photos a computer just sent
@@ -1499,7 +1527,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** Day or night right now (from the sun at your location); `animate`: with the transition. */
     private void checkNight(boolean animate) {
-        boolean want = data.isNight(System.currentTimeMillis());
+        boolean want = fullMode() || data.isNight(System.currentTimeMillis());   // full-screen picks are always the dark look
         if (want == nightTarget) return;
         nightTarget = want;
         if (animate && running) {
@@ -3621,7 +3649,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
      */
     private int topAt(float x, float y) {
         int hit = hit(topRects, x, y);
-        return hit >= 3 + lightButtons.size() || hit >= 0 && hit < 3 && !picksMode() ? -1 : hit;
+        return hit >= 3 + lightButtons.size() || hit >= 0 && hit < 3 && !tabsShown() ? -1 : hit;
     }
 
     /**
@@ -3631,6 +3659,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
      * pointer moves. A click takes any card.
      */
     private int cardAt(float x, float y, boolean still) {
+        if (fullMode()) return cards.isEmpty() || !fullButton.contains(x, y) ? -1 : Math.min(cardIndex, cards.size() - 1);
         int hit = hit(cardRects, x, y);
         if (hit < 0 || hit >= cards.size()) return -1;
         return still && Math.max(0, hit - 2) != cardScroll.target ? -1 : hit;
@@ -4680,7 +4709,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             for (int i = 0; i < others.size(); i++) out.add(a11yId(GRID, i));
             return;
         }
-        for (int i = picksMode() ? 0 : 3; i < 3 + lightButtons.size(); i++) out.add(a11yId(Z_TOP, i));
+        for (int i = tabsShown() ? 0 : 3; i < 3 + lightButtons.size(); i++) out.add(a11yId(Z_TOP, i));
         for (int i = 0; i < Math.min(Recs.MAX_CARDS, cards.size()); i++) out.add(a11yId(Z_CARDS, i));
         if (continueMode()) for (int i = 0; i < watching.size(); i++) out.add(a11yId(Z_WATCH, i));
         if (continueMode() && spokenWatchNote() != null) out.add(a11yId(WATCH_NOTE, 0));   // the row's note, read as text
@@ -5029,8 +5058,149 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         layoutCards();
     }
 
+    /** Full-screen picks on, and picks are what the top shows (they need a TMDB key). */
+    private boolean fullMode() {
+        return fullPicks && picksMode();
+    }
+
+    /** The tabs (For You, Movies, Shows) show with the cards; full-screen picks have none. */
+    private boolean tabsShown() {
+        return picksMode() && !fullPicks;
+    }
+
+    private Recs.Pick fullPick() {
+        return cards.isEmpty() ? null : cards.get(Math.min(cardIndex, cards.size() - 1));
+    }
+
+    /** The text blocks and the button's place for the focused pick: built again only when the pick, language or size change. */
+    private void prepareFull() {
+        Recs.Pick p = fullPick();
+        if (p == fullFor && fullGeneration == Ui.generation && fullW == w && fullTitlePaint != null) return;
+        fullFor = p;
+        fullGeneration = Ui.generation;
+        fullW = w;
+        if (fullTitlePaint == null) {
+            fullTitlePaint = new TextPaint(Ui.text(Ui.displaySemibold, 72 * k, 0xFFFFFFFF));
+            fullTitlePaint.setShadowLayer(14 * k, 0, 3 * k, 0x88000000);
+            fullDescPaint = new TextPaint(Ui.text(Ui.regular, 28 * k, 0xE6FFFFFF));
+            fullDescPaint.setShadowLayer(10 * k, 0, 2 * k, 0x88000000);
+            fullMetaPaint = Ui.text(Ui.medium, 30 * k, 0xC7FFFFFF);
+            fullMetaPaint.setShadowLayer(10 * k, 0, 2 * k, 0x88000000);
+            fullButtonPaint = Ui.text(Ui.semibold, 30 * k, 0xFFFFFFFF);
+            fullDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
+        fullLabel = Ui.tr("Open the app");
+        float bh = 72 * k, bw = Math.max(240 * k, fullButtonPaint.measureText(fullLabel) + 96 * k);
+        float bottom = 742 * k, left = MARGIN * k;
+        fullButton.set(left, bottom - bh, left + bw, bottom);
+        snap(fullButton);
+        if (p == null) {
+            fullTitle = fullDesc = null;
+            fullMeta = "";
+            return;
+        }
+        fullTitle = StaticLayout.Builder.obtain(p.title, 0, p.title.length(), fullTitlePaint, Math.max(1, Math.round(860 * k)))
+                .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build();
+        String d = p.overview == null ? "" : p.overview;
+        fullDesc = d.isEmpty() ? null : StaticLayout.Builder.obtain(d, 0, d.length(), fullDescPaint, Math.max(1, Math.round(800 * k)))
+                .setMaxLines(3).setEllipsize(TextUtils.TruncateAt.END).build();
+        fullMeta = p.meta == null ? "" : p.meta;
+        // From the button up: the description, the meta line, then the title.
+        float y = fullButton.top - 36 * k;
+        fullDescTop = y - (fullDesc == null ? 0 : fullDesc.getHeight());
+        fullMetaBase = fullDescTop - (fullDesc == null ? 0 : 22 * k);
+        fullTitleTop = fullMetaBase - 54 * k - fullTitle.getHeight();
+    }
+
+    /** The photo itself over the whole screen (the sharp one, fading as the pick changes), under shades for the text and the shelf. */
+    private void drawFullSky(Canvas c, float e, boolean fading, android.graphics.ColorFilter v) {
+        fill.setShader(null);
+        fill.setColorFilter(null);
+        fill.setColor(0xFF000000);
+        c.drawRect(screen, fill);
+        imagePaint.setColorFilter(v);
+        if (fading && bgFrom != null) drawFullImage(c, bgFrom, bgTo == null ? 1 - e : 1);
+        if (bgTo != null) drawFullImage(c, bgTo, fading ? e : 1);
+        imagePaint.setColorFilter(null);
+        if (fullShadeH != h || fullLeft == null) {
+            fullShadeH = h;
+            fullLeft = new LinearGradient(0, 0, w * 0.62f, 0, new int[] {0xCC000000, 0x99000000, 0x33000000, 0},
+                    new float[] {0, 0.4f, 0.75f, 1}, Shader.TileMode.CLAMP);
+            fullBottom = new LinearGradient(0, h * 0.5f, 0, h, new int[] {0, 0x66000000, 0xD9000000},
+                    new float[] {0, 0.55f, 1}, Shader.TileMode.CLAMP);
+            fullTopShade = new LinearGradient(0, 0, 0, h * 0.22f, new int[] {0x73000000, 0}, null, Shader.TileMode.CLAMP);
+        }
+        fill.setColor(0xFF000000);
+        fill.setShader(fullLeft);
+        c.drawRect(screen, fill);
+        fill.setShader(fullBottom);
+        c.drawRect(screen, fill);
+        fill.setShader(fullTopShade);
+        c.drawRect(screen, fill);
+        fill.setShader(null);
+    }
+
+    private void drawFullImage(Canvas c, Backdrop b, float alpha) {
+        drawImage(c, b.full != null ? b.full : b.nightImage, alpha);   // before the sharp one is built, the frosted one
+    }
+
+    /** Title, genre line, description, the open button and a dot for each pick: all over the photo, in white. */
+    private void drawFullPick(Canvas c) {
+        layoutCards();   // prepares the blocks and the button
+        Recs.Pick p = fullPick();
+        if (p == null) return;
+        float x = MARGIN * k;
+        c.save();
+        c.translate(x, fullTitleTop);
+        fullTitle.draw(c);
+        c.restore();
+        c.drawText(fullMeta, x, fullMetaBase, fullMetaPaint);
+        if (fullDesc != null) {
+            c.save();
+            c.translate(x, fullDescTop);
+            fullDesc.draw(c);
+            c.restore();
+        }
+        // The button: translucent, and white with dark text when it has the focus (it grows a little and lifts).
+        float f = Ui.clamp(cardFocus[Math.min(cardIndex, cardFocus.length - 1)].value);
+        float s = 1 + 0.05f * f, rr = 16 * k;
+        cell.set(fullButton.centerX() - fullButton.width() * s / 2, fullButton.centerY() - fullButton.height() * s / 2,
+                fullButton.centerX() + fullButton.width() * s / 2, fullButton.centerY() + fullButton.height() * s / 2);
+        boolean usable = p.pkg != null;
+        if (f > 0.01f) {
+            tmp.set(cell);
+            tmp.offset(0, 8 * k * f);
+            shadow.setColor(Ui.alpha(0xFF000000, 0.4f * f));
+            shadows.draw(c, tmp, rr, SHADOW_BLUR * k, shadow);
+        }
+        fill.setShader(null);
+        fill.setColor(blend(0x66FFFFFF, 0xFFFFFFFF, f));
+        c.drawRoundRect(cell, rr, rr, fill);
+        fullButtonPaint.setColor(Ui.alpha(blend(0xFFFFFFFF, 0xFF1D1D1F, f), usable ? 1f : 0.45f));
+        c.drawText(fullLabel, cell.centerX() - fullButtonPaint.measureText(fullLabel) / 2, cell.centerY() + Ui.halfCap(fullButtonPaint),
+                fullButtonPaint);
+        // One dot per pick, the focused one long.
+        int n = Math.min(cards.size(), Recs.MAX_CARDS);
+        if (n > 1) {
+            float dx = fullButton.right + 56 * k, cy = fullButton.centerY(), d = 10 * k, gap = 12 * k;
+            for (int i = 0; i < n; i++) {
+                boolean on = i == Math.min(cardIndex, n - 1);
+                float len = on ? 34 * k : d;
+                fullDotPaint.setColor(Ui.alpha(0xFFFFFFFF, on ? 0.95f : 0.4f));
+                cell.set(dx, cy - d / 2, dx + len, cy + d / 2);
+                c.drawRoundRect(cell, d / 2, d / 2, fullDotPaint);
+                dx += len + gap;
+            }
+        }
+    }
+
     /** The cards side by side: the one at cardIndex wide, the others tall, sliding as `cardOpen` moves. */
     private void layoutCards() {
+        if (fullMode()) {   // one button, whichever pick is focused: every card's place is the button's
+            prepareFull();
+            for (int i = 0; i < Recs.MAX_CARDS; i++) cardRects[i].set(fullButton);
+            return;
+        }
         float top = L_CARDS_TOP * k, ch = L_CARD_H * k, g = L_CARD_GAP * k, tall = L_TALL_W * k;
         float wide = (CONTENT_R - MARGIN) * k - 2 * tall - 2 * g, x = MARGIN * k - cardScroll.value * (tall + g);
         for (int i = 0; i < Recs.MAX_CARDS; i++) {
@@ -5063,7 +5233,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         // This tab's cards, then the first three of the others (what shows at first): switching tabs is quick, and
         // the images stay under Recs's cap in memory.
         for (Recs.Pick p : list) recs.backdrop(p);
-        for (int t = 0; t < TAB_KIND.length; t++) {
+        for (int t = 0; t < TAB_KIND.length && !fullPicks; t++) {   // (full-screen picks keep fewer photos in memory)
             if (t == tab) continue;
             List<Recs.Pick> other = recs.now(TAB_KIND[t]);
             for (int i = 0; i < Math.min(3, other.size()); i++) recs.backdrop(other.get(i));
@@ -5159,13 +5329,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         }
         topMode = mode;
         if (modeChanged) {
+            checkNight(true);   // full-screen picks need the dark look, and only while the picks are what shows
             closeMenu(false);
             layoutLight();   // the small clock comes and goes with the big one, and the top buttons make room
         }
         watching = list;
         watchTitles = null;
         watchIndex = Math.min(watchIndex, Math.max(0, list.size() - 1));
-        boolean lost = zone == Z_WATCH && list.isEmpty() || !picksMode() && (zone == Z_CARDS || zone == Z_TOP && topIndex < 3);
+        boolean lost = zone == Z_WATCH && list.isEmpty() || !picksMode() && (zone == Z_CARDS || zone == Z_TOP && topIndex < 3)
+                || fullMode() && zone == Z_TOP && topIndex < 3;
         if (modeChanged || lost) zone = Z_SHELF;
         if (modeChanged) {
             updateCards();
@@ -5717,6 +5889,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             fill.setShader(null);
             fill.setColorFilter(null);
         }
+        if (fullMode()) {
+            drawFullSky(c, e, fading, v);
+            return;
+        }
         imagePaint.setColorFilter(v);
         if (fading && bgFrom != null) drawLightImage(c, bgFrom, bgTo == null ? 1 - e : 1);
         if (bgTo != null) drawLightImage(c, bgTo, fading ? e : 1);
@@ -5791,6 +5967,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (clockMode()) {
             titleRight = 0;
             drawClock(c);
+            if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
+            return;
+        }
+        if (fullMode()) {
+            titleRight = MARGIN * k;
+            drawFullPick(c);
             if (HomeData.coinCount() > 0 || playingTab != null) drawQuotes(c);
             return;
         }
@@ -6051,12 +6233,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     break;
                 }
                 if (cards.isEmpty()) {
-                    if (!picksOn() && lightButtons.isEmpty()) return true;   // no tabs and no buttons above
+                    if ((!picksOn() || fullMode()) && lightButtons.isEmpty()) return true;   // no tabs and no buttons above
                     zone = Z_TOP;
-                    topIndex = picksMode() ? tab : 3;
+                    topIndex = tabsShown() ? tab : 3;
                 } else {
                     zone = Z_CARDS;
-                    cardIndex = nearest(cardRects, cards.size(), shelf.isEmpty() ? w / 2f : tileRects[shelfIndex].centerX());
+                    if (!fullMode()) cardIndex = nearest(cardRects, cards.size(), shelf.isEmpty() ? w / 2f : tileRects[shelfIndex].centerX());
                 }
                 break;
             case Z_CARDS:
@@ -6065,8 +6247,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     if (next == cardIndex) return true;
                     cardIndex = next;
                 } else if (dy < 0) {
+                    if (fullMode() && lightButtons.isEmpty()) return true;   // no tabs here: only the corner buttons are above
                     zone = Z_TOP;
-                    topIndex = tab;     // as on Apple TV: moving up to the tabs focuses the selected tab
+                    topIndex = fullMode() ? 3 : tab;     // as on Apple TV: moving up to the tabs focuses the selected tab
                 } else {
                     zone = Z_SHELF;
                     if (!shelf.isEmpty()) shelfIndex = nearest(tileRects, tileRects.length, cardRects[cardIndex].centerX());
@@ -6086,13 +6269,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 }
                 break;
             case Z_TOP:
-                if (dx != 0 && !picksMode() && topIndex + dx < 3) return true;   // no tabs to the left
+                if (dx != 0 && !tabsShown() && topIndex + dx < 3) return true;   // no tabs to the left
                 if (dy > 0 && !picksMode()) {
                     zone = continueMode() && !watching.isEmpty() ? Z_WATCH : Z_SHELF;
                     break;
                 }
                 if (dx != 0) {
-                    int next = Math.max(picksMode() ? 0 : 3, Math.min(2 + lightButtons.size(), topIndex + dx));
+                    int next = Math.max(tabsShown() ? 0 : 3, Math.min(2 + lightButtons.size(), topIndex + dx));
                     if (next == topIndex) return true;
                     topIndex = next;
                     if (topIndex < 3) selectTab(topIndex);   // like Apple TV tabs: focusing a tab selects it
@@ -6101,7 +6284,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                         zone = Z_SHELF;
                     } else {
                         zone = Z_CARDS;
-                        cardIndex = nearest(cardRects, cards.size(), topRects[topIndex].centerX());
+                        if (!fullMode()) cardIndex = nearest(cardRects, cards.size(), topRects[topIndex].centerX());
                     }
                 } else if (topIndex < 3 && !lightButtons.isEmpty()) {
                     topIndex = 3;   // up from the tabs reaches the corner buttons without walking the row

@@ -264,6 +264,13 @@ final class Prefs {
 
     static void setHideAnimation(boolean hide) { put("hideAnimation", hide); }
 
+    /** Home Settings > Picks > Picks layout: the focused pick's photo over the whole screen, instead of the row of cards. */
+    static boolean picksFull() {
+        return sp().getBoolean("picksFull", false);
+    }
+
+    static void setPicksFull(boolean full) { put("picksFull", full); }
+
     // MARK: - Picks from
 
     private static String offList;

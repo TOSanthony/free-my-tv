@@ -47,6 +47,8 @@ final class Backdrop {
     final Bitmap lightImage;            // by day: the background (the lightened frosted version, scaled up on screen)
     final int[] nightFrost, nightGlass; // at night: frosted (the bottom drawer's frosted glass) and glass, darkened
     final Bitmap nightImage;            // at night: the background (the darkened frosted version)
+    /** Full-screen picks only: the photo itself at the UI's size (RGB_565, half the memory), else null. */
+    Bitmap full;
 
     private Backdrop(Bitmap image, int[] frost, int[] glass, Bitmap wide, int[] light, int[] lightGlass,
                      int[] night, int[] nightGlass) {
@@ -77,7 +79,12 @@ final class Backdrop {
 
     /** A pick's photo; `blur` is Prefs.blur() (Recs reads it, and builds again when it changes). */
     static Backdrop make(Bitmap src, boolean forLight, int blur) {
-        return make(src, forLight, false, blur);
+        return make(src, forLight, false, blur, false);
+    }
+
+    /** `keepFull`: also keeps the sharp photo (Prefs.picksFull: it covers the screen). */
+    static Backdrop make(Bitmap src, boolean forLight, int blur, boolean keepFull) {
+        return make(src, forLight, false, blur, keepFull);
     }
 
     /**
@@ -87,10 +94,10 @@ final class Backdrop {
      * says: this background isn't the frost, and Photos keeps it until the hour's photo changes.
      */
     static Backdrop make(Bitmap src, boolean forLight, boolean own) {
-        return make(src, forLight, own, 1);
+        return make(src, forLight, own, 1, false);
     }
 
-    private static Backdrop make(Bitmap src, boolean forLight, boolean own, int blur) {
+    private static Backdrop make(Bitmap src, boolean forLight, boolean own, int blur, boolean keepFull) {
         // Cropped to 16:9 at the source's resolution first, then filtered down (no step over 2×).
         Bitmap crop = center(src, (float) W / H);
         if (crop != src) src.recycle();
@@ -119,8 +126,11 @@ final class Backdrop {
                 out.recycle();
                 return new Backdrop(null, frost, null, wide, light, lightGlass, night, nightGlass, lightBg, nightBg, GW, GH);
             }
+            Bitmap sharp = keepFull ? out.copy(Bitmap.Config.RGB_565, false) : null;
             out.recycle();
-            return new Backdrop(null, frost, null, wide, light, lightGlass, night, nightGlass);
+            Backdrop made = new Backdrop(null, frost, null, wide, light, lightGlass, night, nightGlass);
+            made.full = sharp;
+            return made;
         }
 
         float boost = Math.max(0, Math.min(0.3f, (luminance(out, 0, 0.22f, 0.5f, 0.62f) - 0.22f) * 1.1f));

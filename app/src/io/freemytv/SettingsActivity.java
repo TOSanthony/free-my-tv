@@ -1401,20 +1401,21 @@ public class SettingsActivity extends Activity {
         }
 
         private String[] picksLabels() {
-            return Trakt.available() ? new String[] {Ui.tr("Picks per tab"), Ui.tr("Picks from"), Ui.tr("Cartoons and anime"), "Trakt"}
-                    : new String[] {Ui.tr("Picks per tab"), Ui.tr("Picks from"), Ui.tr("Cartoons and anime")};
+            return Trakt.available() ? new String[] {Ui.tr("Picks per tab"), Ui.tr("Picks from"), Ui.tr("Cartoons and anime"), Ui.tr("Picks layout"), "Trakt"}
+                    : new String[] {Ui.tr("Picks per tab"), Ui.tr("Picks from"), Ui.tr("Cartoons and anime"), Ui.tr("Picks layout")};
         }
 
         private String[] picksValues() {
             String from = someServicesOff ? Ui.tr("services|Some") : Ui.tr("services|All");
             String animation = onOff(!Prefs.hideAnimation());
-            return Trakt.available() ? new String[] {String.valueOf(Prefs.cards()), from, animation, traktValue()}
-                    : new String[] {String.valueOf(Prefs.cards()), from, animation};
+            String layout = Prefs.picksFull() ? Ui.tr("layout|Full screen") : Ui.tr("layout|Cards");
+            return Trakt.available() ? new String[] {String.valueOf(Prefs.cards()), from, animation, layout, traktValue()}
+                    : new String[] {String.valueOf(Prefs.cards()), from, animation, layout};
         }
 
         /** The Trakt row on the Picks screen (the last one), only with a Trakt API app in config.properties; else -1. */
         private static int traktRow() {
-            return Trakt.available() ? 3 : -1;
+            return Trakt.available() ? 4 : -1;
         }
 
         private String traktValue() {
@@ -1863,6 +1864,8 @@ public class SettingsActivity extends Activity {
                     Prefs.setCards(3 + (n + dir + span) % span);
                 } else if (focus == 2) {
                     Prefs.setHideAnimation(!Prefs.hideAnimation());
+                } else if (focus == 3) {
+                    Prefs.setPicksFull(!Prefs.picksFull());
                 }
                 return;
             }

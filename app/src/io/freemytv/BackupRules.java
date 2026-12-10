@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 final class BackupRules {
     private BackupRules() {}
 
-    static final List<String> BOOLEANS = Collections.unmodifiableList(Arrays.asList("hideAnimation", "statusicons",
+    static final List<String> BOOLEANS = Collections.unmodifiableList(Arrays.asList("hideAnimation", "picksFull", "statusicons",
             "sounds", "saverWatch", "weather", "quotes", "photos", "androidapps", "shelfRecent", "sleepShown",
             "cornerclock", "cornerweather", "burnin", "bluetoothaudio", "appFolders"));
     /** Comma lists (shelf, top buttons, inputs, services): not set in Home Settings until the person changes them. */
