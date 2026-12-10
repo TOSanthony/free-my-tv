@@ -121,6 +121,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // docked shelf (which then has 40 of padding, 48 between icons, 1820 x 230 at y = 50).
     private static final float GRID_W = 250, GRID_H = SHELF_TILE_H, GRID_GAP = 48, GRID_ROW = 260, GRID_TOP = 350,
             GRID_RADIUS = SHELF_RADIUS;
+    // An open folder as on tvOS (1080p): a 1424 x 904 glass panel at (248, 126) with nine 300 x 180 icons, three across, 416 and
+    // 275 apart from (394, 213), growing to 370 x 222; always the same panel, however few apps are inside (nine at most).
+    private static final int FOLDER_COLS = 3;
+    private static final float F_W = 300, F_H = 180, F_PITCH_X = 416, F_PITCH_Y = 275, F_LEFT = 394, F_TOP = 213,
+            F_PANEL_L = 248, F_PANEL_T = 126, F_PANEL_R = 1672, F_PANEL_B = 1030, F_ZOOM = 1.2f, F_GROW = 370f / 300 - 1;
     /** All Apps docked like tvOS: the shelf rises this much (in the 1920 space) to the top of the screen, the grid under it. */
     private static final float SHEET_DOCK = 762;
     private static final int SMOKE = 0xFF111113, INK = 0xFF1C1C1E, WHITE = 0xFFF5F5F7;
@@ -3089,15 +3094,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP:
                 if (down && e.getRepeatCount() == 0) {
-                    if (gridIndex >= COLUMNS) {
-                        shiftGrid(-COLUMNS);
+                    if (gridIndex >= cols()) {
+                        shiftGrid(-cols());
                     } else {   // above the first row: the app goes on the shelf, still lifted
                         crossToShelf();
                     }
                 }
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (down && gridIndex + COLUMNS < others.size()) shiftGrid(COLUMNS);
+                if (down && gridIndex + cols() < others.size()) shiftGrid(cols());
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
@@ -3150,10 +3155,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             gridFocus[i].target = sheetOpen && !shelfMoving() && i == gridIndex ? 1 : 0;
             if (snap) gridFocus[i].snap(gridFocus[i].target);
         }
-        int rows = Math.max(1, (others.size() + COLUMNS - 1) / COLUMNS);
+        int rows = Math.max(1, (others.size() + cols() - 1) / cols());
         int visible = Math.min(rows, VISIBLE_ROWS);
-        int r = gridIndex / COLUMNS;
+        int r = gridIndex / cols();
         float target = scroll.target;
+        if (openFolder != null) {   // a folder turns a whole page (three rows) at a time
+            scroll.target = (r / VISIBLE_ROWS) * VISIBLE_ROWS;
+            if (snap) scroll.snap(scroll.target);
+            spoken.focusMoved();
+            return;
+        }
         if (r < target) target = r;
         else if (r > target + visible - 1) target = r - visible + 1;
         scroll.target = Math.max(0, Math.min(rows - visible, target));
@@ -3162,7 +3173,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     private void drawSheet(Canvas c) {
-        float shift = scroll.value * GRID_ROW * k;
+        float shift = scroll.value * gridPitchY();
         int n = others.size();
         if (openFolder != null) {   // glass over the whole screen behind the folder, then its panel
             if (folderBackdrop != null) {   // frosted: the screen blurred, then a light or smoked tint over it
@@ -3179,27 +3190,30 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (gridLabels == null || gridLabels.length != n) {
             gridLabels = new String[n];
             for (int i = 0; i < n; i++) {
-                gridLabels[i] = TextUtils.ellipsize(others.get(i).label, gridLabel, (GRID_W - 10) * k, TextUtils.TruncateAt.END).toString();
+                gridLabels[i] = TextUtils.ellipsize(others.get(i).label, gridLabel, gridTileW() - 10 * k, TextUtils.TruncateAt.END).toString();
             }
         }
         float left = gridLeft();
-        float gridTop = GRID_TOP * k;
+        float gridTop = gridTopY(), pitchX = gridPitchX(), pitchY = gridPitchY(), tw = gridTileW(), th = gridTileH();
+        boolean inFolder = openFolder != null;
         c.save();
         if (openFolder != null) c.clipRect(folderPanel);   // a folder's rows stay inside its glass
         else c.clipRect(0, (GRID_TOP - 40) * k, w, h);   // rows scroll under the docked shelf, never over it
         for (int i = 0; i < n; i++) {
-            int r = i / COLUMNS, col = i % COLUMNS;
-            float y = gridTop + r * GRID_ROW * k - shift;
-            if (y > h || y + GRID_ROW * k < 0) continue;
-            float x = left + col * (GRID_W + GRID_GAP) * k;
-            gridCell.set(x, y, x + GRID_W * k, y + GRID_H * k);
+            int r = i / cols(), col = i % cols();
+            float y = gridTop + r * pitchY - shift;
+            if (y > h || y + pitchY < 0) continue;
+            float x = left + col * pitchX;
+            gridCell.set(x, y, x + tw, y + th);
             float f = gridFocus[i].value;
-            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k, f, gridMoving && i == gridIndex ? 0.3f : SHELF_GROW);
+            drawCard(c, others.get(i), gridCell, GRID_RADIUS * k * (inFolder ? F_ZOOM : 1),
+                    f, gridMoving && i == gridIndex ? 0.3f : (inFolder ? F_GROW : SHELF_GROW));
             if (sheetOpen && i == gridIndex) focusedCell.set(cell);
             // As on tvOS, the name is only under the tile that has the focus (ink as the shelf's: the background is the home screen's).
             if (f > 0.02f) {
-                gridLabel.setColor(Ui.alpha(0xFFFFFFFF, Ui.clamp(f)));   // white in both themes
-                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + (38 + 6 * f) * k, gridLabel);
+                // White in both themes on the home screen's background; inside a folder's glass, dark ink by day.
+                gridLabel.setColor(Ui.alpha(inFolder ? tone(0xFF1D1D1F, 0xFFFFFFFF) : 0xFFFFFFFF, Ui.clamp(f)));
+                c.drawText(gridLabels[i], gridCell.centerX(), gridCell.bottom + ((inFolder ? 34 : 38) + 6 * f) * k, gridLabel);
             }
         }
         c.restore();
@@ -3212,34 +3226,67 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private HomeApps.Item pillFor;
     private String pillLabel = "";
 
-    /** The grid's left edge: a folder with fewer apps than columns is centered on its own width. */
+    /** The grid's geometry: All Apps' six columns, or an open folder's three (in the 1920 space, times k). */
+    private int cols() {
+        return openFolder != null ? FOLDER_COLS : COLUMNS;
+    }
+
+    private float gridTileW() {
+        return (openFolder != null ? F_W : GRID_W) * k;
+    }
+
+    private float gridTileH() {
+        return (openFolder != null ? F_H : GRID_H) * k;
+    }
+
+    private float gridPitchX() {
+        return (openFolder != null ? F_PITCH_X : GRID_W + GRID_GAP) * k;
+    }
+
+    private float gridPitchY() {
+        return (openFolder != null ? F_PITCH_Y : GRID_ROW) * k;
+    }
+
+    private float gridTopY() {
+        return (openFolder != null ? F_TOP : GRID_TOP) * k;
+    }
+
     private float gridLeft() {
-        int cols = openFolder != null ? Math.max(1, Math.min(COLUMNS, others.size())) : COLUMNS;
-        return (1920 - (cols * GRID_W + (cols - 1) * GRID_GAP)) / 2 * k;
+        return (openFolder != null ? F_LEFT : (1920 - (COLUMNS * GRID_W + (COLUMNS - 1) * GRID_GAP)) / 2) * k;
     }
 
     private void drawFolderPanel(Canvas c, int n) {
-        int cols = Math.max(1, Math.min(COLUMNS, n));
-        int visible = Math.min(VISIBLE_ROWS, Math.max(1, (n + COLUMNS - 1) / COLUMNS));
-        float pad = 60 * k, left = gridLeft();
-        folderPanel.set(left - pad, (GRID_TOP - 50) * k, left + (cols * GRID_W + (cols - 1) * GRID_GAP) * k + pad,
-                (GRID_TOP + (visible - 1) * GRID_ROW + GRID_H + 80) * k);
-        scene.glass(c, folderPanel, 64 * k, tone(0xFFFFFFFF, SMOKE), tone(0.42f, 0.5f), 0, 0, 0.03f, 1);
+        folderPanel.set(F_PANEL_L * k, F_PANEL_T * k, F_PANEL_R * k, F_PANEL_B * k);
+        scene.glass(c, folderPanel, 70 * k, tone(0xFFFFFFFF, SMOKE), tone(0.5f, 0.5f), 0, 0, 0.03f, 1);
         if (pillPaint == null) {
             pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            pillText = new TextPaint(Ui.text(Ui.semibold, 26 * k, 0xFF1D1D1F));
+            pillText = new TextPaint(Ui.text(Ui.displaySemibold, 46 * k, 0xFF1D1D1F));
             pillText.setTextAlign(Paint.Align.CENTER);
         }
         if (pillFor != openFolder) {   // measured once per folder, not while drawing
             pillFor = openFolder;
-            pillLabel = TextUtils.ellipsize(openFolder.label, pillText, 520 * k, TextUtils.TruncateAt.END).toString();
+            pillLabel = TextUtils.ellipsize(openFolder.label, pillText, 900 * k, TextUtils.TruncateAt.END).toString();
         }
-        float pw = pillText.measureText(pillLabel) + 72 * k, ph = 56 * k;
-        float cx = folderPanel.centerX(), bottom = folderPanel.top - 26 * k;
+        // The name's plate (tvOS: 78 high, 31 of padding, corners 16), 20 above the panel.
+        float pw = pillText.measureText(pillLabel) + 63 * k, ph = 78 * k;
+        float cx = folderPanel.centerX(), bottom = folderPanel.top - 20 * k;
         folderPill.set(cx - pw / 2, bottom - ph, cx + pw / 2, bottom);
-        pillPaint.setColor(tone(0xF2F4F4F7, 0xE6E4E4E9));
-        c.drawRoundRect(folderPill, ph / 2, ph / 2, pillPaint);
+        pillPaint.setColor(tone(0xE6D9D5CA, 0xCC3A3A3C));
+        c.drawRoundRect(folderPill, 16 * k, 16 * k, pillPaint);
+        pillText.setColor(tone(0xFF4A4946, 0xFFB9B9BD));
         c.drawText(pillLabel, cx, folderPill.centerY() + Ui.halfCap(pillText), pillText);
+        // Page dots, a page being nine apps (3 x 3): the capsule at the panel's foot, 26 high, one dot every 22.
+        int pages = Math.max(1, (n + FOLDER_COLS * VISIBLE_ROWS - 1) / (FOLDER_COLS * VISIBLE_ROWS));
+        int page = Math.min(pages - 1, gridIndex / (FOLDER_COLS * VISIBLE_ROWS));
+        float dot = 11 * k, step = 22 * k, dw = (pages - 1) * step + dot + 34 * k, dh = 26 * k;
+        tmp.set(cx - dw / 2, folderPanel.bottom - 2 * k - dh, cx + dw / 2, folderPanel.bottom - 2 * k);
+        pillPaint.setColor(tone(0xCCC9C7C2, 0xCC2C2C2E));
+        c.drawRoundRect(tmp, dh / 2, dh / 2, pillPaint);
+        float dx = cx - (pages - 1) * step / 2;
+        for (int i = 0; i < pages; i++) {
+            pillPaint.setColor(i == page ? tone(0xFF000000, 0xFFFFFFFF) : tone(0x66000000, 0x59FFFFFF));
+            c.drawCircle(dx + i * step, tmp.centerY(), dot / 2, pillPaint);
+        }
     }
 
     /** 16:9 sheet card. Focused (the shelf's subtle focus): it grows, with a shadow, a soft sheen and a thin border. */
@@ -3557,7 +3604,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (menuOpen) {
             moveMenu(dir);
         } else if (sheetOpen) {
-            int next = Math.max(0, Math.min(others.size() - 1, gridIndex + dir * COLUMNS));
+            int next = Math.max(0, Math.min(others.size() - 1, gridIndex + dir * cols()));
             if (next != gridIndex) {
                 gridIndex = next;
                 retargetGrid(false);
@@ -3727,10 +3774,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
      * next one under the pointer (retargetGrid's rows).
      */
     private int gridAt(float x, float y, boolean still) {
-        float left = gridLeft(), top = GRID_TOP * k - scroll.value * GRID_ROW * k;
-        float cw = GRID_W * k, ch = GRID_H * k, gap = GRID_GAP * k, row = GRID_ROW * k;
+        float left = gridLeft(), top = gridTopY() - scroll.value * gridPitchY();
+        float cw = gridTileW(), ch = gridTileH(), gap = gridPitchX() - cw, row = gridPitchY();
         for (int i = 0; i < others.size(); i++) {
-            int r = i / COLUMNS, col = i % COLUMNS;
+            int r = i / cols(), col = i % cols();
             float x0 = left + col * (cw + gap), y0 = top + r * row;
             if (x >= x0 && x < x0 + cw && y >= y0 && y < y0 + ch) {
                 if (still && (r < scroll.target || r > scroll.target + VISIBLE_ROWS - 1)) return -1;
@@ -3951,12 +3998,12 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void moveGrid(int dx, int dy) {
         int n = others.size();
         if (n == 0) return;
-        int r = gridIndex / COLUMNS, col = gridIndex % COLUMNS;
-        int rows = (n + COLUMNS - 1) / COLUMNS;
+        int r = gridIndex / cols(), col = gridIndex % cols();
+        int rows = (n + cols() - 1) / cols();
         int next = gridIndex;
         if (dx != 0) {
             int candidate = gridIndex + dx;
-            if (candidate >= 0 && candidate < n && candidate / COLUMNS == r) next = candidate;
+            if (candidate >= 0 && candidate < n && candidate / cols() == r) next = candidate;
         } else {
             int targetRow = r + dy;
             if (targetRow < 0 && openFolder == null) {   // above the first row: back to the shelf, as on tvOS
@@ -3964,7 +4011,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 click.move();
                 return;
             }
-            if (targetRow >= 0 && targetRow < rows) next = Math.min(n - 1, targetRow * COLUMNS + col);
+            if (targetRow >= 0 && targetRow < rows) next = Math.min(n - 1, targetRow * cols() + col);
         }
         if (next == gridIndex) return;
         gridIndex = next;
@@ -4825,10 +4872,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 break;
             case GRID: {
                 if (!sheetOpen || i >= others.size()) return false;
-                float gridWidth = COLUMNS * GRID_W + (COLUMNS - 1) * GRID_GAP;
-                float x = ((1920 - gridWidth) / 2 + (i % COLUMNS) * (GRID_W + GRID_GAP)) * k;
-                float y = (GRID_TOP + (i / COLUMNS - scroll.target) * GRID_ROW) * k;
-                a11yRect.set(x, y, x + GRID_W * k, y + GRID_H * k);
+                float x = gridLeft() + (i % cols()) * gridPitchX();
+                float y = gridTopY() + (i / cols() - scroll.target) * gridPitchY();
+                a11yRect.set(x, y, x + gridTileW(), y + gridTileH());
                 dy = 0;
                 break;
             }
