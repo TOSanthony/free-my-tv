@@ -5,19 +5,23 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
 /**
- * The forecast in a popup, opened by the Weather tile on the shelf: now, the next hours or days, sunrise and sunset.
- * What the old weather card of the bottom drawer showed. OK or Back closes it. Plain drawing, no images or animations.
+ * The forecast, opened by the Weather tile: the folder's design (a glass panel with the name in a plate above it), light
+ * or dark as the home screen is. Now, the next hours or days, sunrise and sunset. OK or Back closes it.
  */
 public final class WeatherActivity extends Activity {
+    /** The home screen's glass (same process, as the Control Center's) and whether it looked dark when this opened. */
+    static volatile Scene scene;
+    static volatile boolean darkLook;
+    static volatile boolean lookSet;
     private WeatherView view;
     private HomeData data;
     private final HomeData.Listener listener = () -> {
@@ -28,16 +32,12 @@ public final class WeatherActivity extends Activity {
         super.onCreate(state);
         Ui.init(this);
         Window w = getWindow();
-        w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        w.setDimAmount(0.3f);
         w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        w.setGravity(Gravity.CENTER);
-        setFinishOnTouchOutside(true);
+        w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);   // the glass is drawn over the whole screen
         DisplayMetrics dm = getResources().getDisplayMetrics();
         float k = dm.widthPixels / 1920f;
         view = new WeatherView(this, k);
         setContentView(view);
-        w.setLayout(Math.round(WeatherView.W * k), Math.round(WeatherView.H * k));
         data = HomeData.get(this);
         data.addListener(listener);
         data.refreshIfStale();
@@ -55,6 +55,8 @@ public final class WeatherActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        scene = null;
+        lookSet = false;
         if (data != null) data.removeListener(listener);
         super.onDestroy();
     }
@@ -69,101 +71,110 @@ public final class WeatherActivity extends Activity {
     }
 
     private static final class WeatherView extends View {
-        /** The popup in a 1920×1080 space. */
-        static final float W = 1180, H = 780;
-        private static final int INK = 0xFFF2F5FA, DIM = 0xB3F2F5FA, FAINT = 0x80F2F5FA, PANEL = 0xF2141A24;
+        private static final int SMOKE = 0xFF111113;
         private final float k;
+        private final boolean night;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private android.graphics.Shader tint, sheen, rimShader;
-        private final Paint title, big, body, dim, small, right;
+        private final RectF panel = new RectF(), plate = new RectF();
+        private final Paint title, big, body, dim, small, right, plateText;
 
         WeatherView(Context c, float k) {
             super(c);
             this.k = k;
+            night = lookSet ? darkLook : HomeData.get(c).isNight(System.currentTimeMillis());
             setFocusable(true);
-            title = Ui.text(Ui.medium, 40 * k, INK);
-            big = Ui.numbers(Ui.semibold, 120 * k, INK);
-            body = Ui.text(Ui.medium, 38 * k, INK);
-            dim = Ui.numbers(Ui.regular, 34 * k, DIM);
-            small = Ui.numbers(Ui.regular, 30 * k, DIM);
-            right = Ui.text(Ui.medium, 30 * k, FAINT);
+            int ink = night ? 0xFFF2F5FA : 0xFF1D1D1F;
+            title = Ui.text(Ui.medium, 44 * k, ink);
+            big = Ui.numbers(Ui.semibold, 150 * k, ink);
+            body = Ui.text(Ui.medium, 44 * k, ink);
+            dim = Ui.numbers(Ui.regular, 40 * k, dim(ink, 0.7f));
+            small = Ui.numbers(Ui.regular, 36 * k, dim(ink, 0.7f));
+            right = Ui.text(Ui.medium, 36 * k, dim(ink, 0.55f));
             right.setTextAlign(Paint.Align.RIGHT);
             small.setTextAlign(Paint.Align.CENTER);
+            plateText = Ui.text(Ui.displaySemibold, 46 * k, night ? 0xFFB9B9BD : 0xFF4A4946);
+            plateText.setTextAlign(Paint.Align.CENTER);
         }
 
-        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-            // Smoked glass, as the home screen's panels: tinted, a sheen at the top and a bright rim.
-            tint = new android.graphics.LinearGradient(0, 0, 0, h, 0xE62C3340, 0xEB151A24, android.graphics.Shader.TileMode.CLAMP);
-            sheen = new android.graphics.LinearGradient(0, 0, 0, h * 0.42f, 0x2EFFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP);
-            rimShader = new android.graphics.LinearGradient(0, 0, w, h, new int[] {0xB3FFFFFF, 0x1AFFFFFF, 0x14FFFFFF, 0x66FFFFFF},
-                    new float[] {0, 0.35f, 0.65f, 1}, android.graphics.Shader.TileMode.CLAMP);
+        private int ink() {
+            return night ? 0xFFF2F5FA : 0xFF1D1D1F;
+        }
+
+        private static int dim(int color, float a) {
+            return (color & 0x00FFFFFF) | (Math.round(255 * a) << 24);
         }
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
             fill.setStyle(Paint.Style.FILL);
-            fill.setShader(tint);
-            c.drawRoundRect(0, 0, w, h, 40 * k, 40 * k, fill);
-            fill.setShader(sheen);
-            c.drawRoundRect(0, 0, w, h, 40 * k, 40 * k, fill);
-            fill.setShader(null);
-            fill.setStyle(Paint.Style.STROKE);
-            fill.setStrokeWidth(1.8f * k);
-            fill.setShader(rimShader);
-            c.drawRoundRect(k, k, w - k, h - k, 40 * k, 40 * k, fill);
-            fill.setShader(null);
-            fill.setStyle(Paint.Style.FILL);
-
+            fill.setColor(night ? 0x66000000 : 0x59FFFFFF);   // the veil behind a folder
+            c.drawRect(0, 0, w, h, fill);
+            // The folder's panel: 1424 x 904 at (248, 126), with its name's plate 20 above it.
+            panel.set(248 * k, 126 * k, 1672 * k, 1030 * k);
+            Scene sc = scene;
+            if (sc != null) {
+                sc.glass(c, panel, 70 * k, night ? SMOKE : 0xFFFFFFFF, 0.5f, 0, 0, 0.03f, 1);
+            } else {
+                fill.setColor(night ? 0xFF303033 : 0xFFD8D8DA);
+                c.drawRoundRect(panel, 70 * k, 70 * k, fill);
+            }
             HomeData.Weather wx = HomeData.get(getContext()).weather;
-            float x = 64 * k;
-            c.drawText(Prefs.city().isEmpty() ? Ui.tr("Weather") : Prefs.city(), x, 100 * k, title);
+            String name = Prefs.city().isEmpty() ? Ui.tr("Weather") : Prefs.city();
+            float pw = plateText.measureText(name) + 63 * k, ph = 78 * k, cx = panel.centerX(), bottom = panel.top - 20 * k;
+            plate.set(cx - pw / 2, bottom - ph, cx + pw / 2, bottom);
+            fill.setColor(night ? 0xCC3A3A3C : 0xE6D9D5CA);
+            c.drawRoundRect(plate, 16 * k, 16 * k, fill);
+            c.drawText(name, cx, plate.centerY() + Ui.halfCap(plateText), plateText);
+
+            float x = panel.left + 96 * k, x2 = panel.right - 96 * k, top = panel.top;
             if (Double.isNaN(wx.temp)) {
-                c.drawText(Ui.tr("No weather data right now."), x, 190 * k, dim);
+                c.drawText(Ui.tr("No weather data right now."), x, top + 150 * k, dim);
                 return;
             }
             int rain = HomeData.rainInHours(wx, System.currentTimeMillis());
             if (rain >= 0) {
-                c.drawText(rain == 0 ? Ui.tr("Rain now") : Ui.trf("Rain in {hours} h", "hours", rain), w - x, 100 * k, right);
+                c.drawText(rain == 0 ? Ui.tr("Rain now") : Ui.trf("Rain in {hours} h", "hours", rain), x2, top + 110 * k, right);
             }
             String symbol = Symbols.weather(wx.code, wx.isDay);
-            float size = 120 * k, sw = Symbols.width(getContext(), symbol, size);
-            Symbols.draw(getContext(), c, symbol, x + sw / 2, 230 * k, size, INK);
-            c.drawText(HomeData.degrees(wx.temp), x + sw + 30 * k - Ui.leftBearing(big, HomeData.degrees(wx.temp)), 270 * k, big);
-            c.drawText(HomeData.condition(wx.code, wx.isDay), x, 350 * k, body);
-            c.drawText(HomeData.highLow(wx, "   "), x, 402 * k, dim);
+            float size = 150 * k, sw = Symbols.width(getContext(), symbol, size);
+            Symbols.draw(getContext(), c, symbol, x + sw / 2, top + 215 * k, size, ink());
+            String deg = HomeData.degrees(wx.temp);
+            c.drawText(deg, x + sw + 36 * k - Ui.leftBearing(big, deg), top + 265 * k, big);
+            c.drawText(HomeData.condition(wx.code, wx.isDay), x, top + 360 * k, body);
+            c.drawText(HomeData.highLow(wx, "   "), x, top + 418 * k, dim);
 
-            fill.setColor(0x24FFFFFF);
-            c.drawRoundRect(x, 442 * k, w - x, 444 * k, k, k, fill);
+            fill.setColor(dim(ink(), 0.14f));
+            c.drawRoundRect(x, top + 468 * k, x2, top + 470 * k, k, k, fill);
 
             boolean days = Prefs.forecast().equals("days") && !wx.days.isEmpty();
             int n = days ? Math.min(5, wx.days.size()) : Math.min(6, wx.hours.size());
-            float colW = (w - 2 * x) / Math.max(1, n);
+            float colW = (x2 - x) / Math.max(1, n);
             for (int i = 0; i < n; i++) {
-                float cx = x + colW * (i + 0.5f);
+                float mx = x + colW * (i + 0.5f);
                 String label = days ? HomeData.weekday(wx.days.get(i)) : HomeData.hour(wx.hours.get(i));
                 String code = days ? Symbols.weather(wx.dayCode.get(i), true) : Symbols.weather(wx.hourCode.get(i), wx.hourDay.get(i));
-                c.drawText(label, cx, 510 * k, small);
-                Symbols.draw(getContext(), c, code, cx, 576 * k, 56 * k, INK);
+                c.drawText(label, mx, top + 545 * k, small);
+                Symbols.draw(getContext(), c, code, mx, top + 625 * k, 68 * k, ink());
                 if (days) {
                     String max = HomeData.degrees(wx.dayMax.get(i)), min = HomeData.degrees(wx.dayMin.get(i));
-                    float maxW = body.measureText(max), minW = dim.measureText(min), gap = 8 * k, left = cx - (maxW + gap + minW) / 2;
-                    c.drawText(max, left, 650 * k, body);
-                    c.drawText(min, left + maxW + gap, 650 * k, dim);
+                    float maxW = body.measureText(max), minW = dim.measureText(min), gap = 8 * k, left = mx - (maxW + gap + minW) / 2;
+                    c.drawText(max, left, top + 715 * k, body);
+                    c.drawText(min, left + maxW + gap, top + 715 * k, dim);
                 } else {
                     String t = HomeData.degrees(wx.hourTemp.get(i));
-                    c.drawText(t, cx - body.measureText(t) / 2, 650 * k, body);
+                    c.drawText(t, mx - body.measureText(t) / 2, top + 715 * k, body);
                 }
             }
 
-            float sx = x, base = 726 * k;
-            if (wx.sunrise != 0) sx = sun(c, "sunrise", Ui.trf("Sunrise {time}", "time", Ui.time(wx.sunrise)), sx, base) + 44 * k;
+            float sx = x, base = top + 810 * k;
+            if (wx.sunrise != 0) sx = sun(c, "sunrise", Ui.trf("Sunrise {time}", "time", Ui.time(wx.sunrise)), sx, base) + 48 * k;
             if (wx.sunset != 0) sun(c, "sunset", Ui.trf("Sunset {time}", "time", Ui.time(wx.sunset)), sx, base);
         }
 
         private float sun(Canvas c, String symbol, String label, float x, float base) {
-            float size = 28 * k, sw = Symbols.width(getContext(), symbol, size);
-            Symbols.draw(getContext(), c, symbol, x + sw / 2, base - Ui.halfCap(dim), size, DIM);
-            Paint left = Ui.text(Ui.regular, 30 * k, DIM);
+            float size = 32 * k, sw = Symbols.width(getContext(), symbol, size);
+            Symbols.draw(getContext(), c, symbol, x + sw / 2, base - Ui.halfCap(dim), size, dim(ink(), 0.7f));
+            Paint left = Ui.text(Ui.regular, 34 * k, dim(ink(), 0.7f));
             c.drawText(label, x + sw + 12 * k, base, left);
             return x + sw + 12 * k + left.measureText(label);
         }

@@ -4163,6 +4163,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             openControlCenter(it);
             return;
         }
+        if (it.kind == HomeApps.WEATHER) {
+            WeatherActivity.scene = scene;   // same process: the forecast uses the dock's glass, light or dark as this screen
+            WeatherActivity.darkLook = night > 0.5f;
+            WeatherActivity.lookSet = true;
+        }
         if (it.kind == HomeApps.RECENTS) {
             openRecents();
             return;
