@@ -423,20 +423,14 @@ public class ControlCenterActivity extends Activity {
             float f = Math.max(0, Math.min(1, grow[i].value));
             float w = b[i][2] * k, h = b[i][3] * k;
             float r = Math.min(w, h) * (i == POWER ? 0.21f : 0.5f);
-            float scale = 1 + 0.07f * f - (i == focus ? 0.03f * press.value : 0);
+            float scale = 1;   // no zoom: only the colour tells which one is selected
             boolean off = (i == POWER || i == SLEEP) && !adb;
             c.save();
             c.scale(scale, scale, cx[i], cy[i]);
             rect.set(cx[i] - w / 2, cy[i] - h / 2, cx[i] + w / 2, cy[i] + h / 2);
-            // A soft shadow under it, then the glass: smoked gray at rest, bright when focused.
-            for (int g = 3; g >= 1; g--) {
-                shade.setColor(Color.argb(Math.round(f * 26), 0, 0, 0));
-                c.drawRoundRect(rect.left - g * 3 * u, rect.top - g * 2 * u + 6 * u, rect.right + g * 3 * u,
-                        rect.bottom + g * 4 * u + 6 * u, r + g * 4 * u, r + g * 4 * u, shade);
-            }
-            fill.setColor(blend(night ? 0x8C0A0A0C : 0x66FFFFFF, 0xFFF7F7FA, f));
+            fill.setColor(blend(night ? 0x8C0A0A0C : 0x66FFFFFF, night ? 0xFFF7F7FA : 0xB00A0A0C, f));
             c.drawRoundRect(rect, r, r, fill);
-            int ink = blend(night ? 0xFFFFFFFF : 0xFF2A2A2C, 0xFF1D1D1F, f);   // white tile with dark ink when focused, in both themes
+            int ink = night ? blend(0xFFFFFFFF, 0xFF1D1D1F, f) : blend(0xFF2A2A2C, 0xFFFFFFFF, f);   // dark: white tile, dark ink; light: dark tile, white ink
             if (off) ink = Color.argb(120, Color.red(ink), Color.green(ink), Color.blue(ink));
             if (i == POWER) {
                 drawPowerSymbol(c, cx[i], cy[i] - 22 * u, 34 * u, ink);
