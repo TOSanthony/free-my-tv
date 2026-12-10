@@ -22,6 +22,9 @@ public final class WeatherActivity extends Activity {
     static volatile Scene scene;
     static volatile boolean darkLook;
     static volatile boolean lookSet;
+    /** The home screen blurred, as behind a folder (it arrives a moment after the activity opens), and the view to redraw. */
+    static volatile android.graphics.Bitmap backdrop;
+    static volatile View live;
     private WeatherView view;
     private HomeData data;
     private final HomeData.Listener listener = () -> {
@@ -37,6 +40,7 @@ public final class WeatherActivity extends Activity {
         DisplayMetrics dm = getResources().getDisplayMetrics();
         float k = dm.widthPixels / 1920f;
         view = new WeatherView(this, k);
+        live = view;
         setContentView(view);
         data = HomeData.get(this);
         data.addListener(listener);
@@ -57,6 +61,8 @@ public final class WeatherActivity extends Activity {
     @Override protected void onDestroy() {
         scene = null;
         lookSet = false;
+        backdrop = null;
+        live = null;
         if (data != null) data.removeListener(listener);
         super.onDestroy();
     }
@@ -107,7 +113,15 @@ public final class WeatherActivity extends Activity {
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(night ? 0x66000000 : 0x59FFFFFF);   // the veil behind a folder
+            android.graphics.Bitmap back = backdrop;
+            if (back != null) {   // frosted: the screen blurred, then a light or smoked veil, as behind a folder
+                plate.set(0, 0, w, h);
+                fill.setColor(0xFFFFFFFF);
+                c.drawBitmap(back, null, plate, fill);
+                fill.setColor(night ? 0x66000000 : 0x59FFFFFF);
+            } else {
+                fill.setColor(night ? 0xCC101014 : 0xB8F4F4F8);
+            }
             c.drawRect(0, 0, w, h, fill);
             // The folder's panel: 1424 x 904 at (248, 126), with its name's plate 20 above it.
             panel.set(248 * k, 126 * k, 1672 * k, 1030 * k);

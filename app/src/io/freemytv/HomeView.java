@@ -4167,6 +4167,16 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             WeatherActivity.scene = scene;   // same process: the forecast uses the dock's glass, light or dark as this screen
             WeatherActivity.darkLook = night > 0.5f;
             WeatherActivity.lookSet = true;
+            WeatherActivity.backdrop = null;
+            try {   // the frosted screen behind it, as behind a folder
+                ScreenBlur.capture(activity, handler, blurred -> {
+                    WeatherActivity.backdrop = blurred;
+                    View v = WeatherActivity.live;
+                    if (v != null) v.postInvalidate();
+                });
+            } catch (RuntimeException e) {
+                AppLog.w("Weather blur: " + e);
+            }
         }
         if (it.kind == HomeApps.RECENTS) {
             openRecents();
