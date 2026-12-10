@@ -216,6 +216,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private Paint fullMetaPaint, fullButtonPaint, fullDotPaint;
     private LinearGradient fullLeft, fullBottom, fullTopShade;
     private float fullShadeH;
+    private boolean fullDayTop;
     /** The row scrolls in whole cards: the focused one stays among the first three. */
     private final Spring cardScroll = new Spring(0.32f, 0.78f, 0);
     // Settings > Top of the screen: the picks (above), what you were watching in your apps (a row of 16:9 cards that
@@ -1527,7 +1528,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     /** Day or night right now (from the sun at your location); `animate`: with the transition. */
     private void checkNight(boolean animate) {
-        boolean want = fullMode() || data.isNight(System.currentTimeMillis());   // full-screen picks are always the dark look
+        boolean want = data.isNight(System.currentTimeMillis());
         if (want == nightTarget) return;
         nightTarget = want;
         if (animate && running) {
@@ -5110,13 +5111,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (fading && bgFrom != null) drawFullImage(c, bgFrom, bgTo == null ? 1 - e : 1);
         if (bgTo != null) drawFullImage(c, bgTo, fading ? e : 1);
         imagePaint.setColorFilter(null);
-        if (fullShadeH != h || fullLeft == null) {
+        boolean dayTop = night < 0.5f;   // by day the top fades to white, so the dark corner buttons and clock stay readable
+        if (fullShadeH != h || fullLeft == null || dayTop != fullDayTop) {
             fullShadeH = h;
+            fullDayTop = dayTop;
             fullLeft = new LinearGradient(0, 0, w * 0.62f, 0, new int[] {0xCC000000, 0x99000000, 0x33000000, 0},
                     new float[] {0, 0.4f, 0.75f, 1}, Shader.TileMode.CLAMP);
             fullBottom = new LinearGradient(0, h * 0.5f, 0, h, new int[] {0, 0x66000000, 0xD9000000},
                     new float[] {0, 0.55f, 1}, Shader.TileMode.CLAMP);
-            fullTopShade = new LinearGradient(0, 0, 0, h * 0.22f, new int[] {0x73000000, 0}, null, Shader.TileMode.CLAMP);
+            fullTopShade = new LinearGradient(0, 0, 0, h * 0.22f, new int[] {dayTop ? 0xB3F5F5F7 : 0x73000000, dayTop ? 0x00F5F5F7 : 0}, null, Shader.TileMode.CLAMP);
         }
         fill.setColor(0xFF000000);
         fill.setShader(fullLeft);
@@ -5317,7 +5320,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         }
         topMode = mode;
         if (modeChanged) {
-            checkNight(true);   // full-screen picks need the dark look, and only while the picks are what shows
             closeMenu(false);
             layoutLight();   // the small clock comes and goes with the big one, and the top buttons make room
         }
