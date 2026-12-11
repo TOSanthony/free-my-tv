@@ -1,0 +1,76 @@
+# The IPTV branch: builds the launcher with Gradle (the same app as build.sh, plus the IPTV player) and publishes it as a
+# PRE-RELEASE (iptv-N), which GitHub's "latest release" ignores: the TVs that update themselves from the main releases
+# never get this build. Install it by hand: adb install -r FreeMyTV.apk, or download it from the Releases page.
+# Uses the same release key as main (secrets RELEASE_KEYSTORE_B64 and RELEASE_KEYSTORE_PASS), so it installs over it.
+name: Gradle build (IPTV branch)
+
+on:
+  push:
+    branches: [iptv]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gradle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK (build-tools 34, android-34)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$RUNNER_TEMP/sdk" \
+            "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Secrets RELEASE_KEYSTORE_B64 and RELEASE_KEYSTORE_PASS are missing."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "::add-mask::$KS_PASS"
+          ALIAS="$(keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KS_PASS" 2>/dev/null | awk -F, '/PrivateKeyEntry/{print $1; exit}')"
+          echo "FREEMYTV_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "FREEMYTV_KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          echo "FREEMYTV_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          CERT="$(keytool -exportcert -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KS_PASS" -alias "$ALIAS" | sha256sum | cut -d' ' -f1)"
+          [ ${#CERT} -eq 64 ] || { echo "::error::Couldn't read the key's certificate"; exit 1; }
+          sed -i "s/RELEASE_CERT = \"[0-9a-f]*\"/RELEASE_CERT = \"$CERT\"/" app/src/io/freemytv/Updates.java
+          grep -q "RELEASE_CERT = \"$CERT\"" app/src/io/freemytv/Updates.java
+          echo "CERT=$CERT" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle --no-daemon assembleRelease -Pgeneric=true
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk FreeMyTV.apk
+      - name: Check the signature
+        run: |
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
+          "$APKSIGNER" verify --print-certs FreeMyTV.apk | tee "$RUNNER_TEMP/certs.txt"
+          grep -qi "$CERT" "$RUNNER_TEMP/certs.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FreeMyTV-iptv
+          path: FreeMyTV.apk
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="3.0.${GITHUB_RUN_NUMBER}"
+          gh release create "iptv-$VERSION" FreeMyTV.apk --prerelease --target "$GITHUB_SHA" --title "Free My TV $VERSION (IPTV branch)" \
+            --notes "Test build $VERSION of the iptv branch ($GITHUB_SHA). Not offered by the in-app updater. Install it with: adb install -r FreeMyTV.apk"
