@@ -17,3 +17,8 @@ __pycache__/
 # macOS
 .DS_Store
 tools/.i18n-cache.json
+
+# Gradle (the IPTV branch)
+.gradle/
+build/
+app/build/

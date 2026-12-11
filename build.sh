@@ -171,10 +171,13 @@ mkdir -p out/res/xml
 
 # --- Build
 
+# The manifest has no package or version (Gradle gives them): this build puts them back.
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.freemytv" android:versionCode="7" android:versionName="2.0">#' app/AndroidManifest.xml > out/AndroidManifest.xml
+grep -q 'package="io.freemytv"' out/AndroidManifest.xml || { echo "app/AndroidManifest.xml: the <manifest> line changed, update build.sh"; exit 1; }
 "$BT/aapt2" compile --dir app/res -o out/res.zip
 "$BT/aapt2" compile --dir out/res -o out/res-gen.zip
 # Fonts uncompressed: Android reads them straight from the APK.
-"$BT/aapt2" link -o out/base.apk -I "$AJ" --manifest app/AndroidManifest.xml --java out/gen out/res.zip out/res-gen.zip \
+"$BT/aapt2" link -o out/base.apk -I "$AJ" --manifest out/AndroidManifest.xml --java out/gen out/res.zip out/res-gen.zip \
   --min-sdk-version 26 --target-sdk-version 33 -A app/assets -0 ttf
 # Windows aapt2 packs assets with backslash separators ("assets/symbols\x.png") and Android
 # cannot find them: the home screen loses its icons and fonts. Rename the zip entries to "/".
