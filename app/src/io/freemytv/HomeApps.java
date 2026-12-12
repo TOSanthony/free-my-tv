@@ -720,7 +720,7 @@ final class HomeApps {
     /** An open app as a card of the Recent Apps switcher: its TV art, like All Apps. */
     static Item recentItem(Context c, String pkg, String label) {
         Item it = app(pkg, label);
-        it.tile = appTile(c, null, pkg, 0);
+        it.tile = recentTile(c, pkg, label);
         return it;
     }
 
@@ -1896,12 +1896,17 @@ final class HomeApps {
 
     /** A card picture of your own: app/assets/tiles/<name>.png, 16:9, scaled to the card. Null when it isn't there. */
     private static Bitmap assetTile(Context c, String name) {
+        return assetTile(c, name, TILE_H);
+    }
+
+    private static Bitmap assetTile(Context c, String name, int height) {
         try (java.io.InputStream in = c.getAssets().open("tiles/" + name + ".png")) {
             Bitmap src = android.graphics.BitmapFactory.decodeStream(in);
             if (src == null) return null;
             // Keeps the picture's own shape (the dock's icons are 251:150, a little narrower than 16:9): the card crops, never stretches.
-            int w = Math.max(1, Math.round(TILE_H * (float) src.getWidth() / src.getHeight()));
-            Bitmap b = Bitmap.createScaledBitmap(src, w, TILE_H, true);
+            int h = Math.min(height, src.getHeight());   // never enlarged
+            int w = Math.max(1, Math.round(h * (float) src.getWidth() / src.getHeight()));
+            Bitmap b = h == src.getHeight() ? src : Ui.downscale(src, w, h);
             if (b != src) src.recycle();
             b.setHasMipMap(true);
             return b;
@@ -1931,6 +1936,10 @@ final class HomeApps {
 
     /** The app's official TV art (the Android TV banner), at the highest density the app has. */
     private static Bitmap bannerTile(Context c, String pkg) {
+        return bannerTile(c, pkg, TILE_W, TILE_H);
+    }
+
+    private static Bitmap bannerTile(Context c, String pkg, int tileW, int tileH) {
         PackageManager pm = c.getPackageManager();
         Drawable d = null;
         try {
@@ -1944,18 +1953,22 @@ final class HomeApps {
         } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
         }
         if (d == null) return null;
-        float k = detail(d, TILE_W, TILE_H);
-        int w = Math.round(TILE_W * k), h = Math.round(TILE_H * k);
+        float k = detail(d, tileW, tileH);
+        int w = Math.round(tileW * k), h = Math.round(tileH * k);
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(b);
         canvas.drawColor(0xFF15161C);   // banners with transparency sit on a dark background
         d.setBounds(0, 0, w, h);
         d.draw(canvas);
-        return shrink(b, TILE_W, TILE_H);
+        return shrink(b, tileW, tileH);
     }
 
     /** No banner: the app's icon (in its proper shape, with some margin) on a dark card. */
     private static Bitmap iconTile(Context c, String pkg) {
+        return iconTile(c, pkg, TILE_W, TILE_H);
+    }
+
+    private static Bitmap iconTile(Context c, String pkg, int tileW, int tileH) {
         Drawable icon = null;
         try {
             PackageManager pm = c.getPackageManager();
@@ -1969,12 +1982,12 @@ final class HomeApps {
             if (icon == null) icon = pm.getApplicationIcon(ai);
         } catch (PackageManager.NameNotFoundException ignored) {
         }
-        if (icon == null) return darkTile(TILE_W, TILE_H);
+        if (icon == null) return darkTile(tileW, tileH);
         boolean adaptive = icon instanceof AdaptiveIconDrawable;
         // Drawn at the icon's own resolution (the whole tile, so the squircle's edge is smooth too), then filtered down.
-        float drawn = TILE_H * (adaptive ? 0.56f * 1.5f : 0.46f);
+        float drawn = tileH * (adaptive ? 0.56f * 1.5f : 0.46f);
         float k = detail(icon, drawn, drawn);
-        int tw = Math.round(TILE_W * k), th = Math.round(TILE_H * k);
+        int tw = Math.round(tileW * k), th = Math.round(tileH * k);
         Bitmap b = darkTile(tw, th);
         Canvas canvas = new Canvas(b);
         int size = Math.round(th * 0.56f);
@@ -2005,7 +2018,7 @@ final class HomeApps {
             icon.setBounds((tw - s) / 2, (th - s) / 2, (tw + s) / 2, (th + s) / 2);
             icon.draw(canvas);
         }
-        return shrink(b, TILE_W, TILE_H);
+        return shrink(b, tileW, tileH);
     }
 
     /**
@@ -2073,6 +2086,27 @@ final class HomeApps {
             if (d[0].equals("youtube") && launchIntent(c.getPackageManager(), d[2]) != null) return d[2];
         }
         return own;
+    }
+
+    /**
+     * The card of Recent Apps, which is drawn about 670 px wide: the same art as the shelf and All Apps (your own
+     * pictures, TV Settings, YouTube for TizenTube), but made twice as big so it isn't enlarged and blurred. Not kept:
+     * the cards live only while Recent Apps is open.
+     */
+    static Bitmap recentTile(Context c, String pkg, String label) {
+        int h = Ui.LEGACY ? TILE_H : TILE_H * 2, w = Ui.LEGACY ? TILE_W : TILE_W * 2;
+        if (isSettingsApp(c, pkg)) {
+            Bitmap own = assetTile(c, "settings", h);
+            return own != null ? own : tvSettingsTile(c);
+        }
+        if (isTizenTube(label)) pkg = youtubePackage(c, pkg);
+        String ownName = ownTileName(c, pkg);
+        if (ownName != null) {
+            Bitmap own = assetTile(c, ownName, h);
+            if (own != null) return own;
+        }
+        Bitmap tile = bannerTile(c, pkg, w, h);
+        return tile != null ? tile : iconTile(c, pkg, w, h);
     }
 
     private static Bitmap weatherTile;

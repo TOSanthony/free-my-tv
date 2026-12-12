@@ -351,9 +351,10 @@ final class RecentApps {
         c.drawRoundRect(r, rad, rad, fill);
         r.offset(0, -10 * k);
         if (card.paint != null) {
-            float sx = r.width() / card.item.tile.getWidth(), sy = r.height() / card.item.tile.getHeight();
-            matrix.setScale(sx, sy);
-            matrix.postTranslate(r.left, r.top);
+            // Fills the card and crops what overflows (your pictures are 5:3, the card 16:9): never stretched.
+            float sc = Math.max(r.width() / card.item.tile.getWidth(), r.height() / card.item.tile.getHeight());
+            matrix.setScale(sc, sc);
+            matrix.postTranslate(r.centerX() - card.item.tile.getWidth() * sc / 2, r.centerY() - card.item.tile.getHeight() * sc / 2);
             card.paint.getShader().setLocalMatrix(matrix);
             card.paint.setAlpha(Math.round(255 * alpha));
             c.drawRoundRect(r, rad, rad, card.paint);
