@@ -1810,7 +1810,6 @@ final class HomeApps {
         String[][] more = {
             {"adguard", "com.adguard.android", "com.adguard.android.contentblocker"},
             {"chrome", "com.android.chrome", "com.chrome.beta", "com.google.android.apps.chrome"},
-            {"canal-plus", "com.canal.android.canal"},
             {"crunchyroll", "com.crunchyroll.crunchyroid", "com.crunchyroll.crunchyrollmobile"},
             {"disney-plus", "com.disney.disneyplus"},
             {"emby", "tv.emby.embyatv", "com.mb.android"},
@@ -1833,8 +1832,6 @@ final class HomeApps {
         // Apps whose package isn't known here: matched by the name the TV shows for them.
         OWN_TILE_LABELS.put("nuvio", "nuvio");
         OWN_TILE_LABELS.put("disney+", "disney-plus");
-        OWN_TILE_LABELS.put("canal+", "canal-plus");
-        OWN_TILE_LABELS.put("canal+ le décodeur", "canal-plus");
         OWN_TILE_LABELS.put("fcast", "fcast");
         OWN_TILE_LABELS.put("fcast receiver", "fcast");
         OWN_TILE_LABELS.put("tf1+", "tf1-plus");
