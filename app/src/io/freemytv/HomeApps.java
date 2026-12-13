@@ -1173,7 +1173,10 @@ final class HomeApps {
             items.add(it);
         }
         // No Settings app in the list (and the tile isn't on the shelf): ours, so it is never lost.
-        if (!hasSettings && !skip.contains(TV_SETTINGS_KEY)) {
+        // The Settings app itself on the shelf counts too: it is not listed again here as our card.
+        boolean settingsOnShelf = false;
+        for (String p : skip) if (isSettingsApp(c, p)) settingsOnShelf = true;
+        if (!hasSettings && !settingsOnShelf && !skip.contains(TV_SETTINGS_KEY)) {
             Item st = builtinItem(TV_SETTINGS_KEY);
             st.setTile(tvSettingsTile(c));
             items.add(st);
