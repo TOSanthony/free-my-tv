@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → taşı · OK bırak · Geri iptal",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → taşı · ↑ kaldır · OK bırak · Geri iptal",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → taşı · ↓ kaldır · OK bırak · Geri iptal",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ taşı · OK bırak · Geri iptal"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ taşı · OK bırak · Geri iptal",
+ "Download TizenTube": "TizenTube'u indir",
+ "Downloading TizenTube…": "TizenTube indiriliyor…",
+ "TizenTube couldn't be downloaded.": "TizenTube indirilemedi.",
+ "TizenTube is installed.": "TizenTube yüklendi.",
+ "TizenTube couldn't be installed.": "TizenTube yüklenemedi."
 }

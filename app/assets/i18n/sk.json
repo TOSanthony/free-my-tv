@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → presunúť · OK umiestniť · Späť zrušiť",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → presunúť · ↑ odobrať · OK umiestniť · Späť zrušiť",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → presunúť · ↓ odobrať · OK umiestniť · Späť zrušiť",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ presunúť · OK umiestniť · Späť zrušiť"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ presunúť · OK umiestniť · Späť zrušiť",
+ "Download TizenTube": "Stiahnuť TizenTube",
+ "Downloading TizenTube…": "Sťahuje sa TizenTube…",
+ "TizenTube couldn't be downloaded.": "TizenTube sa nepodarilo stiahnuť.",
+ "TizenTube is installed.": "TizenTube je nainštalovaný.",
+ "TizenTube couldn't be installed.": "TizenTube sa nepodarilo nainštalovať."
 }

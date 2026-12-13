@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → di chuyển · OK đặt · Quay lại hủy",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → di chuyển · ↑ gỡ · OK đặt · Quay lại hủy",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → di chuyển · ↓ gỡ · OK đặt · Quay lại hủy",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ di chuyển · OK đặt · Quay lại hủy"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ di chuyển · OK đặt · Quay lại hủy",
+ "Download TizenTube": "Tải TizenTube",
+ "Downloading TizenTube…": "Đang tải TizenTube…",
+ "TizenTube couldn't be downloaded.": "Không thể tải TizenTube.",
+ "TizenTube is installed.": "Đã cài đặt TizenTube.",
+ "TizenTube couldn't be installed.": "Không thể cài đặt TizenTube."
 }

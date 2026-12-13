@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↑ αφαίρεση",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↓ αφαίρεση",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση",
+ "Download TizenTube": "Λήψη του TizenTube",
+ "Downloading TizenTube…": "Λήψη του TizenTube…",
+ "TizenTube couldn't be downloaded.": "Δεν ήταν δυνατή η λήψη του TizenTube.",
+ "TizenTube is installed.": "Το TizenTube εγκαταστάθηκε.",
+ "TizenTube couldn't be installed.": "Δεν ήταν δυνατή η εγκατάσταση του TizenTube."
 }

@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → перемістити · OK розмістити · Назад скасувати",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → перемістити · ↑ прибрати · OK розмістити · Назад скасувати",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → перемістити · ↓ прибрати · OK розмістити · Назад скасувати",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ перемістити · OK розмістити · Назад скасувати"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ перемістити · OK розмістити · Назад скасувати",
+ "Download TizenTube": "Завантажити TizenTube",
+ "Downloading TizenTube…": "Завантаження TizenTube…",
+ "TizenTube couldn't be downloaded.": "Не вдалося завантажити TizenTube.",
+ "TizenTube is installed.": "TizenTube встановлено.",
+ "TizenTube couldn't be installed.": "Не вдалося встановити TizenTube."
 }

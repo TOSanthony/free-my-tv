@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → 移動 · OK 配置 · 戻る キャンセル",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → 移動 · ↑ 外す · OK 配置 · 戻る キャンセル",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → 移動 · ↓ 外す · OK 配置 · 戻る キャンセル",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移動 · OK 配置 · 戻る キャンセル"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移動 · OK 配置 · 戻る キャンセル",
+ "Download TizenTube": "TizenTube をダウンロード",
+ "Downloading TizenTube…": "TizenTube をダウンロード中…",
+ "TizenTube couldn't be downloaded.": "TizenTube をダウンロードできませんでした。",
+ "TizenTube is installed.": "TizenTube をインストールしました。",
+ "TizenTube couldn't be installed.": "TizenTube をインストールできませんでした。"
 }

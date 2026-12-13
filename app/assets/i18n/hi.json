@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → खिसकाएँ · OK छोड़ें · वापस रद्द करें",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → खिसकाएँ · ↑ हटाएँ · OK छोड़ें · वापस रद्द करें",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → खिसकाएँ · ↓ हटाएँ · OK छोड़ें · वापस रद्द करें",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ खिसकाएँ · OK छोड़ें · वापस रद्द करें"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ खिसकाएँ · OK छोड़ें · वापस रद्द करें",
+ "Download TizenTube": "TizenTube डाउनलोड करें",
+ "Downloading TizenTube…": "TizenTube डाउनलोड हो रहा है…",
+ "TizenTube couldn't be downloaded.": "TizenTube डाउनलोड नहीं हो सका।",
+ "TizenTube is installed.": "TizenTube इंस्टॉल हो गया है।",
+ "TizenTube couldn't be installed.": "TizenTube इंस्टॉल नहीं हो सका।"
 }

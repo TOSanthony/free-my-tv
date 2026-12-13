@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → 이동 · OK 배치 · 뒤로 취소",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → 이동 · ↑ 제거 · OK 배치 · 뒤로 취소",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → 이동 · ↓ 제거 · OK 배치 · 뒤로 취소",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 이동 · OK 배치 · 뒤로 취소"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 이동 · OK 배치 · 뒤로 취소",
+ "Download TizenTube": "TizenTube 다운로드",
+ "Downloading TizenTube…": "TizenTube 다운로드 중…",
+ "TizenTube couldn't be downloaded.": "TizenTube를 다운로드할 수 없습니다.",
+ "TizenTube is installed.": "TizenTube가 설치되었습니다.",
+ "TizenTube couldn't be installed.": "TizenTube를 설치할 수 없습니다."
 }

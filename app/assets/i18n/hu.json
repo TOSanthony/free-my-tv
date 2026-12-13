@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → mozgatás · OK a lerakáshoz · Vissza a megszakításhoz",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mozgatás · ↑ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mozgatás · ↓ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mozgatás · OK a lerakáshoz · Vissza a megszakításhoz"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mozgatás · OK a lerakáshoz · Vissza a megszakításhoz",
+ "Download TizenTube": "TizenTube letöltése",
+ "Downloading TizenTube…": "TizenTube letöltése…",
+ "TizenTube couldn't be downloaded.": "A TizenTube letöltése sikertelen.",
+ "TizenTube is installed.": "A TizenTube telepítve van.",
+ "TizenTube couldn't be installed.": "A TizenTube telepítése sikertelen."
 }

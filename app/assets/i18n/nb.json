@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → flytt · OK slipp · Tilbake avbryt",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → flytt · ↑ fjern · OK slipp · Tilbake avbryt",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → flytt · ↓ fjern · OK slipp · Tilbake avbryt",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytt · OK slipp · Tilbake avbryt"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytt · OK slipp · Tilbake avbryt",
+ "Download TizenTube": "Last ned TizenTube",
+ "Downloading TizenTube…": "Laster ned TizenTube…",
+ "TizenTube couldn't be downloaded.": "TizenTube kunne ikke lastes ned.",
+ "TizenTube is installed.": "TizenTube er installert.",
+ "TizenTube couldn't be installed.": "TizenTube kunne ikke installeres."
 }

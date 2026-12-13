@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → 移动 · OK 放置 · 返回 取消",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → 移动 · ↑ 移除 · OK 放置 · 返回 取消",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → 移动 · ↓ 移除 · OK 放置 · 返回 取消",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移动 · OK 放置 · 返回 取消"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移动 · OK 放置 · 返回 取消",
+ "Download TizenTube": "下载 TizenTube",
+ "Downloading TizenTube…": "正在下载 TizenTube…",
+ "TizenTube couldn't be downloaded.": "无法下载 TizenTube。",
+ "TizenTube is installed.": "TizenTube 已安装。",
+ "TizenTube couldn't be installed.": "无法安装 TizenTube。"
 }

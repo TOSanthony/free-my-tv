@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → mută · OK plasează · Înapoi anulează",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mută · ↑ elimină · OK plasează · Înapoi anulează",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mută · ↓ elimină · OK plasează · Înapoi anulează",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mută · OK plasează · Înapoi anulează"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mută · OK plasează · Înapoi anulează",
+ "Download TizenTube": "Descarcă TizenTube",
+ "Downloading TizenTube…": "Se descarcă TizenTube…",
+ "TizenTube couldn't be downloaded.": "TizenTube nu a putut fi descărcat.",
+ "TizenTube is installed.": "TizenTube este instalat.",
+ "TizenTube couldn't be installed.": "TizenTube nu a putut fi instalat."
 }

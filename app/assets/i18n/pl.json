@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → przesuwa · OK upuszcza · Wstecz anuluje",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → przesuwa · ↑ usuń · OK upuszcza · Wstecz anuluje",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → przesuwa · ↓ usuń · OK upuszcza · Wstecz anuluje",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ przesuwa · OK upuszcza · Wstecz anuluje"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ przesuwa · OK upuszcza · Wstecz anuluje",
+ "Download TizenTube": "Pobierz TizenTube",
+ "Downloading TizenTube…": "Pobieranie TizenTube…",
+ "TizenTube couldn't be downloaded.": "Nie udało się pobrać TizenTube.",
+ "TizenTube is installed.": "TizenTube zainstalowany.",
+ "TizenTube couldn't be installed.": "Nie udało się zainstalować TizenTube."
 }

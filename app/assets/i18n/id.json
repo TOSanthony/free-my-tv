@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → pindahkan · OK letakkan · Kembali batalkan",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → pindahkan · ↑ hapus · OK letakkan · Kembali batalkan",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → pindahkan · ↓ hapus · OK letakkan · Kembali batalkan",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ pindahkan · OK letakkan · Kembali batalkan"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ pindahkan · OK letakkan · Kembali batalkan",
+ "Download TizenTube": "Unduh TizenTube",
+ "Downloading TizenTube…": "Mengunduh TizenTube…",
+ "TizenTube couldn't be downloaded.": "TizenTube tidak dapat diunduh.",
+ "TizenTube is installed.": "TizenTube terpasang.",
+ "TizenTube couldn't be installed.": "TizenTube tidak dapat dipasang."
 }

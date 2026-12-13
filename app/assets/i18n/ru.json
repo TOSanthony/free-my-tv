@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → — переместить · OK — оставить · Назад — отмена",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → — переместить · ↑ убрать · OK — оставить · Назад — отмена",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → — переместить · ↓ убрать · OK — оставить · Назад — отмена",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ — переместить · OK — оставить · Назад — отмена"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ — переместить · OK — оставить · Назад — отмена",
+ "Download TizenTube": "Скачать TizenTube",
+ "Downloading TizenTube…": "Загрузка TizenTube…",
+ "TizenTube couldn't be downloaded.": "Не удалось скачать TizenTube.",
+ "TizenTube is installed.": "TizenTube установлен.",
+ "TizenTube couldn't be installed.": "Не удалось установить TizenTube."
 }

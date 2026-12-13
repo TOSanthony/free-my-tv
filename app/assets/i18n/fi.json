@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → siirrä · OK pudota · Takaisin peruuta",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → siirrä · ↑ poista · OK pudota · Takaisin peruuta",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → siirrä · ↓ poista · OK pudota · Takaisin peruuta",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ siirrä · OK pudota · Takaisin peruuta"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ siirrä · OK pudota · Takaisin peruuta",
+ "Download TizenTube": "Lataa TizenTube",
+ "Downloading TizenTube…": "Ladataan TizenTubea…",
+ "TizenTube couldn't be downloaded.": "TizenTubea ei voitu ladata.",
+ "TizenTube is installed.": "TizenTube on asennettu.",
+ "TizenTube couldn't be installed.": "TizenTubea ei voitu asentaa."
 }

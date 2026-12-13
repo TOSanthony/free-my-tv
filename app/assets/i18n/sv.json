@@ -567,5 +567,10 @@
  "← → to move · OK to drop · Back to cancel": "← → flytta · OK släpp · Tillbaka avbryt",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → flytta · ↑ ta bort · OK släpp · Tillbaka avbryt",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → flytta · ↓ ta bort · OK släpp · Tillbaka avbryt",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytta · OK släpp · Tillbaka avbryt"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytta · OK släpp · Tillbaka avbryt",
+ "Download TizenTube": "Ladda ned TizenTube",
+ "Downloading TizenTube…": "Laddar ned TizenTube…",
+ "TizenTube couldn't be downloaded.": "TizenTube kunde inte laddas ned.",
+ "TizenTube is installed.": "TizenTube är installerat.",
+ "TizenTube couldn't be installed.": "TizenTube kunde inte installeras."
 }
