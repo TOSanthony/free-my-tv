@@ -1247,9 +1247,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (heroMoving || heroDirty || heroFading) heroLayer.invalidate();
         if (drawerItemsMoving || drawerDirty || bgFading) drawerLayer.invalidate();
         if (gridMoving || gridDirty) sheetLayer.invalidate();
-        if (drawerMoving || bgFading) sky.invalidate();
-        if (bgFading || (drawerWasMoving && !drawerMoving)) platter.invalidate();
+        if (drawerMoving || sheetMoving || bgFading) sky.invalidate();
+        if (bgFading || (drawerWasMoving && !drawerMoving) || (sheetWasMoving && !sheetMoving)) platter.invalidate();
         drawerWasMoving = drawerMoving;
+        sheetWasMoving = sheetMoving;
         tilesDirty = statusDirty = heroDirty = drawerDirty = gridDirty = motionDirty = false;
         if (updateClock()) {
             // 9:59 to 10:00 (or 12 to 24 hours): the small clock got wider or narrower, and the buttons follow.
@@ -2775,6 +2776,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         openSheet();
     }
 
+    private boolean sheetWasMoving;
     private boolean allAppsOnResume;
     private long allAppsAt;
 
@@ -6033,7 +6035,9 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         float e = bgFadeAt == 0 ? 1 : fadeEase(bgFadeAt, up);
         boolean fading = bgFadeAt != 0;
         // Drawer open: the background lightens (by day) or darkens (at night), as a filter on the drawing itself.
-        android.graphics.ColorFilter v = veil(tone(0.32f, 0.42f) * Ui.clamp(drawer.value), blend(0xFFFFFFFF, 0xFF000000, night));
+        // All Apps open: the same frosted veil as behind the weather and a folder (35 % white by day, 40 % black at night).
+        float amount = Math.max(tone(0.32f, 0.42f) * Ui.clamp(drawer.value), tone(0.35f, 0.40f) * Ui.clamp(sheet.value));
+        android.graphics.ColorFilter v = veil(amount, blend(0xFFFFFFFF, 0xFF000000, night));
         if (bgTo == null || (fading && bgFrom == null)) {
             if (lightGradient == null) lightGradient = Ui.gradient(h, 0xFFF5F5F7, 0xFFE2E2E7);
             if (nightGradient == null) nightGradient = Ui.gradient(h, 0xFF1C1C1E, 0xFF0B0B0D);
