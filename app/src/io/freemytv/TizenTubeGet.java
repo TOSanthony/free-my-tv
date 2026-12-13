@@ -50,8 +50,10 @@ final class TizenTubeGet {
                 File apk = download(app);
                 install(app, apk);
             } catch (Exception e) {
-                AppLog.w("TizenTube: " + e.getClass().getSimpleName());   // never the answer's text
-                toast(app, Ui.tr("TizenTube couldn't be downloaded."));
+                // Our own short reasons (HTTP code, asset names) are safe to show; any other exception is only its class.
+                String why = e instanceof IOException && e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                AppLog.w("TizenTube: " + why);
+                toast(app, Ui.tr("TizenTube couldn't be downloaded.") + " (" + why + ")");
                 synchronized (TizenTubeGet.class) {
                     busy = false;
                 }
@@ -82,8 +84,20 @@ final class TizenTubeGet {
                 }
             }
             if (count == 1) pick = only;
+            else if (count > 1) {   // several and none named for this processor: the one that names no processor, else the first
+                for (int i = 0; i < assets.length() && pick == null; i++) {
+                    JSONObject a = assets.getJSONObject(i);
+                    String n = a.optString("name").toLowerCase(java.util.Locale.ROOT);
+                    if (n.endsWith(".apk") && !n.contains("arm") && !n.contains("x86") && !n.contains("v8a") && !n.contains("v7a")) pick = a;
+                }
+                if (pick == null) pick = only;
+            }
         }
-        if (pick == null) throw new IOException("no APK for this TV");
+        if (pick == null) {
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < assets.length(); i++) names.append(i > 0 ? ", " : "").append(assets.getJSONObject(i).optString("name"));
+            throw new IOException("no APK among: " + names);
+        }
         String url = pick.getString("browser_download_url"), digest = pick.optString("digest");
         long size = pick.getLong("size");
         if (!url.startsWith(HOST) || size <= 0 || size > MAX_SIZE) throw new IOException("unexpected asset");
