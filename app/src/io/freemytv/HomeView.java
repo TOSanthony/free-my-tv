@@ -1248,7 +1248,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (heroMoving || heroDirty || heroFading) heroLayer.invalidate();
         if (drawerItemsMoving || drawerDirty || bgFading) drawerLayer.invalidate();
         if (gridMoving || gridDirty) sheetLayer.invalidate();
-        if (drawerMoving || bgFading) sky.invalidate();
+        if (drawerMoving || sheetMoving || bgFading) sky.invalidate();
         if (bgFading || (drawerWasMoving && !drawerMoving)) platter.invalidate();
         drawerWasMoving = drawerMoving;
         tilesDirty = statusDirty = heroDirty = drawerDirty = gridDirty = motionDirty = false;
@@ -1706,6 +1706,19 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     private void drawSky(Canvas c) {
         drawLightSky(c);
+        float g = Ui.clamp(sheet.value);
+        if (openFolder == null && g > 0.01f) {   // All Apps: the weather's frosted screen over the whole background, under the dock
+            if (gridBackdrop != null) {
+                tmp.set(0, 0, w, h);
+                imagePaint.setAlpha(Math.round(255 * g));
+                c.drawBitmap(gridBackdrop, null, tmp, imagePaint);
+                imagePaint.setAlpha(255);
+                veil.setColor(Ui.alpha(tone(0x59FFFFFF, 0x66000000), g));
+            } else {
+                veil.setColor(Ui.alpha(tone(0xB8F4F4F8, 0xCC101014), g));
+            }
+            c.drawRect(0, 0, w, h, veil);
+        }
     }
 
     /** Blends a color on top (the drawer's veil) as part of drawing the image, without another layer. */
@@ -2839,6 +2852,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (!sheetOpen || blurred == null) return;
                 gridBackdrop = blurred;
                 sheetLayer.invalidate();
+                sky.invalidate();
             });
         } catch (RuntimeException e) {
             AppLog.w("Grid blur: " + e);
@@ -3186,20 +3200,6 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private void drawSheet(Canvas c) {
         float shift = openFolder != null ? 0 : scroll.value * gridPitchY();
         int n = others.size();
-        if (openFolder == null && (sheetOpen || sheet.value > 0.01f)) {   // the weather's frosted background under the grid
-            c.save();
-            c.clipRect(0, (GRID_TOP - 40) * k, w, h);   // the docked shelf above keeps its own look
-            if (gridBackdrop != null) {
-                tmp.set(0, 0, w, h);
-                imagePaint.setAlpha(255);
-                c.drawBitmap(gridBackdrop, null, tmp, imagePaint);
-                veil.setColor(tone(0x59FFFFFF, 0x66000000));
-            } else {
-                veil.setColor(tone(0xB8F4F4F8, 0xCC101014));
-            }
-            c.drawRect(0, 0, w, h, veil);
-            c.restore();
-        }
         if (openFolder != null) {   // glass over the whole screen behind the folder, then its panel
             if (folderBackdrop != null) {   // frosted: the screen blurred, then a light or smoked tint over it
                 tmp.set(0, 0, w, h);
