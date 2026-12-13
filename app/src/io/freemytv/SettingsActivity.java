@@ -646,7 +646,7 @@ public class SettingsActivity extends Activity {
                     r.add(shownRow(SAVER_ROW));
                     r.add(shownRow(PLAYING_ROW));
                     if (HOME_ROW >= 0) r.add(shownRow(HOME_ROW));
-                    if (youtubeApps.size() > 1) r.add(YOUTUBE_ROW);
+                    r.add(YOUTUBE_ROW);
                     break;
                 case 3:
                     r.add(shownRow(0));
@@ -696,6 +696,7 @@ public class SettingsActivity extends Activity {
             List<String[]> list = new ArrayList<>();
             list.add(new String[] {"", Ui.tr("Automatic")});
             list.addAll(youtubeApps);
+            list.add(new String[] {TizenTubeGet.KEY, Ui.tr("Download TizenTube")});   // always there: also to update it
             openChoices(PICK_YOUTUBE, list, Prefs.youtubeApp());
         }
 
@@ -714,7 +715,12 @@ public class SettingsActivity extends Activity {
         }
 
         private void pickYoutube() {
-            Prefs.setYoutubeApp(choices.get(pickScroll + focus)[0]);
+            String key = choices.get(pickScroll + focus)[0];
+            if (TizenTubeGet.KEY.equals(key)) {   // not a choice: the download starts and the picker stays
+                TizenTubeGet.start(getContext());
+                return;
+            }
+            Prefs.setYoutubeApp(key);
             showSettingsRow(YOUTUBE_ROW);
         }
 
