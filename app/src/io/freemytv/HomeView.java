@@ -3481,8 +3481,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 setStatusItems(st);
                 setDrawerItems(d);
                 if (!(cvteNew && keepOrder)) cvteGenDrawn = cvteGen;   // built from these rows (the buttons too)
-                if (o != null && !sheetOpen) setOthers(o);
-                else if (o != null) appsStale = true;   // All Apps is open: its list comes next time
+                // All Apps open (back from an uninstall or an install): its grid is refreshed too (the focus stays on its
+                // number, an open folder stays open); only while an app is being lifted does the list wait.
+                if (o != null && !(sheetOpen && (reordering || gridMoving || crossBusy))) setOthers(o);
+                else if (o != null) appsStale = true;   // read again when the move ends
             });
         });
     }
