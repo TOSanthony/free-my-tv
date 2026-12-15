@@ -7,10 +7,12 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [main, gradle-iptv]
     paths:
       - "app/**"
       - "build.sh"
+      - "build.gradle"
+      - "settings.gradle"
       - "tools/make_zones.py"
       - ".github/workflows/release.yml"
   workflow_dispatch:
@@ -62,8 +64,14 @@ jobs:
           grep -q "RELEASE_CERT = \"$CERT\"" app/src/io/freemytv/Updates.java
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "CERT=$CERT" >> "$GITHUB_ENV"
-      - name: Build
-        run: ./build.sh --generic
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build (Gradle, as the release APK: no config.properties, the project's key)
+        run: |
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          gradle --no-daemon assembleRelease -Pgeneric
+          cp app/build/outputs/apk/release/FreeMyTV.apk FreeMyTV.apk
       - name: Check the signature
         run: |
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
