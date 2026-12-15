@@ -495,6 +495,7 @@ public class SettingsActivity extends Activity {
          */
         private void loadBackground() {
             backgroundImage = null;
+            if (night) return;   // dark: deep black (the gradient), not the grey picture
             for (String name : new String[] {night ? "settings-background-dark.png" : "settings-background-light.png",
                     "settings-background.png"}) {
                 try (java.io.InputStream in = getContext().getAssets().open(name)) {
@@ -546,7 +547,7 @@ public class SettingsActivity extends Activity {
             scene.setSize(w, h);
             Symbols.warm(getContext(), "sparkles", 230 * k);
             bgPaint = new Paint();
-            bgPaint.setShader(Ui.gradient(h, tone(0xFFF5F5F7, 0xFF1C1C1E), tone(0xFFE2E2E7, 0xFF0B0B0D)));   // the home screen's own
+            bgPaint.setShader(Ui.gradient(h, tone(0xFFF5F5F7, 0xFF000000), tone(0xFFE2E2E7, 0xFF000000)));   // the home screen's own
             loadPicture();
             loadBackground();
             iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
