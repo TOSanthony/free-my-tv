@@ -161,7 +161,7 @@ public class SettingsActivity extends Activity {
 
     static final class SettingsView extends View implements Choreographer.FrameCallback {
         private static final int MAIN = 0, HOME_CHOICE = 1, HOME_SETTINGS = 2, REMOTE_KEYS = 3, PICKER = 4, SHELF_EDIT = 5,
-                POWER = 6, TMDB_KEY = 7, PICKS = 8, PICK_FROM = 9, WATCH_APPS = 10;
+                POWER = 6, TMDB_KEY = 7, PICKS = 8, PICK_FROM = 9, WATCH_APPS = 10, IPTV_MENU = 11, IPTV_LIST = 12;
         private static final float LIST_ROW_H = 66, LIST_ROW_GAP = 14;
         private static final int PICK_VISIBLE = 9;
         private static final float LIST_X = 1060, LIST_R = 1820, LIST_TOP = 160, ROW_GAP = 8, CHOICE_H = 104;
@@ -257,6 +257,7 @@ public class SettingsActivity extends Activity {
                 checkDebugging();
                 fireService = HomeMode.fireServiceOn(getContext());
                 sleepLeft = SleepTimer.minutesLeft(getContext());
+                if (screen == IPTV_LIST) loadIptv();   // its guide and its playlist change on their own
                 hasKey = Recs.hasKey(getContext());
                 recs = Recs.status(getContext());
                 String updatesWas = updatesValue();
@@ -298,7 +299,7 @@ public class SettingsActivity extends Activity {
                         + ":" + hasKey + ":" + pendingAt + ":" + stalled + ":" + busy() + ":" + updatesValue()
                         + ":" + (Trakt.available() ? traktValue() : "") + ":" + (Plex.available() ? watchValue(Plex.PKG) : "")
                         + ":" + System.currentTimeMillis() / 60_000
-                        + ":" + (screen == HOME_SETTINGS ? Photos.files(getContext()).size() : 0) + ":" + BurnIn.step() + ":" + fireService;
+                        + ":" + (screen == HOME_SETTINGS ? Photos.files(getContext()).size() : 0) + ":" + BurnIn.step() + ":" + fireService + ":" + iptv;
                 if (!stamp.equals(pollStamp)) invalidate();
                 pollStamp = stamp;
                 handler.postDelayed(this, busy() || updating() ? 500 : 2000);
@@ -372,6 +373,8 @@ public class SettingsActivity extends Activity {
                 case HOME_SETTINGS:
                 case REMOTE_KEYS:
                 case PICKS:
+                case IPTV_MENU:
+                case IPTV_LIST:
                 case POWER: {
                     boolean keys = screen == REMOTE_KEYS;
                     String[] labels = listLabels(), values = listValues();
@@ -785,6 +788,136 @@ public class SettingsActivity extends Activity {
                     : Ui.tr("The TV didn't let tvOS run in the background, so nothing changed. Try again in a minute.");
         }
 
+        // MARK: - IPTV (the merged app's settings: read and written in its own process through IptvSettingsProvider)
+
+        private static final android.net.Uri IPTV_URI = android.net.Uri.parse("content://io.freemytv.iptv");
+        private Bundle iptv = new Bundle();   // the last answer: theme, ext, sounds, epg, epgBusy, signedIn, xtream, updated
+        private int iptvCat;                  // the group on screen: 0 Display, 1 Playback, 2 Content, 3 Maintenance
+        private boolean iptvLoading, iptvUpdating;
+        private long iptvUpdatedBefore, iptvUpdatingAt;
+
+        /** Asks IPTV's process for every value, off the UI thread (it may have to start it). */
+        private void loadIptv() {
+            if (iptvLoading) return;
+            iptvLoading = true;
+            final Context c = getContext().getApplicationContext();
+            new Thread(() -> {
+                Bundle got = null;
+                try {
+                    got = c.getContentResolver().call(IPTV_URI, "get", null, null);
+                } catch (RuntimeException e) {
+                    AppLog.w("IPTV settings unreachable: " + e.getClass().getSimpleName());
+                }
+                final Bundle b = got;
+                post(() -> {
+                    iptvLoading = false;
+                    if (b == null || b.containsKey("error")) return;
+                    iptv = b;
+                    if (iptvUpdating && (b.getLong("updated") != iptvUpdatedBefore
+                            || SystemClock.uptimeMillis() - iptvUpdatingAt > 120_000)) iptvUpdating = false;
+                    invalidate();
+                });
+            }, "iptv-get").start();
+        }
+
+        private void callIptv(final String method, final String key, final Bundle extras) {
+            final Context c = getContext().getApplicationContext();
+            new Thread(() -> {
+                try {
+                    c.getContentResolver().call(IPTV_URI, method, key, extras);
+                } catch (RuntimeException e) {
+                    AppLog.w("IPTV setting refused: " + e.getClass().getSimpleName());
+                }
+                post(this::loadIptv);
+            }, "iptv-set").start();
+        }
+
+        private String iptvLabels0() {
+            String[] g = iptvLabels(true);
+            return iptvCat < g.length ? g[iptvCat] : "IPTV";
+        }
+
+        private String[] iptvLabels() {
+            return iptvLabels(screen == IPTV_MENU);
+        }
+
+        private String[] iptvLabels(boolean menu) {
+            if (menu) return new String[] {Ui.tr("Display"), Ui.tr("Playback"), Ui.tr("Content"), Ui.tr("Maintenance")};
+            switch (iptvCat) {
+                case 0: return new String[] {Ui.tr("Theme"), Ui.tr("Navigation sounds")};
+                case 1: return new String[] {Ui.tr("Channel format")};
+                case 2: return new String[] {Ui.tr("TV Guide (EPG)")};
+                default: return new String[] {Ui.tr("Update playlist")};
+            }
+        }
+
+        private String[] iptvValues() {
+            if (screen == IPTV_MENU) return new String[] {"›", "›", "›", "›"};
+            String none = Ui.tr("Not applicable");
+            boolean xtream = iptv.getBoolean("xtream");
+            switch (iptvCat) {
+                case 0: {
+                    String[] themes = {Ui.tr("unit|Automatic"), Ui.tr("Light"), Ui.tr("Dark")};
+                    return new String[] {themes[Math.max(0, Math.min(2, iptv.getInt("theme")))],
+                            iptv.getBoolean("sounds", true) ? Ui.tr("On") : Ui.tr("Off")};
+                }
+                case 1:
+                    return new String[] {xtream ? ("ts".equals(iptv.getString("ext")) ? "TS" : "M3U8 (HLS)") : none};
+                case 2:
+                    return new String[] {!xtream ? none : iptv.getBoolean("epgBusy") ? Ui.tr("Updating…")
+                            : iptv.getBoolean("epg") ? Ui.tr("On") : Ui.tr("Off")};
+                default: {
+                    long at = iptv.getLong("updated");
+                    return new String[] {!iptv.getBoolean("signedIn") ? none : iptvUpdating ? Ui.tr("Updating…")
+                            : at == 0 ? Ui.tr("Not set")
+                            : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, Ui.locale())
+                                    .format(new java.util.Date(at))};
+                }
+            }
+        }
+
+        /** ← → and OK on an IPTV row: the value changes here at once and is written in IPTV's process. */
+        private void adjustIptv(int dir) {
+            boolean xtream = iptv.getBoolean("xtream");
+            Bundle v = new Bundle();
+            switch (iptvCat) {
+                case 0:
+                    if (focus == 0) {
+                        int to = (iptv.getInt("theme") + dir + 3) % 3;
+                        iptv.putInt("theme", to);
+                        v.putInt("value", to);
+                        callIptv("set", "theme", v);
+                    } else {
+                        boolean to = !iptv.getBoolean("sounds", true);
+                        iptv.putBoolean("sounds", to);
+                        v.putBoolean("value", to);
+                        callIptv("set", "sounds", v);
+                    }
+                    break;
+                case 1:
+                    if (!xtream) return;
+                    String ext = "ts".equals(iptv.getString("ext")) ? "m3u8" : "ts";
+                    iptv.putString("ext", ext);
+                    v.putString("value", ext);
+                    callIptv("set", "ext", v);
+                    break;
+                case 2:
+                    if (!xtream || iptv.getBoolean("epgBusy")) return;
+                    boolean on = !iptv.getBoolean("epg");
+                    iptv.putBoolean("epg", on);
+                    if (on) iptv.putBoolean("epgBusy", true);
+                    v.putBoolean("value", on);
+                    callIptv("set", "epg", v);
+                    break;
+                default:
+                    if (!iptv.getBoolean("signedIn") || iptvUpdating) return;
+                    iptvUpdating = true;
+                    iptvUpdatedBefore = iptv.getLong("updated");
+                    iptvUpdatingAt = SystemClock.uptimeMillis();
+                    callIptv("refresh", null, null);
+            }
+        }
+
         private int rowCount() {
             switch (screen) {
                 case MAIN: return Math.min(PICK_VISIBLE, MAIN_ROWS);
@@ -793,6 +926,8 @@ public class SettingsActivity extends Activity {
                 case PICKER: return Math.min(PICK_VISIBLE, pickLabels.size());
                 case SHELF_EDIT: return Math.min(PICK_VISIBLE, shelfRows.size());
                 case POWER: return powerRows().length;
+                case IPTV_MENU:
+                case IPTV_LIST: return iptvLabels().length;
                 case TMDB_KEY: return keyRowIds.length;
                 case PICKS: return picksLabels().length;
                 case PICK_FROM: return Math.min(PICK_VISIBLE, services.size());
@@ -1202,7 +1337,7 @@ public class SettingsActivity extends Activity {
                     if (down && screen == SHELF_EDIT) {
                         moveShelfApp(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
                         spoken.focusMoved();   // TalkBack reads the new value or place
-                    } else if (down && (screen == HOME_SETTINGS || screen == REMOTE_KEYS || screen == POWER || screen == PICKS || screen == PICK_FROM)) {
+                    } else if (down && (screen == HOME_SETTINGS || screen == REMOTE_KEYS || screen == POWER || screen == PICKS || screen == PICK_FROM || screen == IPTV_LIST)) {
                         adjust(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
                     }
                     whyRows = null;   // a value or the rows' order changed: what each row needs may have too
@@ -1247,6 +1382,12 @@ public class SettingsActivity extends Activity {
                                 screen = REMOTE_KEYS;
                             } else if (screen == TMDB_KEY) {
                                 closeKeyScreen();
+                            } else if (screen == IPTV_LIST) {
+                                screen = IPTV_MENU;
+                                focus = iptvCat;
+                            } else if (screen == IPTV_MENU) {
+                                screen = MAIN;
+                                focusMain(M_IPTV);
                             } else if (screen == PICKS) {
                                 showSettingsRow(shownRow(PICKS_ROW));
                             } else if (screen == PICK_FROM) {
@@ -1755,11 +1896,11 @@ public class SettingsActivity extends Activity {
         }
 
         private String[] listLabels() {
-            return screen == REMOTE_KEYS ? keyLabels() : screen == POWER ? powerLabels() : screen == PICKS ? picksLabels() : homeLabels();
+            return screen == IPTV_MENU || screen == IPTV_LIST ? iptvLabels() : screen == REMOTE_KEYS ? keyLabels() : screen == POWER ? powerLabels() : screen == PICKS ? picksLabels() : homeLabels();
         }
 
         private String[] listValues() {
-            return screen == REMOTE_KEYS ? keyValues() : screen == POWER ? powerValues() : screen == PICKS ? picksValues() : homeValues();
+            return screen == IPTV_MENU || screen == IPTV_LIST ? iptvValues() : screen == REMOTE_KEYS ? keyValues() : screen == POWER ? powerValues() : screen == PICKS ? picksValues() : homeValues();
         }
 
         private static String onOff(boolean on) {
@@ -1894,6 +2035,10 @@ public class SettingsActivity extends Activity {
                     SleepOverlay.update(getContext());
                 }
                 focus = powerFocus(row);   // rows come and go with the switches above them
+                return;
+            }
+            if (screen == IPTV_LIST) {
+                adjustIptv(dir);
                 return;
             }
             if (screen == PICK_FROM) {
@@ -2958,7 +3103,7 @@ public class SettingsActivity extends Activity {
             String[] labels = listLabels();
             String[] values = listValues();
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            pageTitle = keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
+            pageTitle = screen == IPTV_MENU ? "IPTV" : screen == IPTV_LIST ? iptvLabels0() : keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
             float pitch = LIST_ROW_H + LIST_ROW_GAP;
             int from = keys ? 0 : Math.min(pickScroll, Math.max(0, labels.length - rowCount()));
             int rows = keys ? Math.min(labels.length, values.length)
@@ -3132,6 +3277,21 @@ public class SettingsActivity extends Activity {
         private void activate() {
             Context c = getContext();
             if (tellWhy()) return;
+            if (screen == IPTV_MENU) {
+                iptvCat = focus;
+                screen = IPTV_LIST;
+                focus = 0;
+                for (Spring sp : pop) sp.snap(0);
+                invalidate();
+                spoken.focusMoved();
+                return;
+            }
+            if (screen == IPTV_LIST) {
+                adjustIptv(1);
+                invalidate();
+                spoken.focusMoved();
+                return;
+            }
             if (screen == HOME_CHOICE) {
                 boolean wantFree = focus == 0;
                 // tvOS again while a launcher they installed holds Home: the switch takes it back.
@@ -3286,13 +3446,10 @@ public class SettingsActivity extends Activity {
                 screen = POWER;
                 focus = 0;
             } else if (pickScroll + focus == M_IPTV) {
-                // The IPTV app's own settings (its Réglages tab), in its process.
-                try {
-                    activity.startActivity(new Intent().setClassName(activity, "io.freemytv.iptv.MainActivity")
-                            .putExtra("tab", 5).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (RuntimeException e) {
-                    AppLog.w("IPTV didn't open: " + e.getClass().getSimpleName());
-                }
+                pickScroll = 0;
+                screen = IPTV_MENU;
+                focus = 0;
+                loadIptv();
             } else {
                 // As the drawer's TV Settings: where nothing answers the standard request (an HY300 Pro+ in tvOS
                 // mode, #379), Android TV's own settings, and never a crash.

@@ -395,6 +395,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|uiMode"
             android:launchMode="singleTask"
             android:windowSoftInputMode="stateHidden|adjustPan" />
+        <provider
+            android:name=".iptv.IptvSettingsProvider"
+            android:authorities="io.freemytv.iptv"
+            android:process=":iptv"
+            android:exported="false" />
         <activity
             android:name=".iptv.PlayerActivity"
             android:process=":iptv"
