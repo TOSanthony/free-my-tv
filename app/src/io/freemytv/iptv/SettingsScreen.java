@@ -174,10 +174,6 @@ final class SettingsScreen extends Pane {
         return p;
     }
 
-    @Override public void updateChanged() {
-        refreshValues();
-    }
-
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         refreshValues();
