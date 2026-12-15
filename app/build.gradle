@@ -1,0 +1,270 @@
+// Builds FreeMyTV.apk with Gradle (it replaces build.sh):
+//   gradle assembleRelease             with config.properties (your city, your TMDB key)
+//   gradle assembleRelease -Pgeneric   without it, as the APK on GitHub's releases: no key, and the TV's time zone gives the city
+// The APK is app/build/outputs/apk/release/FreeMyTV.apk. Releases sign with the project's key:
+//   FREEMYTV_KEYSTORE=<its file> FREEMYTV_KEYSTORE_PASS=<its password> (FREEMYTV_KEY_ALIAS if it isn't the first alias)
+import java.util.regex.Pattern
+
+plugins {
+    id 'com.android.application'
+}
+
+// --- Settings: config.properties -> Config.java and network_security_config.xml (what build.sh did)
+
+abstract class GenConfig extends DefaultTask {
+    @Input abstract Property<Boolean> getGeneric()
+    @Internal abstract DirectoryProperty getRootDir()
+    @OutputDirectory abstract DirectoryProperty getJavaOut()
+    @OutputDirectory abstract DirectoryProperty getResOut()
+
+    GenConfig() {
+        outputs.upToDateWhen { false }   // cheap, and config.properties lives outside the task's inputs
+    }
+
+    @TaskAction
+    void generate() {
+        File root = rootDir.get().asFile
+        boolean gen = generic.get()
+        List<String> lines = []
+        if (!gen) {
+            File cfg = new File(root, 'config.properties')
+            if (!cfg.exists()) {
+                cfg.bytes = new File(root, 'config.example.properties').bytes
+                logger.warn('Created config.properties: add your TMDB key and your city there (optional), then build again.')
+            }
+            // Notepad's "Unicode" is UTF-16: no key would be found in it, and every default would be built without a word.
+            byte[] head = cfg.bytes
+            if (head.length >= 2 && ((head[0] & 0xff) == 0xff && (head[1] & 0xff) == 0xfe || (head[0] & 0xff) == 0xfe && (head[1] & 0xff) == 0xff)) {
+                throw new GradleException('config.properties is saved as UTF-16 (Notepad\'s "Unicode"). Save it as UTF-8 and build again.')
+            }
+            lines = cfg.getText('UTF-8').readLines()
+        }
+        def prop = { String key, String def ->
+            String v = null
+            Pattern re = Pattern.compile('^\\s*' + Pattern.quote(key) + '\\s*=')
+            for (String line : lines) if (re.matcher(line).find()) v = line.substring(line.indexOf('=') + 1)
+            if (v == null) return def
+            v = v.trim().replace('"', '').replace('\\', '')
+            return v.isEmpty() ? def : v
+        }
+        def number = { String key, String def ->
+            String v = prop(key, def)
+            if (!(v ==~ /^-?[0-9]+(\.[0-9]+)?$/)) throw new GradleException("config.properties: ${key} must be a number (got \"${v}\")")
+            return v
+        }
+        String lat = '', lon = '', region = '', currency = ''
+        if (!gen) {
+            lat = number('latitude', '40.7128')
+            lon = number('longitude', '-74.0060')
+            region = prop('tmdb_region', 'US')
+            currency = prop('currency', 'USD')
+        }
+        boolean assist = prop('disable_assistant', 'false') == 'true'
+        boolean crypto = prop('show_crypto', 'true') == 'true'
+        boolean animation = prop('hide_animation', 'false') == 'true'
+        boolean saver = prop('screensaver', 'true') != 'false'
+        boolean stremio = prop('open_in_stremio', 'false') == 'true'
+        boolean nuvio = prop('open_in_nuvio', 'false') == 'true'
+        boolean cecUnmute = prop('cec_unmute', 'false') == 'true'
+        boolean lampa = prop('open_in_lampa', 'false') == 'true'
+        if (prop('kids_picks', 'false').toLowerCase() == 'true') {
+            logger.warn('config.properties: kids_picks works on LG and Samsung only for now. This Google TV app\'s picks are NOT filtered.')
+        }
+
+        // Servers on your own network (Immich, Home Assistant...) often answer in plain HTTP. One rule for all of them: a
+        // server given as http:// must be on the local network, and only its host may skip HTTPS (network_security_config.xml).
+        List<String> lanHosts = []
+        def lanHost = { String host ->
+            String h = host.toLowerCase()
+            def m = (h =~ /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/)
+            if (m.matches()) {
+                int a = m.group(1) as int
+                int b = m.group(2) as int
+                return a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168)
+            }
+            return (h ==~ /^[a-z0-9-]+$/) || (h ==~ /^[a-z0-9.-]+\.(local|lan|home\.arpa)$/)
+        }
+        def lanServer = { String key ->
+            String v = prop(key, '')
+            if (v.isEmpty() || v.startsWith('https://')) return
+            if (!v.startsWith('http://')) throw new GradleException("config.properties: ${key} must start with http:// or https:// (got \"${v}\")")
+            String host = v.substring(7).replaceFirst('[/?].*$', '').replaceFirst(':[0-9]+$', '').toLowerCase()
+            if (!lanHost(host)) {
+                throw new GradleException("config.properties: ${key} in plain http:// must be on your own network (a private address like " +
+                        "192.168.1.20, or a .local, .lan or .home.arpa name); use https:// for anything else (over Tailscale, the " +
+                        "server's https://<machine>.<tailnet>.ts.net address). Got \"${v}\"")
+            }
+            if (!lanHosts.contains(host)) lanHosts.add(host)
+        }
+        lanServer('immich_server')
+        lanServer('home_assistant_url')
+        // Keys that would let another app on the TV into the user's own servers stay out of the APK (tools/send_key.py).
+        for (String key : ['immich_api_key', 'home_assistant_token']) {
+            if (!prop(key, '').isEmpty()) {
+                logger.warn("config.properties: ${key} isn't built into the app (any app on the TV could read it there).\n" +
+                        "Send it to the TV instead (python3 tools/send_key.py <TV IP> ${key}), then remove it here.")
+            }
+        }
+        boolean ha = !prop('home_assistant_url', '').isEmpty() && !prop('home_assistant_entities', '').isEmpty()
+
+        File javaDir = new File(javaOut.get().asFile, 'io/freemytv')
+        javaDir.mkdirs()
+        new File(javaDir, 'Config.java').setText("""package io.freemytv;
+
+/** Generated by Gradle from config.properties: edit that file, not this one. */
+final class Config {
+    private Config() {}
+
+    static final String TMDB_KEY = "${prop('tmdb_key', '')}";
+    static final String WATCHMODE_KEY = "${prop('watchmode_key', '')}";
+    static final String PLEX_URL = "${prop('plex_url', '')}";
+    static final String PLEX_TOKEN = "${prop('plex_token', '')}";
+    static final String TRAKT_CLIENT_ID = "${prop('trakt_client_id', '')}";
+    static final String TMDB_REGION = "${region}";
+    static final String LATITUDE = "${lat}";
+    static final String LONGITUDE = "${lon}";
+    static final String CITY = "${prop('city', '')}";
+    static final String LANGUAGE = "${prop('language', 'auto')}";
+    static final String CURRENCY = "${currency}";
+    static final String TEMPERATURE = "${prop('temperature', 'auto')}";
+    static final String HIDE_SERVICES = "${prop('hide_services', '')}";
+    static final String CEC_WAKE = "${prop('cec_wake', '')}";   // a box behind an HDMI input to wake over CEC ("1.1.0.0")
+    static final String THEME = "${prop('theme', 'auto')}";
+    static final String IMMICH_SERVER = "${prop('immich_server', '')}";
+    static final String HA_URL = "${prop('home_assistant_url', '')}";
+    static final String HA_ENTITIES = "${prop('home_assistant_entities', '')}";
+    static final boolean HOME_ASSISTANT = ${ha};   // home_assistant_url and _entities set: Home Settings shows its row
+    static final boolean DISABLE_ASSISTANT = ${assist};
+    static final boolean SHOW_CRYPTO = ${crypto};
+    static final boolean HIDE_ANIMATION = ${animation};
+    static final boolean SCREENSAVER = ${saver};   // false: the TV keeps its own
+    static final boolean GENERIC = ${gen};   // built with -Pgeneric, as the APK on GitHub's releases (Updates)
+    static final boolean OPEN_IN_STREMIO = ${stremio};
+    static final boolean OPEN_IN_NUVIO = ${nuvio};
+    static final boolean CEC_UNMUTE = ${cecUnmute};   // undo the Mute an Amlogic TV presses on the soundbar as it starts
+    static final boolean OPEN_IN_LAMPA = ${lampa};
+}
+""", 'UTF-8')
+
+        // HTTPS everywhere, except the hosts lanServer let through (servers on your own network, in plain http://)
+        File xmlDir = new File(resOut.get().asFile, 'xml')
+        xmlDir.mkdirs()
+        StringBuilder x = new StringBuilder()
+        x << '<?xml version="1.0" encoding="utf-8"?>\n'
+        x << '<!-- Generated by Gradle from config.properties: edit that file, not this one. -->\n'
+        x << '<network-security-config>\n'
+        x << '    <base-config cleartextTrafficPermitted="false" />\n'
+        if (!lanHosts.isEmpty()) {
+            x << '    <domain-config cleartextTrafficPermitted="true">\n'
+            for (String h : lanHosts) x << "        <domain includeSubdomains=\"false\">${h}</domain>\n"
+            x << '    </domain-config>\n'
+        }
+        x << '</network-security-config>\n'
+        new File(xmlDir, 'network_security_config.xml').setText(x.toString(), 'UTF-8')
+    }
+}
+
+def isGeneric = project.hasProperty('generic')
+
+// The version is the manifest's (releases edit it there).
+def manifestText = file('AndroidManifest.xml').text
+def versionCodeNow = (manifestText =~ /android:versionCode="(\d+)"/)[0][1] as int
+def versionNameNow = (manifestText =~ /android:versionName="([^"]+)"/)[0][1]
+
+// --- Signing: the project's key for releases, else your own (created once; updates need the same key, so keep it)
+def releaseKs = System.getenv('FREEMYTV_KEYSTORE')
+def releasePass = System.getenv('FREEMYTV_KEYSTORE_PASS')
+def releaseAlias = System.getenv('FREEMYTV_KEY_ALIAS')
+if (releaseKs) {
+    if (!releasePass) throw new GradleException('FREEMYTV_KEYSTORE_PASS is empty')
+    if (!releaseAlias) {   // the first alias, as apksigner took it
+        def store = java.security.KeyStore.getInstance(new File(releaseKs), releasePass.toCharArray())
+        releaseAlias = store.aliases().nextElement()
+    }
+} else {
+    File own = rootProject.file('freemytv.keystore')
+    if (!own.exists()) {
+        def keytool = new File(System.getProperty('java.home'), 'bin/keytool').absolutePath
+        def proc = new ProcessBuilder(keytool, '-genkeypair', '-keystore', own.absolutePath, '-alias', 'freemytv', '-keyalg', 'RSA',
+                '-keysize', '2048', '-validity', '20000', '-storepass', 'freemytv', '-keypass', 'freemytv', '-dname', 'CN=Free My TV')
+                .redirectErrorStream(true).start()
+        proc.inputStream.text
+        if (proc.waitFor() != 0) throw new GradleException("keytool couldn't make ${own}")
+    }
+}
+
+android {
+    namespace 'io.freemytv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.freemytv'
+        minSdk 26
+        targetSdk 33
+        versionCode versionCodeNow
+        versionName versionNameNow
+    }
+
+    // The sources, resources and assets keep the places build.sh knew.
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+
+    // Fonts uncompressed: Android reads them straight from the APK.
+    androidResources {
+        noCompress 'ttf'
+    }
+
+    signingConfigs {
+        release {
+            if (releaseKs) {
+                storeFile file(releaseKs)
+                storePassword releasePass
+                keyAlias releaseAlias
+                keyPassword releasePass
+            } else {
+                storeFile rootProject.file('freemytv.keystore')
+                storePassword 'freemytv'
+                keyAlias 'freemytv'
+                keyPassword 'freemytv'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { outputFileName = 'FreeMyTV.apk' }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def gen = tasks.register("generate${variant.name.capitalize()}Config", GenConfig) { t ->
+            t.generic.set(isGeneric)
+            t.rootDir.set(rootProject.layout.projectDirectory)
+        }
+        variant.sources.java.addGeneratedSourceDirectory(gen, { it.javaOut })
+        variant.sources.res.addGeneratedSourceDirectory(gen, { it.resOut })
+    }
+}
