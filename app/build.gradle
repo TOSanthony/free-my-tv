@@ -39,16 +39,16 @@ abstract class GenConfig extends DefaultTask {
             }
             lines = cfg.getText('UTF-8').readLines()
         }
-        def prop = { String key, String def ->
+        def prop = { String key, String dflt ->
             String v = null
             Pattern re = Pattern.compile('^\\s*' + Pattern.quote(key) + '\\s*=')
             for (String line : lines) if (re.matcher(line).find()) v = line.substring(line.indexOf('=') + 1)
-            if (v == null) return def
+            if (v == null) return dflt
             v = v.trim().replace('"', '').replace('\\', '')
-            return v.isEmpty() ? def : v
+            return v.isEmpty() ? dflt : v
         }
-        def number = { String key, String def ->
-            String v = prop(key, def)
+        def number = { String key, String dflt ->
+            String v = prop(key, dflt)
             if (!(v ==~ /^-?[0-9]+(\.[0-9]+)?$/)) throw new GradleException("config.properties: ${key} must be a number (got \"${v}\")")
             return v
         }
