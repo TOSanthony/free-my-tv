@@ -360,7 +360,7 @@ public class SettingsActivity extends Activity {
                     String[] names = {Ui.tr("Screensaver, preview"), Ui.tr("Display"), Ui.tr("Weather"),
                             Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
                             Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"), Ui.tr("Remote Buttons"),
-                            Ui.tr("Sleep Timer"), Ui.tr("IPTV"), Ui.tr("TV Settings")};
+                            Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
                     return row - 1 < names.length ? names[row - 1] : "";
                 }
                 case HOME_CHOICE: {
@@ -610,7 +610,7 @@ public class SettingsActivity extends Activity {
         // The main menu's rows (their numbers): the mode, the screensaver, five groups of what Home Settings held,
         // then the editors and TV Settings. A group opens HOME_SETTINGS showing only its own rows (catRows).
         private static final int M_HOME = 0, M_SAVER = 1, M_DISPLAY = 2, M_WEATHER = 3, M_CONTENT = 4, M_GENERAL = 5,
-                M_MAINT = 6, M_SHELF = 7, M_TOP = 8, M_INPUTS = 9, M_REMOTE = 10, M_SLEEP = 11, M_IPTV = 12, M_TV = 13, MAIN_ROWS = 14;
+                M_MAINT = 6, M_SHELF = 7, M_TOP = 8, M_INPUTS = 9, M_REMOTE = 10, M_SLEEP = 11, M_IPTV = 12, MAIN_ROWS = 13;   // M_IPTV is "TV Settings": the IPTV settings
         /** A row with no place in the full list (it exists only where the TV has two YouTube apps): its own number. */
         private static final int YOUTUBE_ROW = 1000;
         private List<String[]> youtubeApps = new ArrayList<>();   // read when a group opens, not while drawing
@@ -1137,8 +1137,8 @@ public class SettingsActivity extends Activity {
             String[] labels = {Ui.tr("Home Screen"), Ui.tr("Screensaver"),
                     Ui.tr("Display"), Ui.tr("Weather"), Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
                     Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"),
-                    Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("IPTV"), Ui.tr("TV Settings")};
-            String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", "", ""};
+                    Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
+            String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", ""};
             int rows = Math.min(rowCount(), labels.length);
             for (int i = 0; i < rows; i++) {
                 int a = pickScroll + i;
@@ -3252,7 +3252,7 @@ public class SettingsActivity extends Activity {
             String[] labels = listLabels();
             String[] values = listValues();
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            pageTitle = screen == IPTV_MENU ? "IPTV" : screen == IPTV_LIST ? iptvTitle() : keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
+            pageTitle = screen == IPTV_MENU ? Ui.tr("TV Settings") : screen == IPTV_LIST ? iptvTitle() : keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
             float pitch = LIST_ROW_H + LIST_ROW_GAP;
             int from = keys ? 0 : Math.min(pickScroll, Math.max(0, labels.length - rowCount()));
             int rows = keys ? Math.min(labels.length, values.length)

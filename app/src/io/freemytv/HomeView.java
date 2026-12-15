@@ -4519,7 +4519,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private boolean canToggleShelf(int i) {
         if (!sheetOpen || i >= others.size()) return false;
         HomeApps.Item it = others.get(i);
-        return it.kind == HomeApps.APP && it.pkg != null || HomeApps.TV_SETTINGS_KEY.equals(it.key) || HomeApps.WEATHER_KEY.equals(it.key);
+        return it.kind == HomeApps.APP && it.pkg != null || HomeApps.TV_SETTINGS_KEY.equals(it.key) || HomeApps.WEATHER_KEY.equals(it.key)
+                || HomeApps.IPTV_KEY.equals(it.key);
     }
 
     /** Puts the focused app at the end of the shelf, or takes it off if it's there; a toast says which. */
@@ -4594,7 +4595,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** What a person can move on the shelf: an app or an input (both save their place by key, see ShelfKeys). */
     private static boolean movable(HomeApps.Item it) {
         return it.pkg != null || it.kind == HomeApps.INPUT || it.kind == HomeApps.LIVE_TV || it.kind == HomeApps.WEATHER
-                || HomeApps.TV_SETTINGS_KEY.equals(it.key);
+                || HomeApps.TV_SETTINGS_KEY.equals(it.key) || HomeApps.IPTV_KEY.equals(it.key);
     }
 
     private boolean canReorder() {

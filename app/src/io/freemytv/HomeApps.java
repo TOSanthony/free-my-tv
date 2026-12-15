@@ -81,7 +81,7 @@ final class HomeApps {
     static final String WEATHER_KEY = "weather", TV_SETTINGS_KEY = "tv-settings", IPTV_KEY = "iptv";
     /** Tiles the shelf holds by key, like an input: Weather and TV Settings (ShelfKeys). Home Settings is the top button. */
     private static final List<String> BUILTIN_KEYS = java.util.Collections.unmodifiableList(
-            java.util.Arrays.asList(WEATHER_KEY, TV_SETTINGS_KEY));
+            java.util.Arrays.asList(WEATHER_KEY, TV_SETTINGS_KEY, IPTV_KEY));
     /** Image size of each card (16:9; on screen it shows up to ~330 px wide). */
     static final int TILE_W = 384, TILE_H = 216;
 
@@ -247,7 +247,7 @@ final class HomeApps {
             if (input != null) {
                 // The input as the drawer has it: its icon in white and its name, on a dark card.
                 input.setTile(TV_SETTINGS_KEY.equals(input.key) ? tvSettingsTile(c)
-                        : WEATHER_KEY.equals(input.key) ? weatherTile(c) : inputTile(c, input));
+                        : WEATHER_KEY.equals(input.key) ? weatherTile(c) : IPTV_KEY.equals(input.key) ? iptvTile(c, input) : inputTile(c, input));
                 items.add(input);
                 continue;
             }
@@ -266,7 +266,7 @@ final class HomeApps {
                     it.setTile(tvSettingsTile(c));
                 } else if (isTizenTube(it.label)) {
                     it.label = "YouTube";
-                    it.setTile(appTile(c, null, youtubePackage(c, pkg), 0));
+                    it.setTile(youtubeTile(c, pkg));
                 } else {
                     it.setTile(appTile(c, null, pkg, 0));
                 }
@@ -425,6 +425,11 @@ final class HomeApps {
     private static Item builtinItem(String key) {
         switch (key) {
             case TV_SETTINGS_KEY: return shortcut(SETTINGS, key, Ui.tr("Settings"), "tv_settings");   // the gear card opens tvOS's own settings; the TV's are in the Control Center
+            case IPTV_KEY: {   // IPTV, merged into this app: opens its own screens
+                Item it = shortcut(DEVICE, key, "IPTV", "tv_settings");
+                it.intent = new Intent().setClassName("io.freemytv", "io.freemytv.iptv.MainActivity");
+                return it;
+            }
             default: return shortcut(WEATHER, key, Ui.tr("Weather"), "partly_cloudy_day");
         }
     }
@@ -1166,7 +1171,7 @@ final class HomeApps {
                 hasSettings = true;
             } else if (isTizenTube(app[1])) {
                 it.label = "YouTube";
-                it.setTile(appTile(c, null, youtubePackage(c, pkg), 0));
+                it.setTile(youtubeTile(c, pkg));
             } else {
                 it.setTile(appTile(c, null, pkg, 0));
             }
@@ -1182,10 +1187,8 @@ final class HomeApps {
             items.add(st);
         }
         if (!skip.contains(IPTV_KEY)) {   // IPTV, merged into this app: its own card in All Apps
-            Item iptv = shortcut(DEVICE, IPTV_KEY, "IPTV", "tv_settings");
-            iptv.intent = new Intent().setClassName(c, "io.freemytv.iptv.MainActivity");
-            Bitmap tile = assetTile(c, "iptv-tv");   // app/assets/tiles/iptv-tv.png
-            if (tile != null) iptv.setTile(tile);
+            Item iptv = builtinItem(IPTV_KEY);
+            iptv.setTile(iptvTile(c, iptv));
             items.add(iptv);
         }
         if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
@@ -2087,7 +2090,19 @@ final class HomeApps {
 
     /** TizenTube, the YouTube client: shown as YouTube, on a white card with its own logo, as on Apple TV. */
     static boolean isTizenTube(String label) {
-        return label != null && label.replaceAll("[^A-Za-z0-9]", "").equalsIgnoreCase("tizentube");
+        return label != null && label.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT).startsWith("tizentube");   // also "TizenTube Cobalt"
+    }
+
+    /** IPTV's card: app/assets/tiles/iptv-tv.png, else its icon on a dark card like an input's. */
+    private static Bitmap iptvTile(Context c, Item it) {
+        Bitmap own = assetTile(c, "iptv-tv");
+        return own != null ? own : inputTile(c, it);
+    }
+
+    /** TizenTube's card: your own tiles/youtube.png (even where YouTube isn't installed), else YouTube's banner. */
+    private static Bitmap youtubeTile(Context c, String own) {
+        Bitmap mine = assetTile(c, "youtube");
+        return mine != null ? mine : appTile(c, null, youtubePackage(c, own), 0);
     }
 
     /** The banner TizenTube wears: YouTube's own, where YouTube is installed (else its own). */
@@ -2109,7 +2124,11 @@ final class HomeApps {
             Bitmap own = assetTile(c, "settings", h);
             return own != null ? own : tvSettingsTile(c);
         }
-        if (isTizenTube(label)) pkg = youtubePackage(c, pkg);
+        if (isTizenTube(label)) {
+            Bitmap mine = assetTile(c, "youtube", h);
+            if (mine != null) return mine;
+            pkg = youtubePackage(c, pkg);
+        }
         String ownName = ownTileName(c, pkg);
         if (ownName != null) {
             Bitmap own = assetTile(c, ownName, h);
