@@ -383,5 +383,29 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- IPTV (tvOS IPTV, merged in): its own process, so its memory and its crashes stay apart from the home screen.
+             No intent filter and not a launcher: Free My TV opens it. Default theme set per activity. -->
+        <activity
+            android:name=".iptv.MainActivity"
+            android:process=":iptv"
+            android:exported="true"
+            android:label="IPTV"
+            android:theme="@style/FreeMyTV.IptvTheme"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".iptv.PlayerActivity"
+            android:process=":iptv"
+            android:exported="false"
+            android:theme="@style/FreeMyTV.IptvTheme"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|screenSize|smallestScreenSize|screenLayout|orientation" />
+        <activity
+            android:name=".iptv.DetailActivity"
+            android:process=":iptv"
+            android:exported="false"
+            android:theme="@style/FreeMyTV.IptvTheme"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode" />
     </application>
 </manifest>
