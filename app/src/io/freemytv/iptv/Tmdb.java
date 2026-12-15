@@ -49,7 +49,8 @@ final class Tmdb {
     private Tmdb() {}
 
     static String key() {
-        return Prefs.get("tmdb", "").trim();
+        String own = Prefs.get("tmdb", "").trim();
+        return own.isEmpty() ? Launcher.tmdbKey() : own;   // the key of Home Settings > TMDB key serves IPTV too
     }
 
     static boolean on() {

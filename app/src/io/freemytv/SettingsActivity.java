@@ -789,119 +789,232 @@ public class SettingsActivity extends Activity {
         }
 
         // MARK: - IPTV (the merged app's settings: read and written in its own process through IptvSettingsProvider)
+        // The theme, the navigation sounds and the TMDB key are this app's own settings: IPTV follows them.
 
         private static final android.net.Uri IPTV_URI = android.net.Uri.parse("content://io.freemytv.iptv");
-        private Bundle iptv = new Bundle();   // the last answer: theme, ext, sounds, epg, epgBusy, signedIn, xtream, updated
-        private int iptvCat;                  // the group on screen: 0 Display, 1 Playback, 2 Content, 3 Maintenance
-        private boolean iptvLoading, iptvUpdating;
-        private long iptvUpdatedBefore, iptvUpdatingAt;
+        private static final int C_PLAYLIST = 0, C_GROUPS = 1, C_PLAYBACK = 2, C_CONTENT = 3, C_MAINT = 4, C_NAMES = 6;
+        private static final int R_TYPE = 0, R_SERVER = 1, R_USER = 2, R_PASS = 3, R_URL = 4, R_GO = 5;
+        private Bundle iptv = new Bundle();       // the last answer (never a password or an address: only whether it is set)
+        private final Bundle iptvStage = new Bundle();   // what was typed here and not sent yet: type, server, user, pass, url
+        private int iptvCat;                      // the group on screen (C_…)
+        private int iptvKind;                     // the groups' kind on screen: 0 TV, 1 Movies, 2 Series
+        private final List<String> iptvNames = new ArrayList<>();
+        private final java.util.Set<String> iptvHidden = new java.util.HashSet<>();
+        private boolean iptvLoading, iptvSigning;
 
         /** Asks IPTV's process for every value, off the UI thread (it may have to start it). */
         private void loadIptv() {
-            if (iptvLoading) return;
-            iptvLoading = true;
+            callIptv("get", null, null);
+        }
+
+        private void callIptv(final String method, final String arg, final Bundle extras) {
             final Context c = getContext().getApplicationContext();
             new Thread(() -> {
                 Bundle got = null;
                 try {
-                    got = c.getContentResolver().call(IPTV_URI, "get", null, null);
+                    got = c.getContentResolver().call(IPTV_URI, method, arg, extras);
                 } catch (RuntimeException e) {
                     AppLog.w("IPTV settings unreachable: " + e.getClass().getSimpleName());
                 }
                 final Bundle b = got;
                 post(() -> {
-                    iptvLoading = false;
                     if (b == null || b.containsKey("error")) return;
                     iptv = b;
-                    if (iptvUpdating && (b.getLong("updated") != iptvUpdatedBefore
-                            || SystemClock.uptimeMillis() - iptvUpdatingAt > 120_000)) iptvUpdating = false;
+                    if (b.containsKey("names") && iptvCat == C_NAMES) {
+                        iptvNames.clear();
+                        iptvNames.addAll(b.getStringArrayList("names"));
+                        iptvHidden.clear();
+                        iptvHidden.addAll(b.getStringArrayList("hidden"));
+                    }
+                    if (iptvSigning && !b.getBoolean("busy")) {
+                        iptvSigning = false;
+                        if (b.getString("loadError", "").isEmpty()) iptvStage.clear();   // it worked: nothing left to send
+                    }
                     invalidate();
                 });
-            }, "iptv-get").start();
+            }, "iptv-call").start();
         }
 
-        private void callIptv(final String method, final String key, final Bundle extras) {
-            final Context c = getContext().getApplicationContext();
-            new Thread(() -> {
-                try {
-                    c.getContentResolver().call(IPTV_URI, method, key, extras);
-                } catch (RuntimeException e) {
-                    AppLog.w("IPTV setting refused: " + e.getClass().getSimpleName());
-                }
-                post(this::loadIptv);
-            }, "iptv-set").start();
+        private boolean iptvScrolls() {
+            return screen == IPTV_LIST && iptvCat == C_NAMES;
         }
 
-        private String iptvLabels0() {
-            String[] g = iptvLabels(true);
-            return iptvCat < g.length ? g[iptvCat] : "IPTV";
+        private String iptvType() {
+            String t = iptvStage.getString("type");
+            if (t == null) t = iptv.getString("type", "");
+            return "m3u".equals(t) ? "m3u" : "xtream";
         }
 
-        private String[] iptvLabels() {
-            return iptvLabels(screen == IPTV_MENU);
+        private int[] playlistRows() {
+            return "m3u".equals(iptvType()) ? new int[] {R_TYPE, R_URL, R_GO} : new int[] {R_TYPE, R_SERVER, R_USER, R_PASS, R_GO};
         }
 
-        private String[] iptvLabels(boolean menu) {
-            if (menu) return new String[] {Ui.tr("Display"), Ui.tr("Playback"), Ui.tr("Content"), Ui.tr("Maintenance")};
+        private String iptvTitle() {
             switch (iptvCat) {
-                case 0: return new String[] {Ui.tr("Theme"), Ui.tr("Navigation sounds")};
-                case 1: return new String[] {Ui.tr("Channel format")};
-                case 2: return new String[] {Ui.tr("TV Guide (EPG)")};
-                default: return new String[] {Ui.tr("Update playlist")};
+                case C_PLAYLIST: return Ui.tr("Playlist");
+                case C_GROUPS: return Ui.tr("Groups");
+                case C_PLAYBACK: return Ui.tr("Playback");
+                case C_CONTENT: return Ui.tr("Content");
+                case C_MAINT: return Ui.tr("Maintenance");
+                default: return new String[] {Ui.tr("Live TV"), Ui.tr("Movies"), Ui.tr("Series")}[iptvKind];
             }
         }
 
+        private String[] iptvLabels() {
+            if (screen == IPTV_MENU) {
+                return new String[] {Ui.tr("Playlist"), Ui.tr("Groups"), Ui.tr("Playback"), Ui.tr("Content"), Ui.tr("Maintenance")};
+            }
+            switch (iptvCat) {
+                case C_PLAYLIST: {
+                    int[] ids = playlistRows();
+                    String[] out = new String[ids.length];
+                    for (int i = 0; i < ids.length; i++) {
+                        out[i] = ids[i] == R_TYPE ? Ui.tr("Type") : ids[i] == R_SERVER ? Ui.tr("Server")
+                                : ids[i] == R_USER ? Ui.tr("Username") : ids[i] == R_PASS ? Ui.tr("Password")
+                                : ids[i] == R_URL ? Ui.tr("Playlist address") : Ui.tr("Sign in");
+                    }
+                    return out;
+                }
+                case C_GROUPS: return new String[] {Ui.tr("Live TV"), Ui.tr("Movies"), Ui.tr("Series")};
+                case C_PLAYBACK: return new String[] {Ui.tr("Channel format")};
+                case C_CONTENT: return new String[] {Ui.tr("TV Guide (EPG)")};
+                case C_MAINT: return new String[] {Ui.tr("Update playlist")};
+                default: {
+                    String[] out = new String[iptvNames.size() + 1];
+                    out[0] = Ui.tr("Show all");
+                    for (int i = 0; i < iptvNames.size(); i++) out[i + 1] = iptvNames.get(i);
+                    return out;
+                }
+            }
+        }
+
+        private boolean iptvSet(String key, String stagedKey) {
+            String v = iptvStage.getString(stagedKey);
+            return v != null && !v.isEmpty() || iptv.getBoolean(key);
+        }
+
         private String[] iptvValues() {
-            if (screen == IPTV_MENU) return new String[] {"›", "›", "›", "›"};
+            if (screen == IPTV_MENU) return new String[] {"›", "›", "›", "›", "›"};
             String none = Ui.tr("Not applicable");
             boolean xtream = iptv.getBoolean("xtream");
             switch (iptvCat) {
-                case 0: {
-                    String[] themes = {Ui.tr("unit|Automatic"), Ui.tr("Light"), Ui.tr("Dark")};
-                    return new String[] {themes[Math.max(0, Math.min(2, iptv.getInt("theme")))],
-                            iptv.getBoolean("sounds", true) ? Ui.tr("On") : Ui.tr("Off")};
+                case C_PLAYLIST: {
+                    int[] ids = playlistRows();
+                    String[] out = new String[ids.length];
+                    for (int i = 0; i < ids.length; i++) {
+                        switch (ids[i]) {
+                            case R_TYPE: out[i] = "m3u".equals(iptvType()) ? "M3U" : "Xtream"; break;
+                            case R_SERVER: out[i] = iptvSet("hasServer", "server") ? Ui.tr("Set") : Ui.tr("Not set"); break;
+                            case R_USER: out[i] = iptvSet("hasUser", "user") ? Ui.tr("Set") : Ui.tr("Not set"); break;
+                            case R_PASS: out[i] = iptvSet("hasPass", "pass") ? Ui.tr("Set") : Ui.tr("Not set"); break;
+                            case R_URL: out[i] = iptvSet("hasUrl", "url") ? Ui.tr("Set") : Ui.tr("Not set"); break;
+                            default:
+                                out[i] = iptv.getBoolean("busy") ? Ui.tr("Signing in…") : iptv.getString("loadError", "").isEmpty() ? "›"
+                                        : iptv.getString("loadError", "");
+                        }
+                    }
+                    return out;
                 }
-                case 1:
+                case C_GROUPS: return new String[] {"›", "›", "›"};
+                case C_PLAYBACK:
                     return new String[] {xtream ? ("ts".equals(iptv.getString("ext")) ? "TS" : "M3U8 (HLS)") : none};
-                case 2:
+                case C_CONTENT:
                     return new String[] {!xtream ? none : iptv.getBoolean("epgBusy") ? Ui.tr("Updating…")
                             : iptv.getBoolean("epg") ? Ui.tr("On") : Ui.tr("Off")};
-                default: {
+                case C_MAINT: {
                     long at = iptv.getLong("updated");
-                    return new String[] {!iptv.getBoolean("signedIn") ? none : iptvUpdating ? Ui.tr("Updating…")
+                    return new String[] {!iptv.getBoolean("signedIn") ? none : iptv.getBoolean("busy") ? Ui.tr("Updating…")
                             : at == 0 ? Ui.tr("Not set")
                             : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, Ui.locale())
                                     .format(new java.util.Date(at))};
                 }
+                default: {
+                    String[] out = new String[iptvNames.size() + 1];
+                    out[0] = "";
+                    for (int i = 0; i < iptvNames.size(); i++) out[i + 1] = iptvHidden.contains(iptvNames.get(i)) ? Ui.tr("Off") : Ui.tr("On");
+                    return out;
+                }
             }
         }
 
-        /** ← → and OK on an IPTV row: the value changes here at once and is written in IPTV's process. */
+        /** OK on an IPTV row: a typed field opens its dialog, the rest changes as the arrows do. */
+        private void activateIptv() {
+            int row = pickScroll + focus;
+            if (iptvCat == C_PLAYLIST) {
+                int id = playlistRows()[Math.min(row, playlistRows().length - 1)];
+                if (id == R_SERVER) askIptvField("server", Ui.tr("Server"), false);
+                else if (id == R_USER) askIptvField("user", Ui.tr("Username"), false);
+                else if (id == R_PASS) askIptvField("pass", Ui.tr("Password"), true);
+                else if (id == R_URL) askIptvField("url", Ui.tr("Playlist address"), false);
+                else adjustIptv(1);
+            } else if (iptvCat == C_GROUPS) {
+                iptvKind = focus;
+                iptvCat = C_NAMES;
+                iptvNames.clear();
+                iptvHidden.clear();
+                focus = 0;
+                pickScroll = 0;
+                callIptv("groups", String.valueOf(iptvKind), null);
+            } else {
+                adjustIptv(1);
+            }
+        }
+
+        /** The on-screen keyboard (an Android dialog, as the TMDB key's): kept here until Sign in sends it. */
+        private void askIptvField(final String key, String title, boolean secret) {
+            final EditText field = new EditText(activity);
+            field.setSingleLine(true);
+            field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            field.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(title)
+                    .setView(field)
+                    .setPositiveButton(Ui.tr("Save"), (d, which) -> stageIptv(key, field.getText().toString()))
+                    .setNegativeButton(Ui.tr("Cancel"), null)
+                    .create();
+            field.setOnEditorActionListener((v, action, event) -> {
+                dialog.dismiss();
+                stageIptv(key, field.getText().toString());
+                return true;
+            });
+            dialog.show();
+        }
+
+        private void stageIptv(String key, String text) {
+            iptvStage.putString(key, text.trim());
+            invalidate();
+            spoken.focusMoved();
+        }
+
+        /** ← → and OK on a row without typing: the value changes here at once and is written in IPTV's process. */
         private void adjustIptv(int dir) {
             boolean xtream = iptv.getBoolean("xtream");
             Bundle v = new Bundle();
+            int row = pickScroll + focus;
             switch (iptvCat) {
-                case 0:
-                    if (focus == 0) {
-                        int to = (iptv.getInt("theme") + dir + 3) % 3;
-                        iptv.putInt("theme", to);
-                        v.putInt("value", to);
-                        callIptv("set", "theme", v);
-                    } else {
-                        boolean to = !iptv.getBoolean("sounds", true);
-                        iptv.putBoolean("sounds", to);
-                        v.putBoolean("value", to);
-                        callIptv("set", "sounds", v);
+                case C_PLAYLIST: {
+                    int id = playlistRows()[Math.min(row, playlistRows().length - 1)];
+                    if (id == R_TYPE) {
+                        iptvStage.putString("type", "m3u".equals(iptvType()) ? "xtream" : "m3u");
+                        focus = Math.min(focus, playlistRows().length - 1);
+                    } else if (id == R_GO && !iptv.getBoolean("busy")) {
+                        Bundle send = new Bundle(iptvStage);
+                        send.putString("type", iptvType());
+                        iptvSigning = true;
+                        callIptv("signin", null, send);
                     }
                     break;
-                case 1:
+                }
+                case C_PLAYBACK: {
                     if (!xtream) return;
                     String ext = "ts".equals(iptv.getString("ext")) ? "m3u8" : "ts";
                     iptv.putString("ext", ext);
                     v.putString("value", ext);
                     callIptv("set", "ext", v);
                     break;
-                case 2:
+                }
+                case C_CONTENT: {
                     if (!xtream || iptv.getBoolean("epgBusy")) return;
                     boolean on = !iptv.getBoolean("epg");
                     iptv.putBoolean("epg", on);
@@ -909,12 +1022,24 @@ public class SettingsActivity extends Activity {
                     v.putBoolean("value", on);
                     callIptv("set", "epg", v);
                     break;
+                }
+                case C_MAINT:
+                    if (iptv.getBoolean("signedIn") && !iptv.getBoolean("busy")) callIptv("refresh", null, null);
+                    break;
+                case C_NAMES: {
+                    if (row == 0) {
+                        iptvHidden.clear();
+                        callIptv("toggle", String.valueOf(iptvKind), null);
+                    } else if (row - 1 < iptvNames.size()) {
+                        String name = iptvNames.get(row - 1);
+                        if (!iptvHidden.remove(name)) iptvHidden.add(name);
+                        v.putString("name", name);
+                        callIptv("toggle", String.valueOf(iptvKind), v);
+                    }
+                    break;
+                }
                 default:
-                    if (!iptv.getBoolean("signedIn") || iptvUpdating) return;
-                    iptvUpdating = true;
-                    iptvUpdatedBefore = iptv.getLong("updated");
-                    iptvUpdatingAt = SystemClock.uptimeMillis();
-                    callIptv("refresh", null, null);
+                    break;
             }
         }
 
@@ -926,8 +1051,8 @@ public class SettingsActivity extends Activity {
                 case PICKER: return Math.min(PICK_VISIBLE, pickLabels.size());
                 case SHELF_EDIT: return Math.min(PICK_VISIBLE, shelfRows.size());
                 case POWER: return powerRows().length;
-                case IPTV_MENU:
-                case IPTV_LIST: return iptvLabels().length;
+                case IPTV_MENU: return iptvLabels().length;
+                case IPTV_LIST: return iptvScrolls() ? Math.min(SETTINGS_VISIBLE, iptvLabels().length) : iptvLabels().length;
                 case TMDB_KEY: return keyRowIds.length;
                 case PICKS: return picksLabels().length;
                 case PICK_FROM: return Math.min(PICK_VISIBLE, services.size());
@@ -1382,6 +1507,11 @@ public class SettingsActivity extends Activity {
                                 screen = REMOTE_KEYS;
                             } else if (screen == TMDB_KEY) {
                                 closeKeyScreen();
+                            } else if (screen == IPTV_LIST && iptvCat == C_NAMES) {
+                                callIptv("reapply", null, null);   // the live lists drop the groups left out
+                                iptvCat = C_GROUPS;
+                                focus = iptvKind;
+                                pickScroll = 0;
                             } else if (screen == IPTV_LIST) {
                                 screen = IPTV_MENU;
                                 focus = iptvCat;
@@ -2606,11 +2736,13 @@ public class SettingsActivity extends Activity {
         }
 
         private boolean scrolling() {
-            return screen == MAIN || screen == PICKER || screen == SHELF_EDIT || screen == HOME_SETTINGS || screen == PICK_FROM || screen == WATCH_APPS;
+            return screen == MAIN || screen == PICKER || screen == SHELF_EDIT || screen == HOME_SETTINGS || screen == PICK_FROM || screen == WATCH_APPS
+                    || iptvScrolls();
         }
 
         private int listSize() {
             if (screen == MAIN) return MAIN_ROWS;
+            if (screen == IPTV_LIST) return iptvLabels().length;
             if (screen == WATCH_APPS) return watchApps == null ? 0 : watchApps.size() + (watchHiddenCount > 0 ? 1 : 0);
             return screen == SHELF_EDIT ? shelfRows.size() : screen == HOME_SETTINGS ? catRows().length : screen == PICK_FROM ? services.size() : pickLabels.size();
         }
@@ -3103,7 +3235,7 @@ public class SettingsActivity extends Activity {
             String[] labels = listLabels();
             String[] values = listValues();
             Paint heading = Ui.text(Ui.displaySemibold, 34 * k, tone(0xFF6E6E73, 0xFFAEAEB2));
-            pageTitle = screen == IPTV_MENU ? "IPTV" : screen == IPTV_LIST ? iptvLabels0() : keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
+            pageTitle = screen == IPTV_MENU ? "IPTV" : screen == IPTV_LIST ? iptvTitle() : keys ? Ui.tr("Remote Buttons") : screen == POWER ? Ui.tr("Sleep Timer") : screen == PICKS ? Ui.tr("Picks") : catName();
             float pitch = LIST_ROW_H + LIST_ROW_GAP;
             int from = keys ? 0 : Math.min(pickScroll, Math.max(0, labels.length - rowCount()));
             int rows = keys ? Math.min(labels.length, values.length)
@@ -3287,7 +3419,7 @@ public class SettingsActivity extends Activity {
                 return;
             }
             if (screen == IPTV_LIST) {
-                adjustIptv(1);
+                activateIptv();
                 invalidate();
                 spoken.focusMoved();
                 return;

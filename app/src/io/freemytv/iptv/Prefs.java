@@ -14,6 +14,7 @@ final class Prefs {
 
     static void init(Context c) {
         DiskCache.init(c);
+        Launcher.init(c);
         if (sp == null) sp = c.getApplicationContext().getSharedPreferences("tvosiptv", Context.MODE_PRIVATE);
     }
 

@@ -41,7 +41,7 @@ final class Click {
     }
 
     static boolean on() {
-        return !"0".equals(Prefs.get("sounds", "1"));
+        return Launcher.sounds();   // Free My TV's Navigation sounds setting
     }
 
     void move() {

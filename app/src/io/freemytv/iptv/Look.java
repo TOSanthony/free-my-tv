@@ -10,11 +10,14 @@ final class Look {
     private Look() {}
 
     static void apply(Context c) {
-        int m = Prefs.themeMode();
-        if (m == 1) {
+        // Free My TV's own theme setting (Display) is IPTV's too.
+        String m = Launcher.theme();
+        if ("light".equals(m)) {
             dark = false;
-        } else if (m == 2) {
+        } else if ("dark".equals(m)) {
             dark = true;
+        } else if ("schedule".equals(m)) {
+            dark = Launcher.darkNow();
         } else {
             int ui = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             dark = ui != Configuration.UI_MODE_NIGHT_NO;

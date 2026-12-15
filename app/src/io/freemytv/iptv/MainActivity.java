@@ -17,7 +17,6 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private View screen;
-    private int themeSeen = -1;   // the theme the screens were built with: tvOS's settings can change it meanwhile
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -69,13 +68,14 @@ public class MainActivity extends Activity {
         super.onStart();
         Epg.start(this);
         Epg.freshen(this);
-        if (screen instanceof HomeScreen && themeSeen != Prefs.themeMode()) showHome(0);
+        boolean wasDark = Look.dark;
+        Look.apply(this);   // Free My TV's settings may have changed the theme meanwhile
+        if (screen instanceof HomeScreen && wasDark != Look.dark) showHome(0);
         else if (screen instanceof HomeScreen) ((HomeScreen) screen).refreshHome();
     }
 
     void showHome(int tab) {
         Look.apply(this);
-        themeSeen = Prefs.themeMode();
         setScreen(new HomeScreen(this, tab));
     }
 
