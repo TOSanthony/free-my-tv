@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 
 /** The home screen: the tab capsule at the top, and the tab's pane below. */
 final class HomeScreen extends FrameLayout implements MainActivity.Back {
-    private static final String[] NAMES = {"Accueil", "TV", "Films", "Séries", "Rechercher", "Réglages"};
+    private static final String[] NAMES = {"Accueil", "TV", "Films", "Séries", "Rechercher"};
 
     private final MainActivity act;
     private final LinearLayout bar;
@@ -117,8 +117,7 @@ final class HomeScreen extends FrameLayout implements MainActivity.Back {
             else if (i == 1) panes[i] = new LiveScreen(act);
             else if (i == 2) panes[i] = new VodPane(act, 1);
             else if (i == 3) panes[i] = new VodPane(act, 2);
-            else if (i == 4) panes[i] = new SearchPane(act);
-            else panes[i] = new SettingsScreen(act);
+            else panes[i] = new SearchPane(act);
         }
         return panes[i];
     }
