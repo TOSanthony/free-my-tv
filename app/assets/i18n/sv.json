@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-knappen",
  "Display": "Skärm",
  "Dollar": "Dollar",
+ "Download TizenTube": "Ladda ned TizenTube",
+ "Downloading TizenTube…": "Laddar ned TizenTube…",
  "Downloading…": "Laddar ned…",
  "Drizzle": "Duggregn",
  "Each photo": "Varje bild",
@@ -123,6 +125,7 @@
  "Home screen memory": "Hemskärmens minne",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Kunde inte kontrollera vilken app som sparade wifi-nätverket, så inget ändrades. Försök igen om en minut.",
  "IP address": "IP-adress",
+ "IPTV": "IPTV",
  "IVI button": "IVI-knappen",
  "Immich albums": "Immich-album",
  "Immich: all": "Immich: alla",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Åska",
  "Time zone": "Tidszon",
  "Titles from a service that is off are left out of the picks.": "Titlar från en tjänst som är avstängd lämnas utanför förslagen.",
+ "TizenTube couldn't be downloaded.": "TizenTube kunde inte laddas ned.",
+ "TizenTube couldn't be installed.": "TizenTube kunde inte installeras.",
+ "TizenTube is installed.": "TizenTube är installerat.",
  "Top center": "Överst i mitten",
  "Top left": "Överst till vänster",
  "Top of the screen": "Överst på skärmen",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → flytta · OK släpp · Tillbaka avbryt",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → flytta · ↑ ta bort · OK släpp · Tillbaka avbryt",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → flytta · ↓ ta bort · OK släpp · Tillbaka avbryt",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytta · OK släpp · Tillbaka avbryt",
- "Download TizenTube": "Ladda ned TizenTube",
- "Downloading TizenTube…": "Laddar ned TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube kunde inte laddas ned.",
- "TizenTube is installed.": "TizenTube är installerat.",
- "TizenTube couldn't be installed.": "TizenTube kunde inte installeras."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytta · OK släpp · Tillbaka avbryt"
 }

@@ -87,6 +87,8 @@
  "Disney+ button": "Tombol Disney+",
  "Display": "Layar",
  "Dollar": "Dolar",
+ "Download TizenTube": "Unduh TizenTube",
+ "Downloading TizenTube…": "Mengunduh TizenTube…",
  "Downloading…": "Mengunduh…",
  "Drizzle": "Gerimis",
  "Each photo": "Setiap foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Memori layar utama",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Tidak bisa memeriksa aplikasi mana yang menyimpan Wi-Fi, jadi tidak ada yang berubah. Coba lagi dalam satu menit.",
  "IP address": "Alamat IP",
+ "IPTV": "IPTV",
  "IVI button": "Tombol IVI",
  "Immich albums": "Album Immich",
  "Immich: all": "Immich: semua",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Badai Petir",
  "Time zone": "Zona waktu",
  "Titles from a service that is off are left out of the picks.": "Judul dari layanan yang dimatikan tidak disertakan dalam rekomendasi.",
+ "TizenTube couldn't be downloaded.": "TizenTube tidak dapat diunduh.",
+ "TizenTube couldn't be installed.": "TizenTube tidak dapat dipasang.",
+ "TizenTube is installed.": "TizenTube terpasang.",
  "Top center": "Atas tengah",
  "Top left": "Kiri atas",
  "Top of the screen": "Bagian atas layar",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → pindahkan · OK letakkan · Kembali batalkan",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → pindahkan · ↑ hapus · OK letakkan · Kembali batalkan",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → pindahkan · ↓ hapus · OK letakkan · Kembali batalkan",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ pindahkan · OK letakkan · Kembali batalkan",
- "Download TizenTube": "Unduh TizenTube",
- "Downloading TizenTube…": "Mengunduh TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube tidak dapat diunduh.",
- "TizenTube is installed.": "TizenTube terpasang.",
- "TizenTube couldn't be installed.": "TizenTube tidak dapat dipasang."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ pindahkan · OK letakkan · Kembali batalkan"
 }

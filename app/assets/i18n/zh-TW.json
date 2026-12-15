@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ 按鈕",
  "Display": "顯示",
  "Dollar": "美元",
+ "Download TizenTube": "下載 TizenTube",
+ "Downloading TizenTube…": "正在下載 TizenTube…",
  "Downloading…": "正在下載…",
  "Drizzle": "毛毛雨",
  "Each photo": "每張相片",
@@ -123,6 +125,7 @@
  "Home screen memory": "主畫面記憶體",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "無法確認是哪個應用程式儲存了 Wi-Fi 網路，因此未進行任何變更。請稍後一分鐘再試。",
  "IP address": "IP 位址",
+ "IPTV": "IPTV",
  "IVI button": "IVI 按鈕",
  "Immich albums": "Immich 相簿",
  "Immich: all": "Immich：全部",
@@ -387,6 +390,9 @@
  "Thunderstorms": "雷雨",
  "Time zone": "時區",
  "Titles from a service that is off are left out of the picks.": "已關閉服務的內容不會出現在推薦中。",
+ "TizenTube couldn't be downloaded.": "無法下載 TizenTube。",
+ "TizenTube couldn't be installed.": "無法安裝 TizenTube。",
+ "TizenTube is installed.": "TizenTube 已安裝。",
  "Top center": "頂部置中",
  "Top left": "左上角",
  "Top of the screen": "畫面頂部",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "按 ← → 移動 · 按 OK 放置 · 按返回取消",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "按 ← → 移動 · ↑ 移除 · 按 OK 放置 · 按返回取消",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "按 ← → 移動 · ↓ 移除 · 按 OK 放置 · 按返回取消",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "按 ← → ↑ ↓ 移動 · 按 OK 放置 · 按返回取消",
- "Download TizenTube": "下載 TizenTube",
- "Downloading TizenTube…": "正在下載 TizenTube…",
- "TizenTube couldn't be downloaded.": "無法下載 TizenTube。",
- "TizenTube is installed.": "TizenTube 已安裝。",
- "TizenTube couldn't be installed.": "無法安裝 TizenTube。"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "按 ← → ↑ ↓ 移動 · 按 OK 放置 · 按返回取消"
 }

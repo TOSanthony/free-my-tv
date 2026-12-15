@@ -87,6 +87,8 @@
  "Disney+ button": "Butonul Disney+",
  "Display": "Ecran",
  "Dollar": "Dolar",
+ "Download TizenTube": "Descarcă TizenTube",
+ "Downloading TizenTube…": "Se descarcă TizenTube…",
  "Downloading…": "Se descarcă…",
  "Drizzle": "Burniță",
  "Each photo": "Fiecare fotografie",
@@ -123,6 +125,7 @@
  "Home screen memory": "Memoria ecranului de pornire",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Nu am putut verifica ce aplicație a salvat rețeaua Wi-Fi, așa că nu s-a schimbat nimic. Încearcă din nou peste un minut.",
  "IP address": "Adresă IP",
+ "IPTV": "IPTV",
  "IVI button": "Butonul IVI",
  "Immich albums": "Albume Immich",
  "Immich: all": "Immich: toate",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Furtuni",
  "Time zone": "Fus orar",
  "Titles from a service that is off are left out of the picks.": "Titlurile unui serviciu dezactivat sunt excluse din recomandări.",
+ "TizenTube couldn't be downloaded.": "TizenTube nu a putut fi descărcat.",
+ "TizenTube couldn't be installed.": "TizenTube nu a putut fi instalat.",
+ "TizenTube is installed.": "TizenTube este instalat.",
  "Top center": "Sus, la mijloc",
  "Top left": "Sus, în stânga",
  "Top of the screen": "Partea de sus a ecranului",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → mută · OK plasează · Înapoi anulează",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mută · ↑ elimină · OK plasează · Înapoi anulează",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mută · ↓ elimină · OK plasează · Înapoi anulează",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mută · OK plasează · Înapoi anulează",
- "Download TizenTube": "Descarcă TizenTube",
- "Downloading TizenTube…": "Se descarcă TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube nu a putut fi descărcat.",
- "TizenTube is installed.": "TizenTube este instalat.",
- "TizenTube couldn't be installed.": "TizenTube nu a putut fi instalat."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mută · OK plasează · Înapoi anulează"
 }

@@ -87,6 +87,8 @@
  "Disney+ button": "Przycisk Disney+",
  "Display": "Ekran",
  "Dollar": "Dolar",
+ "Download TizenTube": "Pobierz TizenTube",
+ "Downloading TizenTube…": "Pobieranie TizenTube…",
  "Downloading…": "Pobieram…",
  "Drizzle": "Mżawka",
  "Each photo": "Każde zdjęcie",
@@ -123,6 +125,7 @@
  "Home screen memory": "Pamięć ekranu głównego",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Nie udało się sprawdzić, która aplikacja zapisała Wi-Fi, więc nic nie zmieniono. Spróbuj ponownie za minutę.",
  "IP address": "Adres IP",
+ "IPTV": "IPTV",
  "IVI button": "Przycisk IVI",
  "Immich albums": "Albumy Immich",
  "Immich: all": "Immich: wszystkie",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Burze",
  "Time zone": "Strefa czasowa",
  "Titles from a service that is off are left out of the picks.": "Tytuły z wyłączonej usługi są pomijane w propozycjach.",
+ "TizenTube couldn't be downloaded.": "Nie udało się pobrać TizenTube.",
+ "TizenTube couldn't be installed.": "Nie udało się zainstalować TizenTube.",
+ "TizenTube is installed.": "TizenTube zainstalowany.",
  "Top center": "Na górze pośrodku",
  "Top left": "W lewym górnym rogu",
  "Top of the screen": "Góra ekranu",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → przesuwa · OK upuszcza · Wstecz anuluje",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → przesuwa · ↑ usuń · OK upuszcza · Wstecz anuluje",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → przesuwa · ↓ usuń · OK upuszcza · Wstecz anuluje",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ przesuwa · OK upuszcza · Wstecz anuluje",
- "Download TizenTube": "Pobierz TizenTube",
- "Downloading TizenTube…": "Pobieranie TizenTube…",
- "TizenTube couldn't be downloaded.": "Nie udało się pobrać TizenTube.",
- "TizenTube is installed.": "TizenTube zainstalowany.",
- "TizenTube couldn't be installed.": "Nie udało się zainstalować TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ przesuwa · OK upuszcza · Wstecz anuluje"
 }

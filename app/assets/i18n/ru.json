@@ -87,6 +87,8 @@
  "Disney+ button": "Кнопка Disney+",
  "Display": "Экран",
  "Dollar": "Доллар",
+ "Download TizenTube": "Скачать TizenTube",
+ "Downloading TizenTube…": "Загрузка TizenTube…",
  "Downloading…": "Загрузка…",
  "Drizzle": "Морось",
  "Each photo": "Каждое фото",
@@ -123,6 +125,7 @@
  "Home screen memory": "Память главного экрана",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Не удалось проверить, какое приложение сохранило сеть Wi-Fi, поэтому ничего не изменилось. Попробуйте ещё раз через минуту.",
  "IP address": "IP-адрес",
+ "IPTV": "IPTV",
  "IVI button": "Кнопка IVI",
  "Immich albums": "Альбомы Immich",
  "Immich: all": "Immich: все",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Гроза",
  "Time zone": "Часовой пояс",
  "Titles from a service that is off are left out of the picks.": "Тайтлы отключённого сервиса не попадают в подборки.",
+ "TizenTube couldn't be downloaded.": "Не удалось скачать TizenTube.",
+ "TizenTube couldn't be installed.": "Не удалось установить TizenTube.",
+ "TizenTube is installed.": "TizenTube установлен.",
  "Top center": "Сверху по центру",
  "Top left": "Слева сверху",
  "Top of the screen": "Верх экрана",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → — переместить · OK — оставить · Назад — отмена",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → — переместить · ↑ убрать · OK — оставить · Назад — отмена",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → — переместить · ↓ убрать · OK — оставить · Назад — отмена",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ — переместить · OK — оставить · Назад — отмена",
- "Download TizenTube": "Скачать TizenTube",
- "Downloading TizenTube…": "Загрузка TizenTube…",
- "TizenTube couldn't be downloaded.": "Не удалось скачать TizenTube.",
- "TizenTube is installed.": "TizenTube установлен.",
- "TizenTube couldn't be installed.": "Не удалось установить TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ — переместить · OK — оставить · Назад — отмена"
 }

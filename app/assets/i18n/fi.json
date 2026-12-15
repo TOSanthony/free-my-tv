@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-painike",
  "Display": "Näyttö",
  "Dollar": "Dollari",
+ "Download TizenTube": "Lataa TizenTube",
+ "Downloading TizenTube…": "Ladataan TizenTubea…",
  "Downloading…": "Ladataan…",
  "Drizzle": "Tihkusadetta",
  "Each photo": "Jokainen kuva",
@@ -123,6 +125,7 @@
  "Home screen memory": "Aloitusnäytön muisti",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "En voinut tarkistaa, mikä sovellus tallensi Wi-Fi-verkon, joten mitään ei muutettu. Yritä uudelleen minuutin päästä.",
  "IP address": "IP-osoite",
+ "IPTV": "IPTV",
  "IVI button": "IVI-painike",
  "Immich albums": "Immich-albumit",
  "Immich: all": "Immich: kaikki",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Ukkosta",
  "Time zone": "Aikavyöhyke",
  "Titles from a service that is off are left out of the picks.": "Pois päältä olevan palvelun nimikkeet jätetään pois ehdotuksista.",
+ "TizenTube couldn't be downloaded.": "TizenTubea ei voitu ladata.",
+ "TizenTube couldn't be installed.": "TizenTubea ei voitu asentaa.",
+ "TizenTube is installed.": "TizenTube on asennettu.",
  "Top center": "Ylhäällä keskellä",
  "Top left": "Vasemmalla ylhäällä",
  "Top of the screen": "Näytön yläosa",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → siirrä · OK pudota · Takaisin peruuta",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → siirrä · ↑ poista · OK pudota · Takaisin peruuta",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → siirrä · ↓ poista · OK pudota · Takaisin peruuta",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ siirrä · OK pudota · Takaisin peruuta",
- "Download TizenTube": "Lataa TizenTube",
- "Downloading TizenTube…": "Ladataan TizenTubea…",
- "TizenTube couldn't be downloaded.": "TizenTubea ei voitu ladata.",
- "TizenTube is installed.": "TizenTube on asennettu.",
- "TizenTube couldn't be installed.": "TizenTubea ei voitu asentaa."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ siirrä · OK pudota · Takaisin peruuta"
 }

@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ gomb",
  "Display": "Megjelenítés",
  "Dollar": "Dollár",
+ "Download TizenTube": "TizenTube letöltése",
+ "Downloading TizenTube…": "TizenTube letöltése…",
  "Downloading…": "Letöltés…",
  "Drizzle": "Szitálás",
  "Each photo": "Fotónként",
@@ -123,6 +125,7 @@
  "Home screen memory": "A kezdőképernyő memóriája",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Nem tudtam ellenőrizni, melyik alkalmazás mentette el a Wi-Fi-t, ezért semmi sem változott. Próbáld újra egy perc múlva.",
  "IP address": "IP-cím",
+ "IPTV": "IPTV",
  "IVI button": "IVI gomb",
  "Immich albums": "Immich-albumok",
  "Immich: all": "Immich: mind",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Zivatar",
  "Time zone": "Időzóna",
  "Titles from a service that is off are left out of the picks.": "A kikapcsolt szolgáltatások címei kimaradnak az ajánlatokból.",
+ "TizenTube couldn't be downloaded.": "A TizenTube letöltése sikertelen.",
+ "TizenTube couldn't be installed.": "A TizenTube telepítése sikertelen.",
+ "TizenTube is installed.": "A TizenTube telepítve van.",
  "Top center": "Felül középen",
  "Top left": "Felül balra",
  "Top of the screen": "A képernyő teteje",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → mozgatás · OK a lerakáshoz · Vissza a megszakításhoz",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → mozgatás · ↑ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → mozgatás · ↓ eltávolít · OK a lerakáshoz · Vissza a megszakításhoz",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mozgatás · OK a lerakáshoz · Vissza a megszakításhoz",
- "Download TizenTube": "TizenTube letöltése",
- "Downloading TizenTube…": "TizenTube letöltése…",
- "TizenTube couldn't be downloaded.": "A TizenTube letöltése sikertelen.",
- "TizenTube is installed.": "A TizenTube telepítve van.",
- "TizenTube couldn't be installed.": "A TizenTube telepítése sikertelen."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ mozgatás · OK a lerakáshoz · Vissza a megszakításhoz"
 }

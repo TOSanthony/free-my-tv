@@ -87,6 +87,8 @@
  "Disney+ button": "Tlačidlo Disney+",
  "Display": "Displej",
  "Dollar": "Dolár",
+ "Download TizenTube": "Stiahnuť TizenTube",
+ "Downloading TizenTube…": "Sťahuje sa TizenTube…",
  "Downloading…": "Sťahujem…",
  "Drizzle": "Mrholenie",
  "Each photo": "Každá fotka",
@@ -123,6 +125,7 @@
  "Home screen memory": "Pamäť plochy",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Nepodarilo sa overiť, ktorá aplikácia uložila Wi-Fi, takže sa nič nezmenilo. Skúste to znova o minútu.",
  "IP address": "IP adresa",
+ "IPTV": "IPTV",
  "IVI button": "Tlačidlo IVI",
  "Immich albums": "Albumy Immich",
  "Immich: all": "Immich: všetko",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Búrky",
  "Time zone": "Časové pásmo",
  "Titles from a service that is off are left out of the picks.": "Tituly zo služby, ktorá je vypnutá, sa v tipoch nezobrazujú.",
+ "TizenTube couldn't be downloaded.": "TizenTube sa nepodarilo stiahnuť.",
+ "TizenTube couldn't be installed.": "TizenTube sa nepodarilo nainštalovať.",
+ "TizenTube is installed.": "TizenTube je nainštalovaný.",
  "Top center": "Hore v strede",
  "Top left": "Vľavo hore",
  "Top of the screen": "Horná časť obrazovky",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → presunúť · OK umiestniť · Späť zrušiť",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → presunúť · ↑ odobrať · OK umiestniť · Späť zrušiť",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → presunúť · ↓ odobrať · OK umiestniť · Späť zrušiť",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ presunúť · OK umiestniť · Späť zrušiť",
- "Download TizenTube": "Stiahnuť TizenTube",
- "Downloading TizenTube…": "Sťahuje sa TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube sa nepodarilo stiahnuť.",
- "TizenTube is installed.": "TizenTube je nainštalovaný.",
- "TizenTube couldn't be installed.": "TizenTube sa nepodarilo nainštalovať."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ presunúť · OK umiestniť · Späť zrušiť"
 }

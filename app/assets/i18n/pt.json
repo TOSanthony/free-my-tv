@@ -87,6 +87,8 @@
  "Disney+ button": "Botão Disney+",
  "Display": "Tela",
  "Dollar": "Dólar",
+ "Download TizenTube": "Baixar o TizenTube",
+ "Downloading TizenTube…": "Baixando o TizenTube…",
  "Downloading…": "Baixando…",
  "Drizzle": "Garoa",
  "Each photo": "Cada foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Memória do Início",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Não consegui ver qual app salvou o Wi-Fi, então nada mudou. Tente de novo daqui a um minuto.",
  "IP address": "Endereço IP",
+ "IPTV": "IPTV",
  "IVI button": "Botão IVI",
  "Immich albums": "Álbuns do Immich",
  "Immich: all": "Immich: todas",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Tempestade",
  "Time zone": "Fuso horário",
  "Titles from a service that is off are left out of the picks.": "Os títulos de um serviço desligado não aparecem nos destaques.",
+ "TizenTube couldn't be downloaded.": "Não foi possível baixar o TizenTube.",
+ "TizenTube couldn't be installed.": "Não foi possível instalar o TizenTube.",
+ "TizenTube is installed.": "O TizenTube está instalado.",
  "Top center": "Em cima, no centro",
  "Top left": "Em cima, à esquerda",
  "Top of the screen": "Conteúdo do topo",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → para mover · OK para soltar · Voltar para cancelar",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → para mover · ↑ remover · OK para soltar · Voltar para cancelar",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → para mover · ↓ remover · OK para soltar · Voltar para cancelar",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ para mover · OK para soltar · Voltar para cancelar",
- "Download TizenTube": "Baixar o TizenTube",
- "Downloading TizenTube…": "Baixando o TizenTube…",
- "TizenTube couldn't be downloaded.": "Não foi possível baixar o TizenTube.",
- "TizenTube is installed.": "O TizenTube está instalado.",
- "TizenTube couldn't be installed.": "Não foi possível instalar o TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ para mover · OK para soltar · Voltar para cancelar"
 }

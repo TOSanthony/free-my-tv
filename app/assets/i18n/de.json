@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-Taste",
  "Display": "Display",
  "Dollar": "Dollar",
+ "Download TizenTube": "TizenTube herunterladen",
+ "Downloading TizenTube…": "TizenTube wird heruntergeladen …",
  "Downloading…": "Wird geladen…",
  "Drizzle": "Nieselregen",
  "Each photo": "Jedes Foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Speicher des Startbildschirms",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Ich konnte nicht prüfen, welche App das WLAN gespeichert hat, deshalb hat sich nichts geändert. Versuch es in einer Minute noch einmal.",
  "IP address": "IP-Adresse",
+ "IPTV": "IPTV",
  "IVI button": "IVI-Taste",
  "Immich albums": "Immich-Alben",
  "Immich: all": "Immich: alle",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Gewitter",
  "Time zone": "Zeitzone",
  "Titles from a service that is off are left out of the picks.": "Titel eines ausgeschalteten Dienstes erscheinen nicht in den Empfehlungen.",
+ "TizenTube couldn't be downloaded.": "TizenTube konnte nicht heruntergeladen werden.",
+ "TizenTube couldn't be installed.": "TizenTube konnte nicht installiert werden.",
+ "TizenTube is installed.": "TizenTube ist installiert.",
  "Top center": "Oben Mitte",
  "Top left": "Oben links",
  "Top of the screen": "Oben auf dem Bildschirm",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → verschieben · OK ablegen · Zurück abbrechen",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → verschieben · ↑ entfernen · OK ablegen · Zurück abbrechen",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → verschieben · ↓ entfernen · OK ablegen · Zurück abbrechen",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ verschieben · OK ablegen · Zurück abbrechen",
- "Download TizenTube": "TizenTube herunterladen",
- "Downloading TizenTube…": "TizenTube wird heruntergeladen …",
- "TizenTube couldn't be downloaded.": "TizenTube konnte nicht heruntergeladen werden.",
- "TizenTube is installed.": "TizenTube ist installiert.",
- "TizenTube couldn't be installed.": "TizenTube konnte nicht installiert werden."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ verschieben · OK ablegen · Zurück abbrechen"
 }

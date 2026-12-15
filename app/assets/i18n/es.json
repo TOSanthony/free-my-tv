@@ -87,6 +87,8 @@
  "Disney+ button": "Botón Disney+",
  "Display": "Pantalla",
  "Dollar": "Dólar",
+ "Download TizenTube": "Descargar TizenTube",
+ "Downloading TizenTube…": "Descargando TizenTube…",
  "Downloading…": "Descargando…",
  "Drizzle": "Llovizna",
  "Each photo": "Cada foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Memoria de la pantalla de inicio",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "No pude comprobar qué app guardó el Wi-Fi, así que no cambió nada. Vuelve a intentarlo en un minuto.",
  "IP address": "Dirección IP",
+ "IPTV": "IPTV",
  "IVI button": "Botón IVI",
  "Immich albums": "Álbumes de Immich",
  "Immich: all": "Immich: todas",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Tormenta",
  "Time zone": "Zona horaria",
  "Titles from a service that is off are left out of the picks.": "Los títulos de un servicio desactivado no aparecen en las recomendaciones.",
+ "TizenTube couldn't be downloaded.": "No se pudo descargar TizenTube.",
+ "TizenTube couldn't be installed.": "No se pudo instalar TizenTube.",
+ "TizenTube is installed.": "TizenTube está instalado.",
  "Top center": "Arriba al centro",
  "Top left": "Arriba a la izquierda",
  "Top of the screen": "Contenido de arriba",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → para mover · OK para soltar · Atrás para cancelar",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → para mover · ↑ quitar · OK para soltar · Atrás para cancelar",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → para mover · ↓ quitar · OK para soltar · Atrás para cancelar",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ para mover · OK para soltar · Atrás para cancelar",
- "Download TizenTube": "Descargar TizenTube",
- "Downloading TizenTube…": "Descargando TizenTube…",
- "TizenTube couldn't be downloaded.": "No se pudo descargar TizenTube.",
- "TizenTube is installed.": "TizenTube está instalado.",
- "TizenTube couldn't be installed.": "No se pudo instalar TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ para mover · OK para soltar · Atrás para cancelar"
 }

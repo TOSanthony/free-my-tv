@@ -87,6 +87,8 @@
  "Disney+ button": "Nút Disney+",
  "Display": "Màn hình",
  "Dollar": "Đô la",
+ "Download TizenTube": "Tải TizenTube",
+ "Downloading TizenTube…": "Đang tải TizenTube…",
  "Downloading…": "Đang tải…",
  "Drizzle": "Mưa phùn",
  "Each photo": "Mỗi ảnh",
@@ -123,6 +125,7 @@
  "Home screen memory": "Bộ nhớ màn hình chính",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Không kiểm tra được ứng dụng nào đã lưu Wi-Fi, nên chưa có gì thay đổi. Hãy thử lại sau một phút.",
  "IP address": "Địa chỉ IP",
+ "IPTV": "IPTV",
  "IVI button": "Nút IVI",
  "Immich albums": "Album Immich",
  "Immich: all": "Immich: tất cả",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Dông",
  "Time zone": "Múi giờ",
  "Titles from a service that is off are left out of the picks.": "Nội dung của dịch vụ đã tắt sẽ không xuất hiện trong gợi ý.",
+ "TizenTube couldn't be downloaded.": "Không thể tải TizenTube.",
+ "TizenTube couldn't be installed.": "Không thể cài đặt TizenTube.",
+ "TizenTube is installed.": "Đã cài đặt TizenTube.",
  "Top center": "Trên giữa",
  "Top left": "Trên trái",
  "Top of the screen": "Phía trên màn hình",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → di chuyển · OK đặt · Quay lại hủy",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → di chuyển · ↑ gỡ · OK đặt · Quay lại hủy",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → di chuyển · ↓ gỡ · OK đặt · Quay lại hủy",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ di chuyển · OK đặt · Quay lại hủy",
- "Download TizenTube": "Tải TizenTube",
- "Downloading TizenTube…": "Đang tải TizenTube…",
- "TizenTube couldn't be downloaded.": "Không thể tải TizenTube.",
- "TizenTube is installed.": "Đã cài đặt TizenTube.",
- "TizenTube couldn't be installed.": "Không thể cài đặt TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ di chuyển · OK đặt · Quay lại hủy"
 }

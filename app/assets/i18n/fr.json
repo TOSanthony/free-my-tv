@@ -87,6 +87,8 @@
  "Disney+ button": "Bouton Disney+",
  "Display": "Écran",
  "Dollar": "Dollar",
+ "Download TizenTube": "Télécharger TizenTube",
+ "Downloading TizenTube…": "Téléchargement de TizenTube…",
  "Downloading…": "Téléchargement…",
  "Drizzle": "Bruine",
  "Each photo": "Chaque photo",
@@ -123,6 +125,7 @@
  "Home screen memory": "Mémoire de l'accueil",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Impossible de vérifier quelle app a enregistré le Wi-Fi, donc rien n'a changé. Réessayez dans une minute.",
  "IP address": "Adresse IP",
+ "IPTV": "IPTV",
  "IVI button": "Bouton IVI",
  "Immich albums": "Albums Immich",
  "Immich: all": "Immich : toutes",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Orages",
  "Time zone": "Fuseau horaire",
  "Titles from a service that is off are left out of the picks.": "Les titres d'un service désactivé sont exclus des suggestions.",
+ "TizenTube couldn't be downloaded.": "TizenTube n'a pas pu être téléchargé.",
+ "TizenTube couldn't be installed.": "TizenTube n'a pas pu être installé.",
+ "TizenTube is installed.": "TizenTube est installé.",
  "Top center": "En haut au centre",
  "Top left": "En haut à gauche",
  "Top of the screen": "Haut de l'écran",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → déplacer · OK déposer · Retour annuler",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → déplacer · ↑ retirer · OK déposer · Retour annuler",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → déplacer · ↓ retirer · OK déposer · Retour annuler",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ déplacer · OK déposer · Retour annuler",
- "Download TizenTube": "Télécharger TizenTube",
- "Downloading TizenTube…": "Téléchargement de TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube n'a pas pu être téléchargé.",
- "TizenTube is installed.": "TizenTube est installé.",
- "TizenTube couldn't be installed.": "TizenTube n'a pas pu être installé."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ déplacer · OK déposer · Retour annuler"
 }

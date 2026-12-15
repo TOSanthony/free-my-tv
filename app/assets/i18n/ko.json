@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ 버튼",
  "Display": "디스플레이",
  "Dollar": "달러",
+ "Download TizenTube": "TizenTube 다운로드",
+ "Downloading TizenTube…": "TizenTube 다운로드 중…",
  "Downloading…": "다운로드 중…",
  "Drizzle": "이슬비",
  "Each photo": "사진마다",
@@ -123,6 +125,7 @@
  "Home screen memory": "홈 화면 메모리",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "어떤 앱이 Wi-Fi를 저장했는지 확인하지 못해 아무것도 바꾸지 않았습니다. 1분 뒤에 다시 시도하세요.",
  "IP address": "IP 주소",
+ "IPTV": "IPTV",
  "IVI button": "IVI 버튼",
  "Immich albums": "Immich 앨범",
  "Immich: all": "Immich: 전체",
@@ -387,6 +390,9 @@
  "Thunderstorms": "뇌우",
  "Time zone": "시간대",
  "Titles from a service that is off are left out of the picks.": "꺼 둔 서비스의 콘텐츠는 추천에서 제외됩니다.",
+ "TizenTube couldn't be downloaded.": "TizenTube를 다운로드할 수 없습니다.",
+ "TizenTube couldn't be installed.": "TizenTube를 설치할 수 없습니다.",
+ "TizenTube is installed.": "TizenTube가 설치되었습니다.",
  "Top center": "상단 가운데",
  "Top left": "왼쪽 위",
  "Top of the screen": "화면 위쪽",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → 이동 · OK 배치 · 뒤로 취소",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → 이동 · ↑ 제거 · OK 배치 · 뒤로 취소",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → 이동 · ↓ 제거 · OK 배치 · 뒤로 취소",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 이동 · OK 배치 · 뒤로 취소",
- "Download TizenTube": "TizenTube 다운로드",
- "Downloading TizenTube…": "TizenTube 다운로드 중…",
- "TizenTube couldn't be downloaded.": "TizenTube를 다운로드할 수 없습니다.",
- "TizenTube is installed.": "TizenTube가 설치되었습니다.",
- "TizenTube couldn't be installed.": "TizenTube를 설치할 수 없습니다."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 이동 · OK 배치 · 뒤로 취소"
 }

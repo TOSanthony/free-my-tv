@@ -7,6 +7,9 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
+    /** Free My TV's IPTV row opens the app on this tab (5 = Réglages). */
+    public static final String EXTRA_TAB = "tab";
+
     /** A screen that uses the Back key itself. */
     interface Back {
         boolean onBack();
@@ -47,12 +50,18 @@ public class MainActivity extends Activity {
                     }
                     Library.ui(new Runnable() {
                         @Override public void run() {
-                            if (!isDestroyed() && screen == null) showHome(0);
+                            if (!isDestroyed() && screen == null) showHome(getIntent().getIntExtra(EXTRA_TAB, 0));
                         }
                     });
                 }
             });
         }
+    }
+
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (screen instanceof HomeScreen) showHome(i.getIntExtra(EXTRA_TAB, 0));
     }
 
     @Override protected void onStart() {

@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ボタン",
  "Display": "ディスプレイ",
  "Dollar": "ドル",
+ "Download TizenTube": "TizenTube をダウンロード",
+ "Downloading TizenTube…": "TizenTube をダウンロード中…",
  "Downloading…": "ダウンロード中…",
  "Drizzle": "霧雨",
  "Each photo": "各写真",
@@ -123,6 +125,7 @@
  "Home screen memory": "ホーム画面のメモリ",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "どのアプリがWi-Fiを保存したか確認できなかったため、何も変更していません。1分後にもう一度お試しください。",
  "IP address": "IPアドレス",
+ "IPTV": "IPTV",
  "IVI button": "IVIボタン",
  "Immich albums": "Immichのアルバム",
  "Immich: all": "Immich：すべて",
@@ -387,6 +390,9 @@
  "Thunderstorms": "雷雨",
  "Time zone": "タイムゾーン",
  "Titles from a service that is off are left out of the picks.": "オフにしたサービスの作品はおすすめに表示されません。",
+ "TizenTube couldn't be downloaded.": "TizenTube をダウンロードできませんでした。",
+ "TizenTube couldn't be installed.": "TizenTube をインストールできませんでした。",
+ "TizenTube is installed.": "TizenTube をインストールしました。",
  "Top center": "上中央",
  "Top left": "左上",
  "Top of the screen": "画面の上部",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → 移動 · OK 配置 · 戻る キャンセル",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → 移動 · ↑ 外す · OK 配置 · 戻る キャンセル",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → 移動 · ↓ 外す · OK 配置 · 戻る キャンセル",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移動 · OK 配置 · 戻る キャンセル",
- "Download TizenTube": "TizenTube をダウンロード",
- "Downloading TizenTube…": "TizenTube をダウンロード中…",
- "TizenTube couldn't be downloaded.": "TizenTube をダウンロードできませんでした。",
- "TizenTube is installed.": "TizenTube をインストールしました。",
- "TizenTube couldn't be installed.": "TizenTube をインストールできませんでした。"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ 移動 · OK 配置 · 戻る キャンセル"
 }

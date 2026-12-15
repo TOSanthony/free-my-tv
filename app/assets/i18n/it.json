@@ -87,6 +87,8 @@
  "Disney+ button": "Tasto Disney+",
  "Display": "Schermo",
  "Dollar": "Dollaro",
+ "Download TizenTube": "Scarica TizenTube",
+ "Downloading TizenTube…": "Download di TizenTube…",
  "Downloading…": "Download…",
  "Drizzle": "Pioviggine",
  "Each photo": "Ogni foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Memoria della Home",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Non ho potuto verificare quale app ha salvato il Wi-Fi, quindi non è cambiato nulla. Riprova tra un minuto.",
  "IP address": "Indirizzo IP",
+ "IPTV": "IPTV",
  "IVI button": "Tasto IVI",
  "Immich albums": "Album di Immich",
  "Immich: all": "Immich: tutte",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Temporali",
  "Time zone": "Fuso orario",
  "Titles from a service that is off are left out of the picks.": "I titoli di un servizio disattivato vengono esclusi dai consigli.",
+ "TizenTube couldn't be downloaded.": "Impossibile scaricare TizenTube.",
+ "TizenTube couldn't be installed.": "Impossibile installare TizenTube.",
+ "TizenTube is installed.": "TizenTube è installato.",
  "Top center": "In alto al centro",
  "Top left": "In alto a sinistra",
  "Top of the screen": "Parte alta dello schermo",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → sposta · OK rilascia · Indietro annulla",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → sposta · ↑ rimuovi · OK rilascia · Indietro annulla",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → sposta · ↓ rimuovi · OK rilascia · Indietro annulla",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ sposta · OK rilascia · Indietro annulla",
- "Download TizenTube": "Scarica TizenTube",
- "Downloading TizenTube…": "Download di TizenTube…",
- "TizenTube couldn't be downloaded.": "Impossibile scaricare TizenTube.",
- "TizenTube is installed.": "TizenTube è installato.",
- "TizenTube couldn't be installed.": "Impossibile installare TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ sposta · OK rilascia · Indietro annulla"
 }

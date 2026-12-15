@@ -87,6 +87,8 @@
  "Disney+ button": "ปุ่ม Disney+",
  "Display": "จอแสดงผล",
  "Dollar": "ดอลลาร์",
+ "Download TizenTube": "ดาวน์โหลด TizenTube",
+ "Downloading TizenTube…": "กำลังดาวน์โหลด TizenTube…",
  "Downloading…": "กำลังดาวน์โหลด…",
  "Drizzle": "ฝนปรอย ๆ",
  "Each photo": "แต่ละรูป",
@@ -123,6 +125,7 @@
  "Home screen memory": "หน่วยความจำหน้าหลัก",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "ตรวจสอบไม่ได้ว่าแอปใดบันทึก Wi-Fi ไว้ จึงยังไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้งในอีกสักครู่",
  "IP address": "ที่อยู่ IP",
+ "IPTV": "IPTV",
  "IVI button": "ปุ่ม IVI",
  "Immich albums": "อัลบั้ม Immich",
  "Immich: all": "Immich: ทั้งหมด",
@@ -387,6 +390,9 @@
  "Thunderstorms": "พายุฝนฟ้าคะนอง",
  "Time zone": "เขตเวลา",
  "Titles from a service that is off are left out of the picks.": "รายการจากบริการที่ปิดอยู่จะไม่ถูกนำมาแนะนำ",
+ "TizenTube couldn't be downloaded.": "ดาวน์โหลด TizenTube ไม่สำเร็จ",
+ "TizenTube couldn't be installed.": "ติดตั้ง TizenTube ไม่สำเร็จ",
+ "TizenTube is installed.": "ติดตั้ง TizenTube แล้ว",
  "Top center": "ด้านบนตรงกลาง",
  "Top left": "ซ้ายบน",
  "Top of the screen": "ด้านบนของหน้าจอ",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → ย้าย · OK วาง · ย้อนกลับ ยกเลิก",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → ย้าย · ↑ นำออก · OK วาง · ย้อนกลับ ยกเลิก",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → ย้าย · ↓ นำออก · OK วาง · ย้อนกลับ ยกเลิก",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ ย้าย · OK วาง · ย้อนกลับ ยกเลิก",
- "Download TizenTube": "ดาวน์โหลด TizenTube",
- "Downloading TizenTube…": "กำลังดาวน์โหลด TizenTube…",
- "TizenTube couldn't be downloaded.": "ดาวน์โหลด TizenTube ไม่สำเร็จ",
- "TizenTube is installed.": "ติดตั้ง TizenTube แล้ว",
- "TizenTube couldn't be installed.": "ติดตั้ง TizenTube ไม่สำเร็จ"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ ย้าย · OK วาง · ย้อนกลับ ยกเลิก"
 }

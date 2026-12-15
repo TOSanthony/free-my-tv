@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ बटन",
  "Display": "डिस्प्ले",
  "Dollar": "डॉलर",
+ "Download TizenTube": "TizenTube डाउनलोड करें",
+ "Downloading TizenTube…": "TizenTube डाउनलोड हो रहा है…",
  "Downloading…": "डाउनलोड हो रहा है…",
  "Drizzle": "बूँदाबाँदी",
  "Each photo": "हर फ़ोटो",
@@ -123,6 +125,7 @@
  "Home screen memory": "होम स्क्रीन की मेमोरी",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "यह जाँच नहीं हो सकी कि Wi-Fi किस ऐप ने सेव किया है, इसलिए कुछ नहीं बदला। एक मिनट बाद फिर कोशिश करें।",
  "IP address": "IP पता",
+ "IPTV": "IPTV",
  "IVI button": "IVI बटन",
  "Immich albums": "Immich एल्बम",
  "Immich: all": "Immich: सभी",
@@ -387,6 +390,9 @@
  "Thunderstorms": "आँधी-तूफ़ान",
  "Time zone": "समय क्षेत्र",
  "Titles from a service that is off are left out of the picks.": "बंद की गई सेवा के टाइटल सुझावों में नहीं दिखते।",
+ "TizenTube couldn't be downloaded.": "TizenTube डाउनलोड नहीं हो सका।",
+ "TizenTube couldn't be installed.": "TizenTube इंस्टॉल नहीं हो सका।",
+ "TizenTube is installed.": "TizenTube इंस्टॉल हो गया है।",
  "Top center": "ऊपर बीच में",
  "Top left": "ऊपर बाएँ",
  "Top of the screen": "स्क्रीन का ऊपरी भाग",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → खिसकाएँ · OK छोड़ें · वापस रद्द करें",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → खिसकाएँ · ↑ हटाएँ · OK छोड़ें · वापस रद्द करें",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → खिसकाएँ · ↓ हटाएँ · OK छोड़ें · वापस रद्द करें",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ खिसकाएँ · OK छोड़ें · वापस रद्द करें",
- "Download TizenTube": "TizenTube डाउनलोड करें",
- "Downloading TizenTube…": "TizenTube डाउनलोड हो रहा है…",
- "TizenTube couldn't be downloaded.": "TizenTube डाउनलोड नहीं हो सका।",
- "TizenTube is installed.": "TizenTube इंस्टॉल हो गया है।",
- "TizenTube couldn't be installed.": "TizenTube इंस्टॉल नहीं हो सका।"
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ खिसकाएँ · OK छोड़ें · वापस रद्द करें"
 }

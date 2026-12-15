@@ -87,6 +87,8 @@
  "Disney+ button": "Кнопка Disney+",
  "Display": "Екран",
  "Dollar": "Долар",
+ "Download TizenTube": "Завантажити TizenTube",
+ "Downloading TizenTube…": "Завантаження TizenTube…",
  "Downloading…": "Завантаження…",
  "Drizzle": "Мряка",
  "Each photo": "Кожне фото",
@@ -123,6 +125,7 @@
  "Home screen memory": "Пам'ять головного екрана",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Не вдалося перевірити, який застосунок зберіг Wi-Fi, тому нічого не змінилося. Спробуйте ще раз за хвилину.",
  "IP address": "IP-адреса",
+ "IPTV": "IPTV",
  "IVI button": "Кнопка IVI",
  "Immich albums": "Альбоми Immich",
  "Immich: all": "Immich: усі",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Гроза",
  "Time zone": "Часовий пояс",
  "Titles from a service that is off are left out of the picks.": "Назви із вимкненого сервісу не потрапляють до добірок.",
+ "TizenTube couldn't be downloaded.": "Не вдалося завантажити TizenTube.",
+ "TizenTube couldn't be installed.": "Не вдалося встановити TizenTube.",
+ "TizenTube is installed.": "TizenTube встановлено.",
  "Top center": "Угорі по центру",
  "Top left": "Ліворуч угорі",
  "Top of the screen": "Верх екрана",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → перемістити · OK розмістити · Назад скасувати",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → перемістити · ↑ прибрати · OK розмістити · Назад скасувати",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → перемістити · ↓ прибрати · OK розмістити · Назад скасувати",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ перемістити · OK розмістити · Назад скасувати",
- "Download TizenTube": "Завантажити TizenTube",
- "Downloading TizenTube…": "Завантаження TizenTube…",
- "TizenTube couldn't be downloaded.": "Не вдалося завантажити TizenTube.",
- "TizenTube is installed.": "TizenTube встановлено.",
- "TizenTube couldn't be installed.": "Не вдалося встановити TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ перемістити · OK розмістити · Назад скасувати"
 }

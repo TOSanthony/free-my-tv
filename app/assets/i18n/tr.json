@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ tuşu",
  "Display": "Ekran",
  "Dollar": "Dolar",
+ "Download TizenTube": "TizenTube'u indir",
+ "Downloading TizenTube…": "TizenTube indiriliyor…",
  "Downloading…": "İndiriliyor…",
  "Drizzle": "Çiseleme",
  "Each photo": "Her fotoğraf",
@@ -123,6 +125,7 @@
  "Home screen memory": "Ana ekran belleği",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Wi-Fi'yi hangi uygulamanın kaydettiği denetlenemedi, bu yüzden hiçbir şey değişmedi. Bir dakika sonra yeniden deneyin.",
  "IP address": "IP adresi",
+ "IPTV": "IPTV",
  "IVI button": "IVI tuşu",
  "Immich albums": "Immich albümleri",
  "Immich: all": "Immich: tümü",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Gök gürültülü fırtına",
  "Time zone": "Saat dilimi",
  "Titles from a service that is off are left out of the picks.": "Kapalı bir hizmetin içerikleri önerilerin dışında bırakılır.",
+ "TizenTube couldn't be downloaded.": "TizenTube indirilemedi.",
+ "TizenTube couldn't be installed.": "TizenTube yüklenemedi.",
+ "TizenTube is installed.": "TizenTube yüklendi.",
  "Top center": "Üst orta",
  "Top left": "Sol üst",
  "Top of the screen": "Ekranın üstü",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → taşı · OK bırak · Geri iptal",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → taşı · ↑ kaldır · OK bırak · Geri iptal",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → taşı · ↓ kaldır · OK bırak · Geri iptal",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ taşı · OK bırak · Geri iptal",
- "Download TizenTube": "TizenTube'u indir",
- "Downloading TizenTube…": "TizenTube indiriliyor…",
- "TizenTube couldn't be downloaded.": "TizenTube indirilemedi.",
- "TizenTube is installed.": "TizenTube yüklendi.",
- "TizenTube couldn't be installed.": "TizenTube yüklenemedi."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ taşı · OK bırak · Geri iptal"
 }

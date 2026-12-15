@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-knop",
  "Display": "Scherm",
  "Dollar": "Dollar",
+ "Download TizenTube": "TizenTube downloaden",
+ "Downloading TizenTube…": "TizenTube wordt gedownload…",
  "Downloading…": "Downloaden…",
  "Drizzle": "Motregen",
  "Each photo": "Elke foto",
@@ -123,6 +125,7 @@
  "Home screen memory": "Geheugen van startscherm",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Ik kon niet nagaan welke app de wifi heeft opgeslagen, dus er is niets veranderd. Probeer het over een minuut opnieuw.",
  "IP address": "IP-adres",
+ "IPTV": "IPTV",
  "IVI button": "IVI-knop",
  "Immich albums": "Immich-albums",
  "Immich: all": "Immich: alle",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Onweer",
  "Time zone": "Tijdzone",
  "Titles from a service that is off are left out of the picks.": "Titels van een uitgeschakelde dienst blijven buiten de tips.",
+ "TizenTube couldn't be downloaded.": "TizenTube kon niet worden gedownload.",
+ "TizenTube couldn't be installed.": "TizenTube kon niet worden geïnstalleerd.",
+ "TizenTube is installed.": "TizenTube is geïnstalleerd.",
  "Top center": "Boven midden",
  "Top left": "Linksboven",
  "Top of the screen": "Bovenaan het scherm",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → verplaatsen · OK neerzetten · Terug annuleren",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → verplaatsen · ↑ verwijderen · OK neerzetten · Terug annuleren",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → verplaatsen · ↓ verwijderen · OK neerzetten · Terug annuleren",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ verplaatsen · OK neerzetten · Terug annuleren",
- "Download TizenTube": "TizenTube downloaden",
- "Downloading TizenTube…": "TizenTube wordt gedownload…",
- "TizenTube couldn't be downloaded.": "TizenTube kon niet worden gedownload.",
- "TizenTube is installed.": "TizenTube is geïnstalleerd.",
- "TizenTube couldn't be installed.": "TizenTube kon niet worden geïnstalleerd."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ verplaatsen · OK neerzetten · Terug annuleren"
 }

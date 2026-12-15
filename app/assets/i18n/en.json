@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+ button",
  "Display": "Display",
  "Dollar": "Dollar",
+ "Download TizenTube": "Download TizenTube",
+ "Downloading TizenTube…": "Downloading TizenTube…",
  "Downloading…": "Downloading…",
  "Drizzle": "Drizzle",
  "Each photo": "Each photo",
@@ -123,6 +125,7 @@
  "Home screen memory": "Home screen memory",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.",
  "IP address": "IP address",
+ "IPTV": "IPTV",
  "IVI button": "IVI button",
  "Immich albums": "Immich albums",
  "Immich: all": "Immich: all",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Thunderstorms",
  "Time zone": "Time zone",
  "Titles from a service that is off are left out of the picks.": "Titles from a service that is off are left out of the picks.",
+ "TizenTube couldn't be downloaded.": "TizenTube couldn't be downloaded.",
+ "TizenTube couldn't be installed.": "TizenTube couldn't be installed.",
+ "TizenTube is installed.": "TizenTube is installed.",
  "Top center": "Top center",
  "Top left": "Top left",
  "Top of the screen": "Top of the screen",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → to move · OK to drop · Back to cancel",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → to move · ↑ to take off · OK to drop · Back to cancel",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → to move · ↓ to take off · OK to drop · Back to cancel",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ to move · OK to drop · Back to cancel",
- "Download TizenTube": "Download TizenTube",
- "Downloading TizenTube…": "Downloading TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube couldn't be downloaded.",
- "TizenTube is installed.": "TizenTube is installed.",
- "TizenTube couldn't be installed.": "TizenTube couldn't be installed."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ to move · OK to drop · Back to cancel"
 }

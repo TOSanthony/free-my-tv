@@ -359,7 +359,7 @@ public class SettingsActivity extends Activity {
                     String[] names = {Ui.tr("Screensaver, preview"), Ui.tr("Display"), Ui.tr("Weather"),
                             Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
                             Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"), Ui.tr("Remote Buttons"),
-                            Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
+                            Ui.tr("Sleep Timer"), Ui.tr("IPTV"), Ui.tr("TV Settings")};
                     return row - 1 < names.length ? names[row - 1] : "";
                 }
                 case HOME_CHOICE: {
@@ -600,7 +600,7 @@ public class SettingsActivity extends Activity {
         // The main menu's rows (their numbers): the mode, the screensaver, five groups of what Home Settings held,
         // then the editors and TV Settings. A group opens HOME_SETTINGS showing only its own rows (catRows).
         private static final int M_HOME = 0, M_SAVER = 1, M_DISPLAY = 2, M_WEATHER = 3, M_CONTENT = 4, M_GENERAL = 5,
-                M_MAINT = 6, M_SHELF = 7, M_TOP = 8, M_INPUTS = 9, M_REMOTE = 10, M_SLEEP = 11, M_TV = 12, MAIN_ROWS = 13;
+                M_MAINT = 6, M_SHELF = 7, M_TOP = 8, M_INPUTS = 9, M_REMOTE = 10, M_SLEEP = 11, M_IPTV = 12, M_TV = 13, MAIN_ROWS = 14;
         /** A row with no place in the full list (it exists only where the TV has two YouTube apps): its own number. */
         private static final int YOUTUBE_ROW = 1000;
         private List<String[]> youtubeApps = new ArrayList<>();   // read when a group opens, not while drawing
@@ -870,8 +870,8 @@ public class SettingsActivity extends Activity {
             String[] labels = {Ui.tr("Home Screen"), Ui.tr("Screensaver"),
                     Ui.tr("Display"), Ui.tr("Weather"), Ui.tr("Content"), Ui.tr("General"), Ui.tr("Maintenance"),
                     Ui.tr("Shelf"), Ui.tr("Control Center"), Ui.tr("Inputs"),
-                    Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("TV Settings")};
-            String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", ""};
+                    Ui.tr("Remote Buttons"), Ui.tr("Sleep Timer"), Ui.tr("IPTV"), Ui.tr("TV Settings")};
+            String[] values = {working ? "" : mode, Ui.tr("Preview"), "", "", "", "", "", "", "", "", "", "", "", ""};
             int rows = Math.min(rowCount(), labels.length);
             for (int i = 0; i < rows; i++) {
                 int a = pickScroll + i;
@@ -3285,6 +3285,14 @@ public class SettingsActivity extends Activity {
                 pickScroll = 0;
                 screen = POWER;
                 focus = 0;
+            } else if (pickScroll + focus == M_IPTV) {
+                // The IPTV app's own settings (its Réglages tab), in its process.
+                try {
+                    activity.startActivity(new Intent().setClassName(activity, "io.freemytv.iptv.MainActivity")
+                            .putExtra("tab", 5).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (RuntimeException e) {
+                    AppLog.w("IPTV didn't open: " + e.getClass().getSimpleName());
+                }
             } else {
                 // As the drawer's TV Settings: where nothing answers the standard request (an HY300 Pro+ in tvOS
                 // mode, #379), Android TV's own settings, and never a crash.

@@ -87,6 +87,8 @@
  "Disney+ button": "Tlačítko Disney+",
  "Display": "Displej",
  "Dollar": "Dolar",
+ "Download TizenTube": "Stáhnout TizenTube",
+ "Downloading TizenTube…": "Stahuje se TizenTube…",
  "Downloading…": "Stahuji…",
  "Drizzle": "Mrholení",
  "Each photo": "Každá fotka",
@@ -123,6 +125,7 @@
  "Home screen memory": "Paměť plochy",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Nepodařilo se ověřit, která aplikace uložila Wi-Fi, takže se nic nezměnilo. Zkuste to znovu za minutu.",
  "IP address": "IP adresa",
+ "IPTV": "IPTV",
  "IVI button": "Tlačítko IVI",
  "Immich albums": "Alba Immich",
  "Immich: all": "Immich: vše",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Bouřky",
  "Time zone": "Časové pásmo",
  "Titles from a service that is off are left out of the picks.": "Tituly ze služby, která je vypnutá, se v tipech nezobrazují.",
+ "TizenTube couldn't be downloaded.": "TizenTube se nepodařilo stáhnout.",
+ "TizenTube couldn't be installed.": "TizenTube se nepodařilo nainstalovat.",
+ "TizenTube is installed.": "TizenTube je nainstalován.",
  "Top center": "Nahoře uprostřed",
  "Top left": "Vlevo nahoře",
  "Top of the screen": "Horní část obrazovky",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → přesunout · OK umístit · Zpět zrušit",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → přesunout · ↑ odebrat · OK umístit · Zpět zrušit",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → přesunout · ↓ odebrat · OK umístit · Zpět zrušit",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ přesunout · OK umístit · Zpět zrušit",
- "Download TizenTube": "Stáhnout TizenTube",
- "Downloading TizenTube…": "Stahuje se TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube se nepodařilo stáhnout.",
- "TizenTube is installed.": "TizenTube je nainstalován.",
- "TizenTube couldn't be installed.": "TizenTube se nepodařilo nainstalovat."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ přesunout · OK umístit · Zpět zrušit"
 }

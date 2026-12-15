@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-knap",
  "Display": "Skærm",
  "Dollar": "Dollar",
+ "Download TizenTube": "Download TizenTube",
+ "Downloading TizenTube…": "Henter TizenTube…",
  "Downloading…": "Henter…",
  "Drizzle": "Støvregn",
  "Each photo": "Hvert billede",
@@ -123,6 +125,7 @@
  "Home screen memory": "Startskærmens hukommelse",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Kunne ikke tjekke, hvilken app der gemte wi-fi'et, så intet blev ændret. Prøv igen om et minut.",
  "IP address": "IP-adresse",
+ "IPTV": "IPTV",
  "IVI button": "IVI-knap",
  "Immich albums": "Immich-album",
  "Immich: all": "Immich: alle",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Tordenvejr",
  "Time zone": "Tidszone",
  "Titles from a service that is off are left out of the picks.": "Titler fra en tjeneste, der er slået fra, udelades af forslagene.",
+ "TizenTube couldn't be downloaded.": "TizenTube kunne ikke hentes.",
+ "TizenTube couldn't be installed.": "TizenTube kunne ikke installeres.",
+ "TizenTube is installed.": "TizenTube er installeret.",
  "Top center": "Øverst i midten",
  "Top left": "Øverst til venstre",
  "Top of the screen": "Øverst på skærmen",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → flyt · OK slip · Tilbage annuller",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → flyt · ↑ fjern · OK slip · Tilbage annuller",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → flyt · ↓ fjern · OK slip · Tilbage annuller",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flyt · OK slip · Tilbage annuller",
- "Download TizenTube": "Download TizenTube",
- "Downloading TizenTube…": "Henter TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube kunne ikke hentes.",
- "TizenTube is installed.": "TizenTube er installeret.",
- "TizenTube couldn't be installed.": "TizenTube kunne ikke installeres."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flyt · OK slip · Tilbage annuller"
 }

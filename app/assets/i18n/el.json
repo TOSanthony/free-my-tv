@@ -87,6 +87,8 @@
  "Disney+ button": "Κουμπί Disney+",
  "Display": "Οθόνη",
  "Dollar": "Δολάριο",
+ "Download TizenTube": "Λήψη του TizenTube",
+ "Downloading TizenTube…": "Λήψη του TizenTube…",
  "Downloading…": "Λήψη…",
  "Drizzle": "Ψιχάλα",
  "Each photo": "Κάθε φωτογραφία",
@@ -123,6 +125,7 @@
  "Home screen memory": "Μνήμη αρχικής οθόνης",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Δεν μπόρεσα να ελέγξω ποια εφαρμογή αποθήκευσε το Wi-Fi, οπότε δεν άλλαξε τίποτα. Δοκιμάστε ξανά σε ένα λεπτό.",
  "IP address": "Διεύθυνση IP",
+ "IPTV": "IPTV",
  "IVI button": "Κουμπί IVI",
  "Immich albums": "Άλμπουμ Immich",
  "Immich: all": "Immich: όλες",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Καταιγίδες",
  "Time zone": "Ζώνη ώρας",
  "Titles from a service that is off are left out of the picks.": "Οι τίτλοι μιας υπηρεσίας που είναι απενεργοποιημένη δεν εμφανίζονται στις προτάσεις.",
+ "TizenTube couldn't be downloaded.": "Δεν ήταν δυνατή η λήψη του TizenTube.",
+ "TizenTube couldn't be installed.": "Δεν ήταν δυνατή η εγκατάσταση του TizenTube.",
+ "TizenTube is installed.": "Το TizenTube εγκαταστάθηκε.",
  "Top center": "Πάνω στο κέντρο",
  "Top left": "Πάνω αριστερά",
  "Top of the screen": "Πάνω μέρος οθόνης",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↑ αφαίρεση",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση · ↓ αφαίρεση",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση",
- "Download TizenTube": "Λήψη του TizenTube",
- "Downloading TizenTube…": "Λήψη του TizenTube…",
- "TizenTube couldn't be downloaded.": "Δεν ήταν δυνατή η λήψη του TizenTube.",
- "TizenTube is installed.": "Το TizenTube εγκαταστάθηκε.",
- "TizenTube couldn't be installed.": "Δεν ήταν δυνατή η εγκατάσταση του TizenTube."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ μετακίνηση, OK τοποθέτηση, Πίσω ακύρωση"
 }

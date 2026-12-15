@@ -87,6 +87,8 @@
  "Disney+ button": "Disney+-knappen",
  "Display": "Skjerm",
  "Dollar": "Dollar",
+ "Download TizenTube": "Last ned TizenTube",
+ "Downloading TizenTube…": "Laster ned TizenTube…",
  "Downloading…": "Laster ned…",
  "Drizzle": "Yr",
  "Each photo": "Hvert bilde",
@@ -123,6 +125,7 @@
  "Home screen memory": "Startskjermens minne",
  "I couldn't check which app saved the Wi-Fi, so nothing changed. Try again in a minute.": "Kunne ikke sjekke hvilken app som lagret Wi-Fi-en, så ingenting ble endret. Prøv igjen om et minutt.",
  "IP address": "IP-adresse",
+ "IPTV": "IPTV",
  "IVI button": "IVI-knappen",
  "Immich albums": "Immich-album",
  "Immich: all": "Immich: alle",
@@ -387,6 +390,9 @@
  "Thunderstorms": "Torden",
  "Time zone": "Tidssone",
  "Titles from a service that is off are left out of the picks.": "Titler fra en tjeneste som er slått av, utelates fra forslagene.",
+ "TizenTube couldn't be downloaded.": "TizenTube kunne ikke lastes ned.",
+ "TizenTube couldn't be installed.": "TizenTube kunne ikke installeres.",
+ "TizenTube is installed.": "TizenTube er installert.",
  "Top center": "Øverst i midten",
  "Top left": "Øverst til venstre",
  "Top of the screen": "Øverst på skjermen",
@@ -567,10 +573,5 @@
  "← → to move · OK to drop · Back to cancel": "← → flytt · OK slipp · Tilbake avbryt",
  "← → to move · ↑ to take off · OK to drop · Back to cancel": "← → flytt · ↑ fjern · OK slipp · Tilbake avbryt",
  "← → to move · ↓ to take off · OK to drop · Back to cancel": "← → flytt · ↓ fjern · OK slipp · Tilbake avbryt",
- "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytt · OK slipp · Tilbake avbryt",
- "Download TizenTube": "Last ned TizenTube",
- "Downloading TizenTube…": "Laster ned TizenTube…",
- "TizenTube couldn't be downloaded.": "TizenTube kunne ikke lastes ned.",
- "TizenTube is installed.": "TizenTube er installert.",
- "TizenTube couldn't be installed.": "TizenTube kunne ikke installeres."
+ "← → ↑ ↓ to move · OK to drop · Back to cancel": "← → ↑ ↓ flytt · OK slipp · Tilbake avbryt"
 }
