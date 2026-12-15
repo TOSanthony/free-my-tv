@@ -4080,6 +4080,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         } else {
             int targetRow = r + dy;
             if (targetRow < 0 && openFolder == null) {   // above the first row: back to the shelf, as on tvOS
+                // On the tile above the column we are in (as the shelf's Down chose that column), not where we left it.
+                int shown = Math.max(1, Math.min(shelf.size(), shelfVisible));
+                int pos = shown <= 1 ? 0 : Math.round(col * (shown - 1f) / (COLUMNS - 1));
+                if (!shelf.isEmpty()) shelfIndex = Math.min(shelf.size() - 1, shelfFirst + Math.max(0, Math.min(shown - 1, pos)));
                 closeSheet();
                 click.move();
                 return;

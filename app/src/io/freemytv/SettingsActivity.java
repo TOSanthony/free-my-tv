@@ -439,9 +439,12 @@ public class SettingsActivity extends Activity {
             return focusBox;
         }
 
+        private Click click;   // the home screen's soft click, on the settings too (Navigation sounds)
+
         void resume() {
             if (running) return;
             running = true;
+            if (click == null) click = new Click(getContext());
             whyRows = null;
             clampHomeScroll();
             liveButtonText = null;   // the device on the port may have another name by now
@@ -462,6 +465,10 @@ public class SettingsActivity extends Activity {
                 ModeJob.schedule(getContext(), ModeJob.MEMORY, state.optString("mode"), 5_000);
             }
             running = false;
+            if (click != null) {
+                click.release();
+                click = null;
+            }
             handler.removeCallbacks(poll);
             handler.removeCallbacks(askWatch);
             Choreographer.getInstance().removeFrameCallback(this);
@@ -1441,6 +1448,15 @@ public class SettingsActivity extends Activity {
         }
 
         boolean onKey(KeyEvent e) {
+            int before = screen * 1_000_000 + pickScroll * 1000 + focus;
+            boolean handled = onKeyInner(e);
+            int code = e.getKeyCode();
+            boolean arrow = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_BACK;
+            if (click != null && arrow && e.getAction() == KeyEvent.ACTION_DOWN && before != screen * 1_000_000 + pickScroll * 1000 + focus) click.move();
+            return handled;
+        }
+
+        private boolean onKeyInner(KeyEvent e) {
             boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_UP:
@@ -1475,6 +1491,7 @@ public class SettingsActivity extends Activity {
                         if (e.getRepeatCount() == 0) okDown = true;
                     } else {
                         if (okDown && !e.isCanceled() && spoken.keyClick()) {
+                            if (click != null) click.open();
                             activate();
                             whyRows = null;   // the same after OK
                         }
@@ -3245,7 +3262,7 @@ public class SettingsActivity extends Activity {
                 rowRect.set(LIST_X * k, y, LIST_R * k, y + LIST_ROW_H * k);
                 float f = drawRowBackground(c, i);
                 rowLabel.setColor(blend(ink(0xF2000000), INK, f));
-                boolean locked = unavailable(i) != null, watchOff = !keys && full(hs(from + i)) == WATCH_ROW && watchLocked();
+                boolean locked = unavailable(i) != null, watchOff = screen == HOME_SETTINGS && !keys && full(hs(from + i)) == WATCH_ROW && watchLocked();
                 if (locked) values[from + i] = Ui.tr("Unavailable");
                 rowValue.setColor(blend(locked ? ink(0x59000000) : ink(0xB3000000), locked ? 0x591C1C1E : 0xB31C1C1E, f));
                 if (watchOff) rowValue.setColor(blend(ink(0x59000000), 0x591C1C1E, f));
@@ -3253,7 +3270,7 @@ public class SettingsActivity extends Activity {
                 float base = rowRect.centerY() + Ui.halfCap(rowLabel);
                 c.drawText(labels[from + i], rowRect.left + 22 * k, base, rowLabel);
                 float right = rowRect.right - 30 * k;
-                if (!keys && !locked && full(hs(from + i)) == WATCH_ROW) {
+                if (screen == HOME_SETTINGS && !keys && !locked && full(hs(from + i)) == WATCH_ROW) {
                     float cw = Symbols.width(getContext(), "chevron_right", 22 * k);
                     Symbols.draw(getContext(), c, "chevron_right", right - cw / 2, rowRect.centerY(), 22 * k,
                             blend(watchOff ? ink(0x33000000) : ink(0x66000000), watchOff ? 0x331C1C1E : 0x991C1C1E, f));

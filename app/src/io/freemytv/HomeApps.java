@@ -78,7 +78,7 @@ final class HomeApps {
     static final int WEATHER = 13;
     /** The Control Center button (top right): opens the glass panel (QuickPanelActivity) over the home screen. */
     static final int CONTROL = 14;
-    static final String WEATHER_KEY = "weather", TV_SETTINGS_KEY = "tv-settings";
+    static final String WEATHER_KEY = "weather", TV_SETTINGS_KEY = "tv-settings", IPTV_KEY = "iptv";
     /** Tiles the shelf holds by key, like an input: Weather and TV Settings (ShelfKeys). Home Settings is the top button. */
     private static final List<String> BUILTIN_KEYS = java.util.Collections.unmodifiableList(
             java.util.Arrays.asList(WEATHER_KEY, TV_SETTINGS_KEY));
@@ -1181,6 +1181,13 @@ final class HomeApps {
             st.setTile(tvSettingsTile(c));
             items.add(st);
         }
+        if (!skip.contains(IPTV_KEY)) {   // IPTV, merged into this app: its own card in All Apps
+            Item iptv = shortcut(DEVICE, IPTV_KEY, "IPTV", "tv_settings");
+            iptv.intent = new Intent().setClassName(c, "io.freemytv.iptv.MainActivity");
+            Bitmap tile = assetTile(c, "iptv-tv");   // app/assets/tiles/iptv-tv.png
+            if (tile != null) iptv.setTile(tile);
+            items.add(iptv);
+        }
         if (Prefs.weather() && !skip.contains(WEATHER_KEY)) {   // off the shelf, the weather card waits here
             Item w = builtinItem(WEATHER_KEY);
             w.setTile(weatherTile(c));
@@ -1275,7 +1282,8 @@ final class HomeApps {
                 break;
             case DEVICE:
                 // A fresh task: else Back walks through whatever the maker's settings app had open before
-                intent = new Intent(it.intent).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                intent = new Intent(it.intent);
+                if (!IPTV_KEY.equals(it.key)) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);   // IPTV keeps its place
                 break;
             default:
                 return false;
