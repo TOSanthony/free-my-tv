@@ -86,7 +86,7 @@ final class LiveScreen extends Pane {
         addView(gridBox, gp);
 
         empty = new TextView(a);
-        empty.setText("Aucune chaîne à afficher.\nOuvrez Réglages, puis « Mettre à jour la liste » ou « Groupes affichés ».");
+        empty.setText("Aucune chaîne à afficher.\nDans les réglages tvOS : IPTV, puis Maintenance (Mettre à jour la liste) ou Groupes.");
         empty.setGravity(Gravity.CENTER);
         empty.setTextColor(Look.sub());
         empty.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pf(32));

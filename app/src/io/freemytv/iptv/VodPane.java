@@ -109,7 +109,7 @@ final class VodPane extends Pane {
                         Library.ui(new Runnable() {
                             @Override public void run() {
                                 android.widget.Toast.makeText(act, dates ? said
-                                        : said + " : le fournisseur n'a donné aucune date, faites « Mettre à jour la liste » dans Réglages",
+                                        : said + " : le fournisseur n'a donné aucune date, faites « Mettre à jour la liste » dans les réglages tvOS (IPTV, Maintenance)",
                                         android.widget.Toast.LENGTH_LONG).show();
                             }
                         });
@@ -134,8 +134,8 @@ final class VodPane extends Pane {
         showSort();
 
         empty = new TextView(a);
-        empty.setText(kind == 1 ? "Aucun film dans cette liste.\nOuvrez Réglages, puis « Mettre à jour la liste »."
-                : "Aucune série dans cette liste.\nOuvrez Réglages, puis « Mettre à jour la liste ».");
+        empty.setText(kind == 1 ? "Aucun film dans cette liste.\nDans les réglages tvOS : IPTV, Maintenance, Mettre à jour la liste."
+                : "Aucune série dans cette liste.\nDans les réglages tvOS : IPTV, Maintenance, Mettre à jour la liste.");
         empty.setGravity(Gravity.CENTER);
         empty.setTextColor(Look.sub());
         empty.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.pf(32));

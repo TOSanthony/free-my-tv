@@ -606,7 +606,7 @@ public class PlayerActivity extends Activity {
                         if (found.isEmpty()) {
                             android.widget.Toast.makeText(PlayerActivity.this, Epg.on()
                                     ? "Aucun programme à rejouer pour cette chaîne"
-                                    : "Aucun programme à rejouer (activer le guide TV dans Réglages peut aider)", android.widget.Toast.LENGTH_LONG).show();
+                                    : "Aucun programme à rejouer (activer le guide TV dans les réglages tvOS, IPTV, Contenu, peut aider)", android.widget.Toast.LENGTH_LONG).show();
                             return;
                         }
                         progs = found;
@@ -739,7 +739,7 @@ public class PlayerActivity extends Activity {
                         overlay.setCenter(null);
                         if (got.isEmpty()) {
                             android.widget.Toast.makeText(PlayerActivity.this,
-                                    "Début du programme introuvable : activez le guide TV dans Réglages", android.widget.Toast.LENGTH_LONG).show();
+                                    "Début du programme introuvable : activez le guide TV (réglages tvOS, IPTV, Contenu)", android.widget.Toast.LENGTH_LONG).show();
                         } else {
                             startReplay(got.get(0));
                         }
