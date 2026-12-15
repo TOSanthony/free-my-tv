@@ -16,6 +16,7 @@ import java.io.InputStreamReader;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -142,12 +143,13 @@ final class Library {
     private static void readLive(SQLiteDatabase db) {
         LinkedHashMap<String, List<Channel>> g = new LinkedHashMap<String, List<Channel>>();
         Set<String> hidden = Prefs.hidden(0);
+        Map<String, String> names = new HashMap<String, String>();
         int n = 0;
         Cursor c = db.rawQuery("SELECT " + COLS + " FROM item WHERE kind=0 ORDER BY pos", null);
         try {
             while (c.moveToNext()) {
                 if (hidden.contains(c.getString(0))) continue;
-                Channel ch = row(c, 0);
+                Channel ch = row(c, 0, names);
                 List<Channel> l = g.get(ch.group);
                 if (l == null) {
                     l = new ArrayList<Channel>();
@@ -175,8 +177,18 @@ final class Library {
     }
 
     private static Channel row(Cursor c, int kind) {
+        return row(c, kind, null);
+    }
+
+    /** names: one shared String per group (a long list repeats each group name thousands of times), or null. */
+    private static Channel row(Cursor c, int kind, Map<String, String> names) {
         String logo = c.getString(2);
-        return new Channel(c.getString(1), c.getString(0), logo == null || logo.isEmpty() ? null : logo, c.getString(3),
+        String group = c.getString(0);
+        if (names != null) {
+            String known = names.get(group);
+            if (known == null) names.put(group, group); else group = known;
+        }
+        return new Channel(c.getString(1), group, logo == null || logo.isEmpty() ? null : logo, c.getString(3),
                 c.getString(4), kind, c.getString(5), c.getString(6));
     }
 
