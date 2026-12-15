@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * The Control Center (the home screen's top button): a tvOS-style gray card at the top right, over the home
  * screen, with no panel behind them. A big Turn off tile, pills for Network, Sound, Inputs and the Sleep Timer, and a
- * row of round buttons for Display, Accessibility, Bluetooth and tvOS's own Settings. The focused one grows and turns bright.
+ * row of round buttons for Display, Accessibility, Bluetooth and the TV's own Settings. The focused one grows and turns bright.
  * Turn off and the Sleep Timer go through the TV's own ADB (tvOS mode); the others open the TV's own screens.
  * Back closes it.
  */
@@ -146,7 +146,7 @@ public class ControlCenterActivity extends Activity {
             case HomeApps.TOP_BLUETOOTH: return new String[] {Ui.tr("Bluetooth"), "bluetooth"};
             case HomeApps.TOP_DISPLAY: return new String[] {Ui.tr("Display"), "tv_settings"};
             case HomeApps.TOP_ACCESS: return new String[] {Ui.tr("Accessibility"), "accessibility"};
-            default: return new String[] {Ui.tr("light|Settings"), "settings"};
+            default: return new String[] {Ui.tr("TV Settings"), "settings"};
         }
     }
 
@@ -177,9 +177,8 @@ public class ControlCenterActivity extends Activity {
                         new Intent(Settings.ACTION_DISPLAY_SETTINGS));
             case HomeApps.TOP_ACCESS:
                 return open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            default:   // tvOS's own settings (on Fire TV they are reached only this way)
-                return open(new Intent().setComponent(new ComponentName(this, SettingsActivity.class))
-                        .putExtra(SettingsActivity.EXTRA_SETTINGS, true));
+            default:   // the TV's own settings (tvOS's are the gear card in All Apps)
+                return HomeApps.open(this, HomeApps.tvSettings(), null);
         }
     }
 

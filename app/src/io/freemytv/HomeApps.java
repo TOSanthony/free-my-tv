@@ -262,7 +262,7 @@ final class HomeApps {
                 it.key = pkg;
                 it.label = ri != null ? String.valueOf(ri.loadLabel(pm)) : pkg;
                 if (isSettingsApp(c, pkg)) {
-                    it.label = Ui.tr("TV Settings");
+                    it.label = Ui.tr("Settings");   // opens tvOS's settings (see open)
                     it.setTile(tvSettingsTile(c));
                 } else if (isTizenTube(it.label)) {
                     it.label = "YouTube";
@@ -424,7 +424,7 @@ final class HomeApps {
     /** Weather and TV Settings as shelf tiles: not inputs, but the shelf keeps them by key like one. */
     private static Item builtinItem(String key) {
         switch (key) {
-            case TV_SETTINGS_KEY: return shortcut(ANDROID_SETTINGS, key, Ui.tr("TV Settings"), "tv_settings");
+            case TV_SETTINGS_KEY: return shortcut(SETTINGS, key, Ui.tr("Settings"), "tv_settings");   // the gear card opens tvOS's own settings; the TV's are in the Control Center
             default: return shortcut(WEATHER, key, Ui.tr("Weather"), "partly_cloudy_day");
         }
     }
@@ -471,7 +471,7 @@ final class HomeApps {
     static final int CONTROL_SLOTS = 4;
     static final int MAX_TOP = TOP_ALL.size();
 
-    /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Control Center: its Settings button opens tvOS's settings). */
+    /** The keys of the top buttons, in order (Settings > Top Buttons; by default Live TV, HDMI Inputs, Control Center: its last button opens the TV's settings). */
     static List<String> topButtonKeys() {
         List<String> saved = Prefs.topButtons();
         if (saved == null) return TOP_DEFAULT;
@@ -497,7 +497,7 @@ final class HomeApps {
             if (TOP_BLUETOOTH.equals(key) && bluetoothScreen(c) == null) continue;
             if (out.size() < CONTROL_SLOTS - 1) out.add(key);
         }
-        out.add(TOP_SETTINGS);   // always the last one, and never removable: it is the way to tvOS's own settings
+        out.add(TOP_SETTINGS);   // always the last one, and never removable: it opens the TV's own settings (tvOS's are the gear card in All Apps)
         return out;
     }
 
@@ -593,7 +593,7 @@ final class HomeApps {
             case TOP_DISPLAY: return action(DEVICE, TOP_DISPLAY, Ui.tr("Display"), "tv_settings");
             case TOP_ACCESS: return action(DEVICE, TOP_ACCESS, Ui.tr("Accessibility"), "accessibility");
             case TOP_CONTROL: return action(CONTROL, TOP_CONTROL, Ui.tr("Control Center"), "toggle");
-            default: return action(SETTINGS, TOP_SETTINGS, Ui.tr("light|Settings"), "settings");
+            default: return action(ANDROID_SETTINGS, TOP_SETTINGS, Ui.tr("TV Settings"), "settings");
         }
     }
 
@@ -1161,7 +1161,7 @@ final class HomeApps {
             it.label = app[1];
             if (isSettingsApp(c, pkg)) {   // the TV's own Settings app: our card instead of its icon
                 if (skip.contains(TV_SETTINGS_KEY)) continue;   // our card is on the shelf: not listed twice
-                it.label = Ui.tr("TV Settings");
+                it.label = Ui.tr("Settings");   // opens tvOS's settings (see open)
                 it.setTile(tvSettingsTile(c));
                 hasSettings = true;
             } else if (isTizenTube(app[1])) {
@@ -1222,6 +1222,8 @@ final class HomeApps {
 
     /** Opens the item; `options` for the transition, or null (the screensaver has no card to grow out of). */
     static boolean open(Context a, Item it, android.os.Bundle options) {
+        // The TV's Settings card in the grid and on the shelf opens tvOS's settings; the TV's own are the Control Center's last button.
+        if (it.kind == APP && isSettingsApp(a, it.pkg)) it = settings();
         // plain: tried when `intent` finds nothing (the app's own home, when it won't take the title's address)
         Intent intent, plain = null;
         switch (it.kind) {
