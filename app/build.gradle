@@ -240,7 +240,10 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            // R8 shrinks only (no renaming, no optimizing): see app/proguard-rules.pro
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
     }
